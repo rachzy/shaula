@@ -126,11 +126,11 @@ def test_a_row_on_a_false_alarm_is_a_false_positive_from_the_toi_table():
     assert row["fp_source"] == "toi:fa"
 
 
-def test_a_row_on_a_plain_false_positive_is_unknown():
+def test_a_direct_match_to_a_plain_false_positive_is_a_false_positive():
     row = _label(2.5, 400)
-    assert row["candidate_label"] == "UNKNOWN"
+    assert row["candidate_label"] == "FALSE-POSITIVE"
     assert row["matched_target"] == "TOI-700.01"
-    assert row["fp_source"] == ""
+    assert row["fp_source"] == "toi:fp"
 
 
 def test_an_unmatched_row_is_a_false_positive_from_the_pipeline():
