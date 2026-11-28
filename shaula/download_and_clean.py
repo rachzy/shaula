@@ -7,6 +7,7 @@ from numpy import inf
 
 from .paths import lightcurve_cache_dir
 from .save import save_lightkurve
+from .utils.centroid import median_crowdsap
 
 # 1 - Dowload and clean light curve
 
@@ -223,7 +224,10 @@ def download_and_clean_lightcurve(
         lc = search_result.download_all(download_dir=download_dir_arg)
         if selected_exptime is None:
             lc = bin_to_common_cadence(lc)
+        crowdsap = median_crowdsap(lc)
         lc = lc.stitch()
+        # The stitched header is the last file's; CROWDSAP varies by file.
+        lc.meta["CROWDSAP"] = crowdsap
     else:
         lc = search_result.download(download_dir=download_dir_arg)
 
