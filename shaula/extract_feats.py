@@ -20,6 +20,7 @@ from .sesmes import (
     secondary_eclipse,
 )
 from .utils.ephemeris import canonical_epoch
+from .utils.centroid import CENTROID_COLUMNS, centroid_features
 from .utils.stellar_density import STELLAR_DENSITY_COLUMNS, stellar_density_features
 from .utils.stellar_properties import (
     ORBIT_COLUMNS,
@@ -484,7 +485,7 @@ def _extract_single_candidate_from_arrays(
     # Note: For CSV data, we don't have stellar radius information
     feats["planet_radius_rearth"] = np.nan
     feats["planet_radius_rjup"] = np.nan
-    for column in ORBIT_COLUMNS + STELLAR_DENSITY_COLUMNS:
+    for column in ORBIT_COLUMNS + STELLAR_DENSITY_COLUMNS + CENTROID_COLUMNS:
         feats[column] = np.nan
 
     # Which bar this row was judged against. Rows recovered below the detection
@@ -1775,5 +1776,9 @@ def extract_features_from_lightcurve(
                 stellar_radius,
             )
         )
+
+    # Blend diagnostics from the file's own centroid columns and CROWDSAP.
+    for feats, blend in zip(feature_rows, centroid_features(lc, feature_rows)):
+        feats.update(blend)
 
     return feature_rows
