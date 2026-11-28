@@ -228,7 +228,10 @@ def median_crowdsap(light_curves) -> float:
     Each file has its own aperture and its own value; a stitched light curve
     keeps only the last one's header.
     """
-    values = [crowdsap_of(lc.meta) for lc in light_curves]
+    try:
+        values = [crowdsap_of(getattr(lc, "meta", {}) or {}) for lc in light_curves]
+    except TypeError:  # one light curve, not a collection
+        values = [crowdsap_of(getattr(light_curves, "meta", {}) or {})]
     values = [v for v in values if np.isfinite(v)]
     return float(np.median(values)) if values else float("nan")
 

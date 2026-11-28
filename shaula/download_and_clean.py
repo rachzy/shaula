@@ -227,7 +227,8 @@ def download_and_clean_lightcurve(
         crowdsap = median_crowdsap(lc)
         lc = lc.stitch()
         # The stitched header is the last file's; CROWDSAP varies by file.
-        lc.meta["CROWDSAP"] = crowdsap
+        if isinstance(getattr(lc, "meta", None), dict):
+            lc.meta["CROWDSAP"] = crowdsap
     else:
         lc = search_result.download(download_dir=download_dir_arg)
 
