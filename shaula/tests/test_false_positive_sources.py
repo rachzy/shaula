@@ -295,3 +295,40 @@ def test_target_lists_store_repo_relative_references(tmp_path):
         "KIC 100,Kepler,koi_fp,K1,data/koi/KIC100-koi.csv\n"
     )
     assert load_targets(targets)[0].reference == str(inside)
+
+
+# --- TOI false positives ------------------------------------------------------
+
+TOI_REFERENCE = pd.DataFrame(
+    {
+        "target": ["TOI-1.01", "TOI-2.01"],
+        "period_days": [3.0, 11.0],
+        "disposition": ["FALSE POSITIVE", "FALSE POSITIVE"],
+        "fp_flags": ["fp", "fa"],
+        "catalog": ["toi", "toi"],
+    }
+)
+
+
+def _label_toi(period):
+    return label_candidate_rows([{"period_days": period}], TOI_REFERENCE)[0]
+
+
+def test_a_direct_match_to_a_toi_false_positive_is_a_false_positive():
+    row = _label_toi(3.0)
+    assert row["candidate_label"] == "FALSE-POSITIVE"
+    assert row["matched_period_ratio"] == "direct"
+    assert row["fp_source"] == "toi:fp"
+
+
+def test_an_alias_of_a_toi_false_positive_stays_unknown():
+    row = _label_toi(1.5)
+    assert row["matched_period_ratio"] == "P/2"
+    assert row["candidate_label"] == "UNKNOWN"
+    assert row["fp_source"] == ""
+
+
+def test_an_alias_of_a_toi_false_alarm_is_still_a_false_positive():
+    row = _label_toi(22.0)
+    assert row["candidate_label"] == "FALSE-POSITIVE"
+    assert row["fp_source"] == "toi:fa"

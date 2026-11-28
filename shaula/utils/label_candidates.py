@@ -40,7 +40,21 @@ REFERENCE_DISPOSITION_LABELS = {
 # transit-like and stellar eclipse. A KOI rejected only for a centroid offset
 # or an ephemeris match looks like a planet in its own light curve, so pairing
 # with one says nothing the features can learn from.
-LIGHT_CURVE_FP_FLAGS = frozenset({"nt", "ss"})
+# ``fa`` is a TOI false alarm (TFOPWG ``FA``): the signal is not
+# astrophysical, the TESS counterpart of ``nt``. A plain TOI ``FP`` (``fp``)
+# does not say whether the eclipse is on the target or on a neighbour blended
+# into the 21 arcsecond pixel, so it stays out of this set.
+LIGHT_CURVE_FP_FLAGS = frozenset({"nt", "ss", "fa"})
+
+# Flags that make a reference false positive a negative only when the row
+# matches its period directly (ratio 1). A plain TOI ``FP`` is a real eclipse
+# somewhere in the aperture, so the row at its period is that eclipse whether
+# it sits on the target or on a neighbour: a safe negative. At a harmonic the
+# row may be something else and stays ``UNKNOWN`` (Fang, 2026-11-28).
+DIRECT_MATCH_FP_FLAGS = frozenset({"fp"})
+
+# fp_source prefix for a reference table with no ``catalog`` column.
+DEFAULT_REFERENCE_CATALOG = "koi"
 
 # fp_source values for rows that no reference KOI explains.
 FP_SOURCE_UNMATCHED = "unmatched"
@@ -84,6 +98,11 @@ def label_candidate_rows(
     ``UNKNOWN``, since nobody knows yet what it is. So is one pairing with a
     false positive that carries neither the ``nt`` nor the ``ss`` flag: those
     were rejected on pixel-level or other stars' data the features never see.
+    A TOI reference table (``catalog`` column ``toi``) works the same way with
+    its own flags: a false alarm (``fa``) is ``FALSE-POSITIVE`` with
+    ``fp_source`` ``toi:fa``. A plain false positive (``fp``) is
+    ``FALSE-POSITIVE`` with ``fp_source`` ``toi:fp`` when the row matches its
+    period directly, and ``UNKNOWN`` at an alias.
     ``fp_source`` is ``unmatched`` for a false positive that pairs with nothing.
 
     A pairing at a small integer ratio of the catalog period counts as
@@ -116,7 +135,9 @@ def label_candidate_rows(
             continue
         row = labelled[match["extracted_index"]]
         reference = confirmed.iloc[match["confirmed_index"]]
-        label, fp_source = _reference_label(reference)
+        label, fp_source = _reference_label(
+            reference, direct=match["kind"] == "direct"
+        )
         row["candidate_label"] = label
         row["matched_target"] = match["target"] or ""
         row["matched_period_ratio"] = match["ratio_label"]
@@ -124,8 +145,12 @@ def label_candidate_rows(
     return labelled
 
 
-def _reference_label(reference) -> tuple[str, str]:
-    """Label and fp_source for a row paired with one reference KOI."""
+def _reference_label(reference, *, direct: bool = False) -> tuple[str, str]:
+    """Label and fp_source for a row paired with one reference KOI.
+
+    ``direct`` says the row's period matches the reference's at ratio 1,
+    which ``DIRECT_MATCH_FP_FLAGS`` require.
+    """
     disposition = reference.get("disposition")
     if not isinstance(disposition, str) or not disposition.strip():
         return CANDIDATE_LABEL_CONFIRMED, ""
@@ -136,9 +161,12 @@ def _reference_label(reference) -> tuple[str, str]:
         return label, ""
     flags = reference.get("fp_flags")
     flags = flags.strip() if isinstance(flags, str) else ""
-    if not LIGHT_CURVE_FP_FLAGS.intersection(flags.split("+")):
+    accepted = LIGHT_CURVE_FP_FLAGS | (DIRECT_MATCH_FP_FLAGS if direct else frozenset())
+    if not accepted.intersection(flags.split("+")):
         return CANDIDATE_LABEL_UNKNOWN, ""
-    return label, f"koi:{flags}"
+    catalog = reference.get("catalog")
+    catalog = catalog.strip().lower() if isinstance(catalog, str) else ""
+    return label, f"{catalog or DEFAULT_REFERENCE_CATALOG}:{flags}"
 
 
 def label_all_false_positive(rows, fp_source: str = FP_SOURCE_INVERTED) -> list[dict]:
