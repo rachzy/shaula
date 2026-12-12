@@ -14,6 +14,9 @@ def per_transit_stats_simple(time, flux, period, t0, transit_duration_days, wind
     unique_epochs = np.unique(epochs)
     per_transit = []; depths = []; npts_list = []
     half_window = window_factor * transit_duration_days
+    steps = np.diff(np.sort(t))
+    steps = steps[steps > 0]
+    cadence = float(np.median(steps)) if steps.size else 0.0
     for e in unique_epochs:
         center_time = t0 + e * period
         sel = (t >= center_time - half_window) & (t <= center_time + half_window)
@@ -28,15 +31,21 @@ def per_transit_stats_simple(time, flux, period, t0, transit_duration_days, wind
         # Estimate the transit floor from multiple samples instead of using the
         # single lowest cadence, which is strongly biased by negative noise and
         # any remaining outlier. Prefer the central half of the transit to avoid
-        # diluting the depth with ingress/egress. For low-cadence or very short
-        # transits, fall back to all available in-transit samples.
-        central_mask = (
-            np.abs(t_e - center_time) < (transit_duration_days / 4.0)
-        )
-        if np.sum(central_mask) >= 3:
+        # diluting the depth with ingress/egress. When the central half holds
+        # fewer than 3 cadences (T14 under ~3 h at 30 min), add the cadences
+        # whose whole exposure lies inside T14 rather than every in-transit
+        # cadence: the cadences straddling first or fourth contact are part
+        # out of transit and read 10-20% shallow at T14 1-2 h (Kepler and
+        # binned TESS planets both read ~0.8 of the catalogue depth there).
+        offset = np.abs(t_e - center_time)
+        central_mask = offset < (transit_duration_days / 4.0)
+        if np.sum(central_mask) < 3:
+            central_mask |= offset + cadence / 2.0 <= transit_duration_days / 2.0
+        if np.any(central_mask):
             transit_level = float(np.nanmedian(f_e[central_mask]))
         elif np.any(in_tr_mask):
-            transit_level = float(np.nanmedian(f_e[in_tr_mask]))
+            in_idx = np.flatnonzero(in_tr_mask)
+            transit_level = float(f_e[in_idx[np.argmin(offset[in_idx])]])
         else:
             transit_level = float(np.nanmedian(f_e))
         depth_i = baseline - transit_level
