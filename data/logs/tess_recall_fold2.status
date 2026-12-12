@@ -1,0 +1,6 @@
+2026-11-29T21:25:06 fold2 start, 32 stars, 4 workers
+2026-11-29T23:00:32 normal attempt 1: ok 32, skipped 0, failed 0 []
+2026-11-29T23:25:18 fold2 start, 32 stars, 4 workers
+2026-11-29T23:25:18 normal attempt 1: ok 0, skipped 32, failed 0 []
+2026-11-30T00:00:31 inverted attempt 1: ok 14, skipped 18, failed 0 []
+2026-11-30T00:00:31 fold2 done
