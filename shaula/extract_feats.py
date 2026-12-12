@@ -561,6 +561,67 @@ def measure_eb_checks(time, flux, period, t0, duration_days, gap_mask=None):
     return eb_check_features(sesmes.get("statistics"), period, t0, duration_days)
 
 
+def measure_short_transit_depth_change(
+    time, flux, period, t0, duration_days, gap_mask=None, feature_cadence_days=None
+):
+    """Per-transit depth mean and std under the current and the pre-2026-12-12 rule.
+
+    For backfilling CSVs written before ``per_transit_stats_simple`` stopped
+    counting the cadences that straddle first and fourth contact: the light
+    curve is detrended around exactly this ephemeris, as in
+    ``measure_eb_checks``, binned to ``feature_cadence_days`` when given (the
+    TESS profile), and both rules are applied to that one series. Returns
+    ``{"new_mean", "new_std", "old_mean", "old_std"}`` (NaN when it cannot be
+    measured); the difference between them is the rule's effect alone.
+    """
+    empty = dict.fromkeys(("new_mean", "new_std", "old_mean", "old_std"), np.nan)
+    if not all(
+        np.isfinite(value) and value > 0 for value in (period, duration_days)
+    ) or not np.isfinite(t0):
+        return empty
+    time = np.asarray(time, dtype=float)
+    flux = np.asarray(flux, dtype=float)
+    valid = np.isfinite(time) & np.isfinite(flux)
+    if np.sum(valid) < 3:
+        return empty
+    time_arr = time[valid]
+    flux_arr = flux[valid]
+    if gap_mask is None:
+        gap_arr = np.zeros(time_arr.shape, dtype=bool)
+    else:
+        gap_arr = np.asarray(gap_mask, dtype=bool)[valid]
+
+    flux_detr, _, _, _ = detrend_with_bls_mask(
+        time_arr,
+        flux_arr,
+        refine_duration=False,
+        candidate_hint={"period": period, "t0": t0, "duration": duration_days},
+        exclude_mask=gap_arr,
+        dealias=False,
+        fixed_ephemeris=True,
+    )
+    if feature_cadence_days is not None:
+        rebinned = bin_for_features(time_arr, flux_detr, gap_arr, feature_cadence_days)
+        if rebinned is not None:
+            time_arr, flux_detr, gap_arr = rebinned
+    flux_features = np.array(flux_detr, dtype=float)
+    flux_features[gap_arr] = np.nan
+
+    result = {}
+    for prefix, legacy in (("new", False), ("old", True)):
+        depths = per_transit_stats_simple(
+            time_arr,
+            flux_features,
+            period,
+            t0,
+            duration_days,
+            legacy_short_transit_floor=legacy,
+        ).get("depths", np.array([]))
+        result[f"{prefix}_mean"] = float(np.nanmean(depths)) if depths.size else np.nan
+        result[f"{prefix}_std"] = float(np.nanstd(depths)) if depths.size else np.nan
+    return result
+
+
 def _mes_optimal_duration(
     time, flux, period, t0, duration_days, gap_mask, *, keep_filled_duration=False
 ):

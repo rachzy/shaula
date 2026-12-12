@@ -2,7 +2,24 @@ import numpy as np
 
 # 6 - Compute per-transit statistics
 
-def per_transit_stats_simple(time, flux, period, t0, transit_duration_days, window_factor=2.0, min_points=3):
+def per_transit_stats_simple(
+    time,
+    flux,
+    period,
+    t0,
+    transit_duration_days,
+    window_factor=2.0,
+    min_points=3,
+    *,
+    legacy_short_transit_floor=False,
+):
+    """Per-epoch depths about ``t0 + n * period``.
+
+    ``legacy_short_transit_floor`` restores the rule CSVs written before
+    2026-12-12 used (every in-transit cadence when the central half holds
+    fewer than 3), so ``scripts/fix_short_transit_depth`` can measure the
+    change on one series. New code leaves it off.
+    """
     time = np.asarray(time); flux = np.asarray(flux)
     mask = np.isfinite(time) & np.isfinite(flux)
     if np.sum(mask) < min_points:
@@ -39,7 +56,9 @@ def per_transit_stats_simple(time, flux, period, t0, transit_duration_days, wind
         # binned TESS planets both read ~0.8 of the catalogue depth there).
         offset = np.abs(t_e - center_time)
         central_mask = offset < (transit_duration_days / 4.0)
-        if np.sum(central_mask) < 3:
+        if np.sum(central_mask) < 3 and legacy_short_transit_floor:
+            central_mask = in_tr_mask
+        elif np.sum(central_mask) < 3:
             central_mask |= offset + cadence / 2.0 <= transit_duration_days / 2.0
         if np.any(central_mask):
             transit_level = float(np.nanmedian(f_e[central_mask]))
