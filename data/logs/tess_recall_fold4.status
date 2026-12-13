@@ -1,0 +1,6 @@
+2026-12-13T00:00:40 fold4 start, 32 stars, 4 workers
+2026-12-13T01:30:13 normal attempt 1: ok 32, skipped 0, failed 0 []
+2026-12-13T01:46:15 fold4 start, 32 stars, 4 workers
+2026-12-13T01:46:15 normal attempt 1: ok 0, skipped 32, failed 0 []
+2026-12-13T03:02:18 inverted attempt 1: ok 31, skipped 1, failed 0 []
+2026-12-13T03:02:18 fold4 done
