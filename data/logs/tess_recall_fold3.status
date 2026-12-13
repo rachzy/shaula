@@ -1,0 +1,10 @@
+2026-12-12T19:45:54 fold3 start, 32 stars, 4 workers
+2026-12-12T21:28:02 normal attempt 1: ok 20, skipped 0, failed 12 ['TIC 119584412', 'TIC 130924120', 'TIC 188646744', 'TIC 220599411', 'TIC 289661991', 'TIC 303432813', 'TIC 320411045', 'TIC 332558858', 'TIC 360630575', 'TIC 440887364', 'TIC 441420236', 'TIC 459728249']
+2026-12-12T21:46:07 fold3 start, 32 stars, 4 workers
+2026-12-12T22:09:43 normal attempt 1: ok 4, skipped 20, failed 8 ['TIC 119584412', 'TIC 130924120', 'TIC 188646744', 'TIC 289661991', 'TIC 332558858', 'TIC 360630575', 'TIC 440887364', 'TIC 441420236']
+2026-12-12T22:30:17 normal attempt 2: ok 8, skipped 24, failed 0 []
+2026-12-12T23:39:35 inverted attempt 1: ok 31, skipped 0, failed 1 ['TIC 389900760']
+2026-12-12T23:46:10 fold3 start, 32 stars, 4 workers
+2026-12-12T23:46:10 normal attempt 1: ok 0, skipped 32, failed 0 []
+2026-12-13T00:00:38 inverted attempt 1: ok 1, skipped 31, failed 0 []
+2026-12-13T00:00:38 fold3 done
