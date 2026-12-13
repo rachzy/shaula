@@ -258,3 +258,79 @@ TIC 206763148,TOI-7542.01,,weak,unclear,no reason in ExoFOP comment,found in fai
 TIC 265077027,TOI-961.01,,weak,unclear,no reason in ExoFOP comment,
 TIC 52548453,TOI-987.01,,weak,unclear,no reason in ExoFOP comment,
 TIC 93963408,TOI-994.01,,weak,unclear,no reason in ExoFOP comment,
+TIC 183979262,TOI-183.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,TFOP FP; retired as EB
+TIC 120585579,TOI-242.01,EB,weak,on_target_eb,EB-like shape/size hint,The detected secondary could have a wrong; depth estimation because of the low points near 1380.
+TIC 279740441,TOI-273.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,NEB on 279740439 (SG1)	
+TIC 2758565,TOI-287.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,synchronized with stellar rotation; ~3000 ppm secondary in spoc-s1-s69; retired as TFOP FP/EB
+TIC 115242351,TOI-297.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,~6000 ppm secondary in SPOC s1-s69; retired as TFOP FP/EB
+TIC 188593930,TOI-320.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,TFOP FP; retired as NEB
+TIC 155986102,TOI-337.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,TFOP FP: retired as eccentric EB
+TIC 9033144,TOI-367.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,TFOP FP; retired as eccentric EB
+TIC 9804616,TOI-460.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,Retired as SEB2	
+TIC 176831592,TOI-463.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,clear odd-even; some synchronization; retired as a TFOP EB
+TIC 108645766,TOI-497.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,TFOP FP; retired as NEB
+TIC 219164808,TOI-504.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,TFOP FP; retired as EB
+TIC 308307606,TOI-517.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,9.9 day eccentric system ; retired as TFOP FP/EB
+TIC 53593457,TOI-543.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,possible secondary; retired as TFOP FP/NEB
+TIC 126733133,TOI-570.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,V-shaped; crowded field; retired as TFOP FP/EB due to 5+ sigma odd-even in spoc-s1-s65 report
+TIC 154459165,TOI-611.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,possible offset towards 154459164; retired as TFOP FP/NEB
+TIC 54085154,TOI-662.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,TFOP FP; retired as NEB
+TIC 32283946,TOI-845.01,EB,weak,on_target_eb,EB-like shape/size hint,warm Jupiter; might be too big; period might be double; retired as TFOP FP; eccentric EB
+TIC 229384040,TOI-897.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,TFOP FP; retired as NEB
+TIC 125894957,TOI-972.01,BEB,strong,nearby_blended_eb,TFOP NEB/BEB,BEB or diluted planet; almost exactly same aperture for 125894951; TFOP FP
+TIC 177126182,TOI-982.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,TFOP FP; retired as EB
+TIC 253990973,TOI-1061.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,Likely stellar variability but it is a potential level one candidate; retired as TFOP FP/NEB
+TIC 361034196,TOI-1090.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,Could be inflated hot Jupiter or Brown Dwarf at a short period
+TIC 295599256,TOI-1108.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,Large; retired as TFOP FP/NEB
+TIC 50309953,TOI-1109.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,TFOP FP; retired as NEB
+TIC 143257766,TOI-1120.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,on neighbor TIC 143257768; has stellar companion TIC 143257770 with equal brightness and stellar mass; this target is retired as TFOP FP
+TIC 91576611,TOI-1129.01,EB,weak,on_target_eb,EB-like shape/size hint,centroid shift; slightly v-shaped transit
+TIC 117256577,TOI-1156.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,centroid offset near TIC 117256550 (Tmag~15.568); no stellar parameters; TFOP FP/NEB
+TIC 89510024,TOI-1160.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,large; centroid offset centered on TIC 89509984 (Tmag ~15.226) in SPOC sector 41; retired as TFOP FP/NEB
+TIC 89643259,TOI-1193.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,retired as TFOP FP/NEB
+TIC 90504905,TOI-1234.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,retired as TFOP FP/NEB
+TIC 11111899,TOI-1313.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,retired as TFOP FP/NEB
+TIC 136848581,TOI-1314.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,Noisy evolved star; low SNR transit; retired as TFOP FP/NEB
+TIC 165523947,TOI-1317.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,TFOP FP/NEB; period of NEB is 7.45 d
+TIC 92783821,TOI-1336.01,EB,weak,on_target_eb,EB-like shape/size hint,likely eccentric EB; 1000ppm secondary;
+TIC 197650870,TOI-1481.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,strong stellar variability; apparent odd-even may be due to bad detrending; possibly synchronized; likely too large; retired as TFOP FP/EB
+TIC 269238073,TOI-1520.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,Slight depth-aperture correlation; retired as TFOP FP/NEB
+TIC 201154493,TOI-1594.01,EB,weak,on_target_eb,EB-like shape/size hint,odd/even
+TIC 116608612,TOI-1649.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,possibly synchronized; possible secondary; possible centroid offset; retired as TFOP FP/SEB1
+TIC 67926921,TOI-1712.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,TFOP SB2/APC; Hot host star; likely too large to be planetary; possible phase modulations
+TIC 127315102,TOI-1946.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,eccentric EB; retired as TFOP FP/NEB
+TIC 242536549,TOI-1953.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,centroid offset closer to neighboring star; TFOP FP; retired as EB
+TIC 295354126,TOI-1965.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,no stellar radius; B8IV/V host; odd-even + centroid offset centered on another star in SPOC s38; retired as TFOP FP/NEB
+TIC 458856474,TOI-1978.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,V* V560 Car; SB with P=6.0803; TFOP FP; retired as SEB1
+TIC 89535068,TOI-1983.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,TFOP FP; retired as NEB
+TIC 457939414,TOI-1990.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,Crowded field; secondary; synchronized; TFOP FP; retired as EB
+TIC 363761216,TOI-2047.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,TFOP SB1/FP; ~85 MJup
+TIC 129432342,TOI-2230.01,EB,weak,on_target_eb,EB-like shape/size hint,likely EB; small a/r
+TIC 219766989,TOI-2354.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,a/R ~ 1.85; CTOI Marco Montalto; TFOP FP; retired as EB
+TIC 161223358,TOI-2415.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,~7000 ppm secondary and phase modulations in SPOC s1-s69; retired as TFOP FP/EB
+TIC 123627908,TOI-2515.01,EB,weak,on_target_eb,EB-like shape/size hint,v-shaped
+TIC 31054498,TOI-2541.01,EB,weak,on_target_eb,EB-like shape/size hint,Weak odd-even difference. Apparent secondary eclipse potentially due to stellar variability.
+TIC 268914377,TOI-2610.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,true source of signal is TIC 268914378 which has also been determined to be an EB; this TOI is retired as TFOP FP/NEB
+TIC 98286422,TOI-2835.01,EB,weak,on_target_eb,EB-like shape/size hint,found in faint-star QLP search; secondary; retired as TFOP FP
+TIC 123106490,TOI-2874.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,found in faint-star QLP search; centroid offset centered near TIC 123106484 (Tmag~16.5)+ ~700 ppm secondary in SPOC s62; retired as TFOP FP/NEB
+TIC 120723776,TOI-3109.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,found in faint-star QLP search; TFOP FP retired as EB
+TIC 76505260,TOI-3257.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,found in faint-star QLP search; TFOP FP; retired as EB
+TIC 269269740,TOI-3549.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,V-shaped; found in faint-star QLP search; retired as TFOP FP/NEB
+TIC 80478272,TOI-3634.01,EB,weak,on_target_eb,EB-like shape/size hint,V-shaped; found in faint-star QLP search
+TIC 34551972,TOI-3678.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,found in faint-star QLP search; strong but shallow secondary of ~700 ppm and likely phase modulations; retired as TFOP FP/SEB1
+TIC 239136269,TOI-3810.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,no offset in s44/45/46; offset in spoc-s47 likely due to scattered light; low MES; found in faint-star QLP search; 10-sigma odd-even in spoc-s42-s46-b0A; retired as EB
+TIC 156816238,TOI-3845.01,EB,weak,on_target_eb,EB-like shape/size hint,found in faint-star QLP search; 2000 ppm secondary; centered on TIC 840790978; retired as TFOP FP
+TIC 99330090,TOI-3883.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,found in faint-star QLP search; Retired as SEB1 by TFOP
+TIC 155947004,TOI-3975.01,EB,weak,on_target_eb,EB-like shape/size hint,V-shaped; found in faint-star QLP search
+TIC 74197917,TOI-4261.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,found in faint-star QLP search; no stellar parameters but Gaia DR2 parallax of ~0.06 and color indicate host is likely red giant;  two stars in pixel; ~2300 ppm secondary in spoc-s62-b0A; retired as TFOP FP/NEB
+TIC 17150865,TOI-4634.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,EPIC 210754505; odd-even in multiple K2 pipelines as well as SPOC s1-s72 multisector; retired as TFOP FP/EB
+TIC 195093356,TOI-5226.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,found in faint-star QLP search; retired as TFOP FP/SEB1
+TIC 105387356,TOI-5231.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,found in faint-star QLP search; retired as TFOP FP/NEB
+TIC 172871230,TOI-5273.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,found in faint-star QLP search; retired as TFOP FP/NEB
+TIC 243153196,TOI-5321.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,found in faint-star QLP search; retired as retired as TFOP FP/SEB1
+TIC 239541449,TOI-5962.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,Two stars in pixel; retired as TFOP FP/NEB
+TIC 334597566,TOI-6020.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,multiple stars in pixel; retired as TFOP FP/SEB1
+TIC 272050287,TOI-6039.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,slightly V-shaped; evolved variable host star; Rp may be underestimated; TFOP FP/SB1
+TIC 199162630,TOI-6181.01,NEB,strong,nearby_blended_eb,TFOP NEB/BEB,found in faint-star QLP search; retired as TFOP FP/NEB
+TIC 35377903,TOI-6693.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,variable evolved host; possibly synchronized; retired as TFOP FP/SEB1
+TIC 156678143,TOI-7519.01,EB,strong,on_target_eb,TFOP EB/SEB/SB,found in faint-star QLP search; retired as TFOP FP/SEB1
