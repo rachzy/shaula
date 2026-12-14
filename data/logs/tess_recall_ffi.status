@@ -1,0 +1,5 @@
+2026-12-13T03:02:21 ffi start, 20 stars, 4 workers
+2026-12-13T03:46:21 ffi start, 20 stars, 4 workers
+2026-12-13T04:16:46 normal attempt 1: ok 1, skipped 19, failed 0 []
+2026-12-13T04:41:29 inverted attempt 1: ok 20, skipped 0, failed 0 []
+2026-12-13T04:41:29 ffi done

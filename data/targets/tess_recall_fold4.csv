@@ -1,0 +1,33 @@
+target,mission,group,name,reference
+TIC 279741379,TESS,confirmed_host,"TOI-186.02, TOI-186.01",data/toi/TIC279741379-toi.csv
+TIC 261257684,TESS,confirmed_host,"TOI-904.01, TOI-904.02",data/toi/TIC261257684-toi.csv
+TIC 350153977,TESS,confirmed_host,TOI-908.01,data/toi/TIC350153977-toi.csv
+TIC 299799658,TESS,confirmed_host,TOI-1062.01,data/toi/TIC299799658-toi.csv
+TIC 278415929,TESS,confirmed_host,TOI-2245.01,data/toi/TIC278415929-toi.csv
+TIC 388076422,TESS,confirmed_host,TOI-6034.01,data/toi/TIC388076422-toi.csv
+TIC 224297258,TESS,confirmed_host,TOI-1279.01,data/toi/TIC224297258-toi.csv
+TIC 366568760,TESS,confirmed_host,TOI-5121.01,data/toi/TIC366568760-toi.csv
+TIC 350814622,TESS,confirmed_host,TOI-6089.01,data/toi/TIC350814622-toi.csv
+TIC 153065527,TESS,confirmed_host,"TOI-406.02, TOI-406.01",data/toi/TIC153065527-toi.csv
+TIC 237913194,TESS,confirmed_host,TOI-2179.01,data/toi/TIC237913194-toi.csv
+TIC 219344917,TESS,confirmed_host,TOI-871.01,data/toi/TIC219344917-toi.csv
+TIC 36724087,TESS,confirmed_host,"TOI-732.01, TOI-732.02",data/toi/TIC36724087-toi.csv
+TIC 260647166,TESS,confirmed_host,"TOI-1233.04, TOI-1233.03, TOI-1233.01, TOI-1233.02",data/toi/TIC260647166-toi.csv
+TIC 258796169,TESS,confirmed_host,TOI-4616.01,data/toi/TIC258796169-toi.csv
+TIC 271478281,TESS,confirmed_host,TOI-2194.01,data/toi/TIC271478281-toi.csv
+TIC 37770169,TESS,confirmed_host,TOI-470.01,data/toi/TIC37770169-toi.csv
+TIC 243014114,TESS,confirmed_host,TOI-4512.01,data/toi/TIC243014114-toi.csv
+TIC 33692729,TESS,confirmed_host,TOI-469.01,data/toi/TIC33692729-toi.csv
+TIC 161687211,TESS,confirmed_host,TOI-7394.01,data/toi/TIC161687211-toi.csv
+TIC 381714186,TESS,confirmed_host,TOI-1839.01,data/toi/TIC381714186-toi.csv
+TIC 36440357,TESS,confirmed_host,TOI-546.01,data/toi/TIC36440357-toi.csv
+TIC 37749396,TESS,confirmed_host,TOI-260.01,data/toi/TIC37749396-toi.csv
+TIC 49428710,TESS,confirmed_host,TOI-5174.01,data/toi/TIC49428710-toi.csv
+TIC 53498154,TESS,confirmed_host,"TOI-5624.02, TOI-5624.03, TOI-5624.01, TOI-5624.04",data/toi/TIC53498154-toi.csv
+TIC 4646810,TESS,confirmed_host,TOI-461.01,data/toi/TIC4646810-toi.csv
+TIC 125520907,TESS,confirmed_host,TOI-6019.01,data/toi/TIC125520907-toi.csv
+TIC 4897275,TESS,confirmed_host,TOI-1774.01,data/toi/TIC4897275-toi.csv
+TIC 81247740,TESS,confirmed_host,TOI-1855.01,data/toi/TIC81247740-toi.csv
+TIC 366119858,TESS,confirmed_host,TOI-7019.01,data/toi/TIC366119858-toi.csv
+TIC 377622130,TESS,confirmed_host,TOI-7154.01,data/toi/TIC377622130-toi.csv
+TIC 309694541,TESS,confirmed_host,TOI-7772.01,data/toi/TIC309694541-toi.csv
