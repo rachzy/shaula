@@ -1,0 +1,12 @@
+2026-12-13T14:40:18 fold1 start, 32 stars, 4 workers
+2026-12-13T15:27:53 fold1 start, 32 stars, 4 workers
+2026-12-13T15:38:21 fold1 start, 32 stars, 4 workers
+2026-12-13T15:58:47 fold1 start, 32 stars, 4 workers
+2026-12-13T16:20:04 fold1 start, 32 stars, 4 workers
+2026-12-13T17:22:40 normal attempt 1: ok 9, skipped 11, failed 12 ['TIC 159418353', 'TIC 18318288', 'TIC 198485881', 'TIC 219860288', 'TIC 272050287', 'TIC 273231214', 'TIC 27649847', 'TIC 279740441', 'TIC 27990610', 'TIC 371188886', 'TIC 69679391', 'TIC 98545929']
+2026-12-13T17:47:48 normal attempt 2: ok 0, skipped 20, failed 12 ['TIC 159418353', 'TIC 18318288', 'TIC 198485881', 'TIC 219860288', 'TIC 272050287', 'TIC 273231214', 'TIC 27649847', 'TIC 279740441', 'TIC 27990610', 'TIC 371188886', 'TIC 69679391', 'TIC 98545929']
+2026-12-13T20:05:33 fold1 start, 32 stars, 3 workers
+2026-12-13T22:07:50 fold1 start, 32 stars, 3 workers
+2026-12-13T23:31:11 normal attempt 1: ok 1, skipped 31, failed 0 []
+2026-12-14T02:05:34 inverted attempt 1: ok 32, skipped 0, failed 0 []
+2026-12-14T02:05:34 fold1 done
