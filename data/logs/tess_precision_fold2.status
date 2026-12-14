@@ -1,2 +1,5 @@
 2026-12-13T22:27:02 fold2 start, 32 stars, 2 workers
 2026-12-14T01:35:50 normal attempt 1: ok 32, skipped 0, failed 0 []
+2026-12-14T03:48:30 inverted attempt 1: ok 31, skipped 0, failed 1 ['TIC 151759246']
+2026-12-14T03:51:30 inverted attempt 2: ok 1, skipped 31, failed 0 []
+2026-12-14T03:51:31 fold2 done
