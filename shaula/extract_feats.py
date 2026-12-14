@@ -13,6 +13,7 @@ from .search_profile import DEFAULT_PROFILE
 from .folded_binned_metrics import folded_binned_metrics, median_cadence_hours
 from .cdpp import calculate_cdpp
 from .sesmes import (
+    EB_CHECK_COLUMNS,
     compute_SES_MES,
     eb_check_features,
     fold_statistics,
@@ -47,6 +48,18 @@ MAX_REFINED_PEAKS_PER_ITERATION = 6
 # Relative period change that counts as "the de-aliaser moved this peak".
 DEALIAS_RETRY_TOLERANCE = 0.01
 TRANSIT_MASK_WIDTH = 1.5
+# A sibling whose period is within this fraction of a row's P or P/2 puts its
+# events on the row's phase 0.5, so it is not masked from the row's
+# secondary search (it may be the row's own secondary eclipse).
+SIBLING_SAME_SIGNAL_TOLERANCE = 0.01
+SECONDARY_COLUMNS = (
+    "secondary_depth",
+    "secondary_depth_snr",
+    "secondary_depth_snr_log",
+    "secondary_depth_snr_capped",
+)
+# Re-measured with sibling candidates gapped (mask_sibling_secondaries).
+SIBLING_MASKED_COLUMNS = SECONDARY_COLUMNS + EB_CHECK_COLUMNS
 MAX_CUMULATIVE_MASK_FRACTION = 0.5
 MIN_SEARCH_POINTS = 50
 MIN_OBSERVED_TRANSIT_EVENTS = 3
@@ -435,18 +448,7 @@ def _extract_single_candidate_from_arrays(
 
     # Folded at phase 0.5 with the same duration-matched statistics as MES, so
     # depth, SNR and both derived columns share one definition.
-    secondary = secondary_eclipse(sesmes.get("statistics"), period, t0)
-    sec_snr = secondary["snr"]
-    feats["secondary_depth"] = secondary["depth"]
-    feats["secondary_depth_snr"] = sec_snr
-    feats["secondary_depth_snr_log"] = (
-        float(np.sign(sec_snr) * np.log1p(abs(sec_snr)))
-        if np.isfinite(sec_snr)
-        else np.nan
-    )
-    feats["secondary_depth_snr_capped"] = (
-        float(np.clip(sec_snr, -100.0, 100.0)) if np.isfinite(sec_snr) else np.nan
-    )
+    feats.update(secondary_features(sesmes.get("statistics"), period, t0))
 
     # Step 4: Add EB/grazing discriminants
     print("Computing EB/grazing discriminants...")
@@ -508,6 +510,186 @@ def _extract_single_candidate_from_arrays(
             print(f"{k}: {v}")
 
     return feats, bls_info, mask_transit
+
+
+def secondary_features(statistics, period, t0):
+    """``SECONDARY_COLUMNS``: the phase-0.5 fold of a candidate's statistics."""
+    secondary = secondary_eclipse(statistics, period, t0)
+    sec_snr = secondary["snr"]
+    finite = np.isfinite(sec_snr)
+    return {
+        "secondary_depth": secondary["depth"],
+        "secondary_depth_snr": sec_snr,
+        "secondary_depth_snr_log": (
+            float(np.sign(sec_snr) * np.log1p(abs(sec_snr))) if finite else np.nan
+        ),
+        "secondary_depth_snr_capped": (
+            float(np.clip(sec_snr, -100.0, 100.0)) if finite else np.nan
+        ),
+    }
+
+
+def _reported(row):
+    """True for a row the search reports as a detection (accepted or provisional)."""
+    return row.get("detection_status", DETECTION_STATUS_ACCEPTED) in (
+        DETECTION_STATUS_ACCEPTED,
+        DETECTION_STATUS_PROVISIONAL,
+    )
+
+
+def _ratio_near(ratio, target, tolerance=SIBLING_SAME_SIGNAL_TOLERANCE):
+    return np.isfinite(ratio) and abs(ratio / target - 1.0) <= tolerance
+
+
+def sibling_gap_masks(time, rows):
+    """For each row, the in-transit cadences of the other reported candidates.
+
+    Every other accepted or provisional row's transits are marked, padded to
+    ``TRANSIT_MASK_WIDTH`` x T14 as when the search gapped them, except where
+    they overlap this row's own transit windows (a sibling at 2P or P/3 must
+    not delete this row's events). A sibling at this row's period or at P/2
+    is left in: its events fall on this row's phase 0.5, where it may be this
+    row's own secondary eclipse, and masking it would hide an EB. Rows with no
+    usable ephemeris get an empty mask.
+    """
+    time = np.asarray(time, dtype=float)
+    ephemerides = []
+    for row in rows:
+        period = _float_or_nan(row.get("period_days"))
+        t0 = _float_or_nan(row.get("t0"))
+        duration = _float_or_nan(row.get("duration_days"))
+        usable = (
+            np.isfinite(period) and period > 0 and np.isfinite(t0)
+            and np.isfinite(duration) and duration > 0
+        )
+        ephemerides.append((period, t0, duration) if usable else None)
+    windows = {
+        index: _periodic_mask(time, *ephemeris, TRANSIT_MASK_WIDTH)
+        for index, (row, ephemeris) in enumerate(zip(rows, ephemerides))
+        if ephemeris is not None and _reported(row)
+    }
+    masks = []
+    for index, ephemeris in enumerate(ephemerides):
+        gap = np.zeros(time.shape, dtype=bool)
+        if ephemeris is None:
+            masks.append(gap)
+            continue
+        for other, window in windows.items():
+            if other == index:
+                continue
+            ratio = ephemerides[other][0] / ephemeris[0]
+            if _ratio_near(ratio, 1.0) or _ratio_near(ratio, 0.5):
+                continue
+            gap |= window
+        if np.any(gap):
+            gap &= ~_periodic_mask(time, *ephemeris, TRANSIT_MASK_WIDTH)
+        masks.append(gap)
+    return masks
+
+
+def _float_or_nan(value):
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return np.nan
+    return value if np.isfinite(value) else np.nan
+
+
+def measure_sibling_masked_secondaries(
+    time, flux, period, t0, duration_days, gap_mask=None, feature_cadence_days=None
+):
+    """``SIBLING_MASKED_COLUMNS`` with the other candidates' transits gapped.
+
+    The phase-0.5 secondary, the all-phase secondary search and the odd/even
+    test of a candidate whose ephemeris is known, measured as a fresh run
+    measures them (``feature_cadence_days`` bins the detrended series, and a
+    transit under ``SHORT_TRANSIT_FEATURE_BINS`` bins keeps the native
+    cadence) but with ``gap_mask`` (``sibling_gap_masks``) removed from the
+    detrend and the statistics. Without it a second planet at another period
+    lands at "any phase" and reads as a secondary eclipse. The light curve is
+    detrended around exactly this ephemeris, with no search or refit.
+    """
+    empty = {
+        **secondary_features(None, np.nan, np.nan),
+        **eb_check_features(None, period, t0, duration_days),
+    }
+    if not all(
+        np.isfinite(value) and value > 0 for value in (period, duration_days)
+    ) or not np.isfinite(t0):
+        return empty
+    time = np.asarray(time, dtype=float)
+    flux = np.asarray(flux, dtype=float)
+    valid = np.isfinite(time) & np.isfinite(flux)
+    if np.sum(valid) < 3:
+        return empty
+    time_arr = time[valid]
+    flux_arr = flux[valid]
+    if gap_mask is None:
+        gap_arr = np.zeros(time_arr.shape, dtype=bool)
+    else:
+        gap_arr = np.asarray(gap_mask, dtype=bool)[valid]
+
+    flux_detr, _, _, _ = detrend_with_bls_mask(
+        time_arr,
+        flux_arr,
+        refine_duration=False,
+        candidate_hint={"period": period, "t0": t0, "duration": duration_days},
+        exclude_mask=gap_arr,
+        dealias=False,
+        fixed_ephemeris=True,
+    )
+    if (
+        feature_cadence_days is not None
+        and duration_days >= SHORT_TRANSIT_FEATURE_BINS * feature_cadence_days
+    ):
+        rebinned = bin_for_features(time_arr, flux_detr, gap_arr, feature_cadence_days)
+        if rebinned is not None:
+            time_arr, flux_detr, gap_arr = rebinned
+    if np.all(gap_arr):
+        return empty
+    sesmes = compute_SES_MES(
+        time_arr,
+        flux_detr,
+        period,
+        t0,
+        duration_days,
+        cadence_hours=median_cadence_hours(time_arr[~gap_arr]),
+        transit_mask=_periodic_mask(time_arr, period, t0, duration_days),
+        gap_mask=gap_arr,
+    )
+    statistics = sesmes.get("statistics")
+    return {
+        **secondary_features(statistics, period, t0),
+        **eb_check_features(statistics, period, t0, duration_days),
+    }
+
+
+def mask_sibling_secondaries(time, flux, rows, feature_cadence_days=None):
+    """Re-measure ``SIBLING_MASKED_COLUMNS`` of every row with its siblings gapped.
+
+    Rows are updated in place and returned. Nothing changes on a star with
+    fewer than two reported candidates, or for a row whose siblings are all
+    same-signal harmonics (``sibling_gap_masks``).
+    """
+    if sum(_reported(row) for row in rows) < 2:
+        return rows
+    time = np.asarray(time, dtype=float)
+    flux = np.asarray(flux, dtype=float)
+    for row, gap in zip(rows, sibling_gap_masks(time, rows)):
+        if not np.any(gap):
+            continue
+        row.update(
+            measure_sibling_masked_secondaries(
+                time,
+                flux,
+                _float_or_nan(row.get("period_days")),
+                _float_or_nan(row.get("t0")),
+                _float_or_nan(row.get("duration_days")),
+                gap_mask=gap,
+                feature_cadence_days=feature_cadence_days,
+            )
+        )
+    return rows
 
 
 def measure_eb_checks(time, flux, period, t0, duration_days, gap_mask=None):
@@ -1735,6 +1917,14 @@ def extract_features_from_arrays(
     rows = sorted(
         accepted_rows,
         key=lambda row: float(row.get("period_days", np.inf)),
+    )
+    # Each candidate's own pass gapped only the candidates accepted before it,
+    # so a later sibling's transits could read as its secondary eclipse.
+    mask_sibling_secondaries(
+        time_values,
+        flux_values,
+        rows,
+        feature_cadence_days=search_profile.feature_cadence_days,
     )
     if label_output_candidates:
         rows = label_candidate_rows(rows, confirmed_rows)
