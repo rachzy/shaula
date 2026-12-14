@@ -6,7 +6,7 @@
 
 ```bash
 uv sync                              # install
-uv run pytest                        # tests: 413 passed, 25 subtests
+uv run pytest                        # tests: 435 passed, 25 subtests
 uv run ruff check <paths>            # lint only the files you touch
 ```
 
@@ -16,6 +16,7 @@ uv run ruff check <paths>            # lint only the files you touch
 - `python -m shaula.scripts.add_eb_checks <dir> --workers N` fills the EB check columns into older feature CSVs via `extract_feats.measure_eb_checks`: it detrends around each row's ephemeris with `detrend_with_bls_mask(..., fixed_ephemeris=True)` (no search, no refit) and gaps the CSV's other accepted rows. Inverted CSVs get the `data/koi` cut and flip first. Existing cells are kept byte-for-byte.
 - `python -m shaula.scripts.relabel_unmatched <dir> --targets <list.csv>...` takes a second look at rows labelled `FALSE-POSITIVE` only because nothing matched (`fp_source` `unmatched`). A row at a simple harmonic (integers up to 3, 1%) of a reference signal of its star, or within 10% of an otherwise unmatched one at a similar depth, follows that reference: `CONFIRMED` if no other row recovered the planet, the catalogue's false-alarm label, else `UNKNOWN`. A planet-viable row (accepted, `max_mes` >= 10, not carried by one event, plausible duration, above 1.3 x the star's best inverted-pass MES, not EB-like) becomes `UNKNOWN`. It writes copies to `<dir>-relabelled` with `candidate_label_original` and `relabel_reason`, plus `relabel_changes.csv`; the source CSVs are never changed.
 - `python -m shaula.scripts.add_fp_subtype <dir>` appends the withheld `fp_subtype` (`EB`, `NEB`, `BEB`, `other`, empty) and `fp_subtype_strength` (`strong`/`weak`) to every row whose `matched_target` is a TOI false positive in `data/toi/tess_fp_subtypes.csv` (parsed from the ExoFOP TOI `Comments`, 2026-11-14). They describe the label: never a training feature.
+- `python -m shaula.scripts.fix_short_transit_depth <dir> --workers N [--author TESS-SPOC]` brings CSVs written before 2026-12-12 in line with the short-transit depth rule (`per_transit_stats_simple`): it re-detrends each row at its ephemeris like `add_eb_checks`, measures the depth under the old and new rule on that one series, adds the difference to `depth_mean_per_transit`/`depth_std_per_transit`, and recomputes `snr_global`, radius, `rho_star_transit` and `log_rho_ratio` from it. Rows whose rule did not change stay byte-for-byte. Finished CSVs are listed in `<dir>/.short_transit_depth_done`; since the fix is a difference, a CSV must never be fixed twice. On TOI-256 the backfill matched a fresh run to 6 digits.
 - CLIs: `shaula-extract-lk` (download by target name, then extract) and `shaula-extract-csv` (extract from a saved light-curve CSV with `time`/`flux` columns). Validation scripts run as modules, e.g. `python -m shaula.scripts.get_literature_data Kepler-90` and `python -m shaula.scripts.compare_confirmed_and_extracted`.
 
 ## Public surface: `shaula/api.py`
@@ -64,7 +65,7 @@ One row per candidate. Depths are fractional flux deficits (positive = dimming);
 | `skewness_flux`, `kurtosis_flux`, `outlier_resistance` | The same moments recomputed on the scaled flux in `extract_feats`. |
 | `local_noise`, `depth_stability`, `cadence_hours` | `folded_binned_metrics`: 1.4826 x MAD of out-of-transit flux; std/mean of per-epoch depths; median cadence. |
 | `acf_lag_1h` … `acf_lag_24h` | `statsmodels.tsa.stattools.acf` (FFT) at 1, 3, 6, 12 and 24 hour lags; measures correlated (red) noise. |
-| `depth_mean_per_transit`, `depth_std_per_transit`, `npts_transit_median` | `per_trans_stat.per_transit_stats_simple`: for each epoch, local out-of-transit median minus the median of the central half of the transit. |
+| `depth_mean_per_transit`, `depth_std_per_transit`, `npts_transit_median` | `per_trans_stat.per_transit_stats_simple`: for each epoch, local out-of-transit median minus the median of the central half of the transit; when that half holds fewer than 3 cadences (T14 under ~3 h at 30 min), the cadences whose whole exposure lies inside T14 are added, never the ones straddling first or fourth contact (those read 10-20% shallow at T14 1-2 h). |
 | `cdpp_3h`, `cdpp_6h`, `cdpp_12h` | `cdpp.calculate_cdpp`: median duration-matched noise (ppm) from the same model as SES/MES, transit windows excluded. Not Kepler's wavelet CDPP. |
 | `SES_mean`, `SES_std`, `MES`, `max_ses`, `max_mes` | `sesmes.compute_SES_MES`. `MES` is at the exact ephemeris; `max_mes` is the best nearby phase and is what the gate uses. |
 | `snr_global` | `depth_mean_per_transit x 1e6 / CDPP` interpolated at T14 (`utils/interp_cdpp`). |
