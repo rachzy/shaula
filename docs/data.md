@@ -25,52 +25,52 @@ tess_train = pd.read_parquet(
 # or: from shaula.data_store import read_features; read_features(batches=[...])
 ```
 
-## Getting the data (anyone)
+## Getting the data (anyone, no keys)
+
+The bucket is publicly readable, so reading needs no account and no key:
 
 ```bash
 git clone https://github.com/rachzy/shaula && cd shaula
 uv sync                       # includes pyarrow, DVC and the shaula-data command
-uv run shaula-data setup      # once per clone: paste your R2 key (the secret is hidden)
 uv run shaula-data pull       # downloads from R2 and writes the CSVs to data/extracted
 ```
 
-`setup` stores the keys in `.dvc/config.local`, which git ignores, through
-`dvc remote modify --local`. They never reach the committed `.dvc/config`.
-If `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` are already in the environment,
-as in cloud sessions, skip `setup`.
+`pull` runs `dvc pull` from the `public` remote (the bucket's public URL, the
+default in `.dvc/config`) for the store this commit points to, then unpacks it.
+Run it again after every `git pull` that changes `data/store.dvc`. Your own
+unpacked edits are kept, and a file changed on both sides stops the unpack
+(`pull --force` takes the store's version).
 
-`pull` checks for keys first, runs `dvc pull` for the store this commit points
-to, then unpacks it. Run it again after every `git pull` that changes
-`data/store.dvc`. Your own unpacked edits are kept, and a file changed on both
-sides stops the unpack (`pull --force` takes the store's version). On a 403 the
-key is wrong or not scoped to the bucket: run `setup` again.
+Readers who only want the table can skip the CSVs: `uv run dvc pull` fetches
+`data/store/features.parquet`.
 
 pip users (`pip install "shaula[data]"`) get the same tools, but only a clone
 has the `.dvc` folder that `pull` needs.
 
-## Onboarding a new person
+## Keys (writers only)
 
-1. Henrique creates a bucket-scoped **Account API token** for them in Cloudflare
-   (R2, Manage API tokens): **Object Read** for a reader, **Object Read & Write**
-   for a writer, applied to the `shaula-data` bucket only. One token per person,
-   so one can be revoked without touching the others.
-2. He sends them the token's Access Key ID and Secret Access Key through a
-   private channel, such as a password manager share.
-3. They follow "Getting the data" above.
+Only pushing needs a key, through the `r2` remote (the S3 API). Henrique
+creates one bucket-scoped **Object Read & Write** Account API token per writer
+(Cloudflare R2, Manage API tokens), so one can be revoked without touching the
+others, and sends it through a private channel. The writer stores it once per
+clone:
+
+```bash
+uv run shaula-data setup      # asks for the key; the secret is hidden
+```
+
+`setup` saves it in `.dvc/config.local`, which git ignores, through
+`dvc remote modify --local`. It never reaches the committed `.dvc/config`.
+Cloud sessions have `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` in their
+environment instead and skip `setup`. `shaula-data pull --remote r2` pulls
+with the key, if the public URL is ever turned off.
 
 Keys never go in chat, in an issue, or in any committed file.
 
-## Readers (read-only)
-
-Readers get an R2 token with **Object Read** only, so they can pull but never
-push. After a `git pull`, `uv run shaula-data pull` brings their copy up to date.
-Readers who only want the table can skip the CSVs and read
-`data/store/features.parquet`, which `dvc pull` alone fetches.
-
 ## Writers (Henrique, cloud sessions)
 
-Writers use the **Object Read & Write** token, in the same environment
-variables. In a cloud session they are set in the environment's settings.
+Writers need a key (above). Pushes must name the `r2` remote, since the
+default `public` remote is read-only.
 
 ```bash
 git pull
@@ -79,7 +79,7 @@ uv run shaula-data pull       # dvc pull + unpack into data/extracted
 shaula-data status            # what changed since the store
 shaula-data pack              # data/extracted -> data/store (checks the round trip)
 dvc add data/store
-dvc push                      # uploads to R2
+dvc push -r r2                # uploads to R2
 git add data/store.dvc && git commit -m "data: ..."
 ```
 
@@ -101,7 +101,7 @@ each work on their own batch, the second one to finish does:
 git pull                      # store.dvc conflict: take the other side's (git checkout --theirs data/store.dvc)
 dvc pull
 shaula-data unpack            # adds their files, keeps yours
-shaula-data pack && dvc add data/store && dvc push
+shaula-data pack && dvc add data/store && dvc push -r r2
 git add data/store.dvc && git commit
 ```
 
@@ -110,16 +110,18 @@ that changed only on your side, and stops on a file changed on both sides
 (`--force` takes the store's). A tree with no sync record, such as one copied
 from elsewhere, treats every differing file as a conflict.
 
-## R2 setup (one-time)
+## R2 setup (one-time, done)
 
-1. Create the bucket in Cloudflare R2.
-2. Create two R2 API tokens scoped to that bucket: **Object Read & Write** for
-   writers, **Object Read** for readers.
-3. Set the bucket and account in `.dvc/config` (the `r2` remote):
-   `url = s3://<bucket>/shaula` and
+1. Bucket `shaula-data` in Cloudflare R2; DVC objects live under `shaula/`.
+2. `.dvc/config`, remote `r2`: `url = s3://shaula-data/shaula`,
    `endpointurl = https://<account_id>.r2.cloudflarestorage.com`. Neither is a
    secret. Keys never go in `.dvc/config`.
-4. The first writer runs `dvc push`.
+3. Public read access on the bucket (a custom domain, or the `r2.dev` URL,
+   which Cloudflare rate-limits). Remote `public`, the default:
+   `url = https://<public host>/shaula`. Anyone can read every object in the
+   bucket, so keep only public data there.
+4. One Object Read & Write token per writer. The first writer runs
+   `dvc push -r r2`.
 
 ## Moving an existing checkout over
 

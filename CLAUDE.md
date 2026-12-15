@@ -6,12 +6,12 @@
 
 ```bash
 uv sync                              # install (default groups include the data tools)
-uv run pytest                        # tests: 461 passed, 25 subtests
+uv run pytest                        # tests: 462 passed, 25 subtests
 uv run ruff check <paths>            # lint only the files you touch
 ```
 
 - `uv run ruff check shaula` is configured but **exits non-zero: it currently reports 116 errors**. This is style debt in code that predates packaging (line length, nested `with`, import order, ambiguous Unicode), concentrated in `shaula/detrend_and_period.py`. New code must be clean. Never run `--fix` across the package.
-- **Feature CSVs are not in git.** `data/extracted/` is gitignored; `data/store/` (`features.parquet`, `files.parquet`) holds it and is tracked by DVC on a Cloudflare R2 remote (`.dvc/config`, keys only from `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`). Before any script that reads or writes `data/extracted`: `uv run shaula-data pull` (keys from the env, or `shaula-data setup` once per clone). After: `shaula-data pack && dvc add data/store && dvc push`, then commit `data/store.dvc`. `pack` refuses unless every file round-trips byte-for-byte; done lists travel with the CSVs. Full workflow, readers' read-only access and the two-writer merge: `docs/data.md`. Rewriting git history to drop the old CSVs is a separate step Henrique has not asked for.
+- **Feature CSVs are not in git.** `data/extracted/` is gitignored; `data/store/` (`features.parquet`, `files.parquet`) holds it and is tracked by DVC on Cloudflare R2: remote `public` (the bucket's public URL, the default, read-only, no keys) and remote `r2` (S3 API, keys only from `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` or `.dvc/config.local` via `shaula-data setup`). Before any script that reads or writes `data/extracted`: `uv run shaula-data pull`. After: `shaula-data pack && dvc add data/store && dvc push -r r2`, then commit `data/store.dvc`. `pack` refuses unless every file round-trips byte-for-byte; done lists travel with the CSVs. Full workflow, readers' read-only access and the two-writer merge: `docs/data.md`. Rewriting git history to drop the old CSVs is a separate step Henrique has not asked for.
 - Tests live in `shaula/tests/`. Older ones are `unittest.TestCase` classes run under pytest; the `api` tests are plain pytest functions.
 - One third-party `UserWarning` from lightkurve/oktopus fires on any import of the package. It is not a regression.
 - `python -m shaula.scripts.add_eb_checks <dir> --workers N` fills the EB check columns into older feature CSVs via `extract_feats.measure_eb_checks`: it detrends around each row's ephemeris with `detrend_with_bls_mask(..., fixed_ephemeris=True)` (no search, no refit) and gaps the CSV's other accepted rows. Inverted CSVs get the `data/koi` cut and flip first. Existing cells are kept byte-for-byte.
