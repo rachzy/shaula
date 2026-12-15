@@ -23,6 +23,8 @@ it writes, so ``unpack`` after ``pack`` always restores the tree exactly.
 
 Usage::
 
+    shaula-data setup             # once per clone: store your R2 keys
+    shaula-data pull              # dvc pull + unpack: the CSV folders on disk
     shaula-data unpack            # data/store -> data/extracted
     shaula-data status            # what differs between the two
     shaula-data pack              # data/extracted -> data/store
@@ -31,13 +33,17 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import getpass
 import hashlib
+import importlib.util
 import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -406,6 +412,67 @@ def unpack(
     }
 
 
+DVC_REMOTE = "r2"
+CREDENTIAL_KEYS = ("access_key_id", "secret_access_key")
+
+
+class SetupError(RuntimeError):
+    """Something the user has to fix before pulling: tools, repo or keys."""
+
+
+def _dvc(*args: str, capture: bool = False) -> subprocess.CompletedProcess:
+    """Run DVC from this environment, in the repository."""
+    if importlib.util.find_spec("dvc") is None:
+        raise SetupError(
+            "DVC is not installed here: run `uv sync`, or `pip install 'shaula[data]'`"
+        )
+    if not (REPO_ROOT / ".dvc").is_dir():
+        raise SetupError(f"{REPO_ROOT} is not a clone of the shaula repository (no .dvc folder)")
+    return subprocess.run(
+        [sys.executable, "-m", "dvc", *args],
+        cwd=REPO_ROOT,
+        capture_output=capture,
+        text=True,
+        check=False,
+    )
+
+
+def has_credentials(environ: Mapping[str, str] | None = None) -> bool:
+    """Whether DVC will find R2 keys: in the environment or in .dvc/config.local."""
+    environ = os.environ if environ is None else environ
+    if environ.get("AWS_ACCESS_KEY_ID") and environ.get("AWS_SECRET_ACCESS_KEY"):
+        return True
+    return all(
+        _dvc("config", "--local", f"remote.{DVC_REMOTE}.{key}", capture=True).returncode == 0
+        for key in CREDENTIAL_KEYS
+    )
+
+
+def setup(access_key_id: str, secret_access_key: str) -> None:
+    """Store R2 keys in .dvc/config.local, which git ignores, never in .dvc/config."""
+    for key, value in zip(CREDENTIAL_KEYS, (access_key_id, secret_access_key)):
+        value = value.strip()
+        if not value:
+            raise SetupError(f"{key} is empty")
+        # The value goes through argv, never a shell. --local is what keeps it
+        # out of the committed config.
+        result = _dvc("remote", "modify", "--local", DVC_REMOTE, key, value, capture=True)
+        if result.returncode != 0:
+            raise SetupError(f"dvc could not store {key}: {result.stderr.strip()}")
+
+
+def pull(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR, force: bool = False):
+    """``dvc pull`` the store this commit points to, then unpack it into CSVs."""
+    if not has_credentials():
+        raise SetupError("no R2 keys found: run `uv run shaula-data setup` first")
+    if _dvc("pull", str((store.parent / f"{store.name}.dvc").relative_to(REPO_ROOT))).returncode:
+        raise SetupError(
+            "dvc pull failed (see above). A 403 or 'access denied' means the keys are "
+            "wrong or not scoped to the bucket: run `uv run shaula-data setup` again"
+        )
+    return unpack(extracted, store, force=force)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="shaula-data", description=__doc__.split("\n\n")[0])
     parser.add_argument("--extracted", type=Path, default=EXTRACTED_DIR)
@@ -417,18 +484,37 @@ def main(argv: list[str] | None = None) -> int:
         "--force", action="store_true", help="take the store's version of conflicting files"
     )
     sub.add_parser("status", help="compare data/extracted with data/store")
+    sub.add_parser("setup", help="store your R2 keys for this clone (asks for them)")
+    pull_parser = sub.add_parser("pull", help="dvc pull, then unpack into data/extracted")
+    pull_parser.add_argument(
+        "--force", action="store_true", help="take the store's version of conflicting files"
+    )
     args = parser.parse_args(argv)
 
-    if args.command == "pack":
+    try:
+        return _run(args)
+    except (SetupError, FileExistsError) as error:
+        print(error, file=sys.stderr)
+        return 1
+
+
+def _run(args: argparse.Namespace) -> int:
+    if args.command == "setup":
+        print("Paste the R2 token's keys (Cloudflare R2 > Manage API tokens).")
+        print("They are saved in .dvc/config.local, which git ignores.")
+        access_key_id = input("Access Key ID: ")
+        secret_access_key = getpass.getpass("Secret Access Key (hidden): ")
+        setup(access_key_id, secret_access_key)
+        print("saved. Next: uv run shaula-data pull")
+    elif args.command == "pull":
+        counts = pull(args.extracted, args.store, force=args.force)
+        print(f"unpacked {args.store} -> {args.extracted}: {counts}")
+    elif args.command == "pack":
         counts = pack(args.extracted, args.store)
         print(f"packed {args.extracted} -> {args.store}: {counts}")
         print("next: dvc add data/store && dvc push && git add data/store.dvc")
     elif args.command == "unpack":
-        try:
-            counts = unpack(args.extracted, args.store, force=args.force)
-        except FileExistsError as error:
-            print(error, file=sys.stderr)
-            return 1
+        counts = unpack(args.extracted, args.store, force=args.force)
         print(f"unpacked {args.store} -> {args.extracted}: {counts}")
     else:
         result = status(args.extracted, args.store)

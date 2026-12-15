@@ -37,6 +37,15 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.8",
 ]
+# The same as the `data` extra, so a clone's plain `uv sync`/`uv run` has
+# `shaula-data pull` working; pip installs of the library stay without DVC.
+data = [
+    "dvc[s3]>=3.50",
+    "pyarrow>=17",
+]
+
+[tool.uv]
+default-groups = ["dev", "data"]
 
 [tool.hatch.version]
 source = "vcs"

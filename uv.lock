@@ -3498,6 +3498,10 @@ tls = [
 ]
 
 [package.dev-dependencies]
+data = [
+    { name = "dvc", extra = ["s3"] },
+    { name = "pyarrow" },
+]
 dev = [
     { name = "pytest" },
     { name = "ruff" },
@@ -3520,6 +3524,10 @@ requires-dist = [
 provides-extras = ["data", "parallel", "tls"]
 
 [package.metadata.requires-dev]
+data = [
+    { name = "dvc", extras = ["s3"], specifier = ">=3.50" },
+    { name = "pyarrow", specifier = ">=17" },
+]
 dev = [
     { name = "pytest", specifier = ">=8.3" },
     { name = "ruff", specifier = ">=0.8" },

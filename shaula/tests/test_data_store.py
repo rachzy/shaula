@@ -1,3 +1,4 @@
+import subprocess
 from pathlib import Path
 
 import pandas as pd
@@ -168,3 +169,73 @@ def test_not_unpacked_hints_only_for_an_empty_extracted_tree(tmp_path, monkeypat
     (extracted / "KIC1_20261020.csv").write_text("\n")
     # A new batch folder under an unpacked tree is fine.
     assert data_store.not_unpacked(extracted / "new-batch") is None
+
+
+class _FakeDvc:
+    """Stands in for the dvc CLI: records calls, answers config lookups."""
+
+    def __init__(self, local_config=None, pull_rc=0):
+        self.calls = []
+        self.local_config = dict(local_config or {})
+        self.pull_rc = pull_rc
+
+    def __call__(self, *args, capture=False):
+        self.calls.append(args)
+        rc = 0
+        if args[:2] == ("config", "--local"):
+            rc = 0 if args[2].rsplit(".", 1)[1] in self.local_config else 1
+        elif args[:3] == ("remote", "modify", "--local"):
+            self.local_config[args[4]] = args[5]
+        elif args[0] == "pull":
+            rc = self.pull_rc
+        return subprocess.CompletedProcess(args, rc, stdout="", stderr="")
+
+
+@pytest.fixture
+def no_env_keys(monkeypatch):
+    monkeypatch.delenv("AWS_ACCESS_KEY_ID", raising=False)
+    monkeypatch.delenv("AWS_SECRET_ACCESS_KEY", raising=False)
+
+
+def test_has_credentials_from_env_or_local_config(monkeypatch, no_env_keys):
+    fake = _FakeDvc()
+    monkeypatch.setattr(data_store, "_dvc", fake)
+    assert not data_store.has_credentials()
+    assert data_store.has_credentials({"AWS_ACCESS_KEY_ID": "a", "AWS_SECRET_ACCESS_KEY": "b"})
+    fake.local_config = {"access_key_id": "a", "secret_access_key": "b"}
+    assert data_store.has_credentials()
+
+
+def test_setup_stores_keys_only_in_the_local_config(monkeypatch):
+    fake = _FakeDvc()
+    monkeypatch.setattr(data_store, "_dvc", fake)
+    data_store.setup(" key-id ", "secret\n")
+    assert fake.calls == [
+        ("remote", "modify", "--local", "r2", "access_key_id", "key-id"),
+        ("remote", "modify", "--local", "r2", "secret_access_key", "secret"),
+    ]
+    with pytest.raises(data_store.SetupError):
+        data_store.setup("key-id", "  ")
+
+
+def test_pull_needs_keys_then_pulls_and_unpacks(extracted, tmp_path, monkeypatch, no_env_keys):
+    monkeypatch.setattr(data_store, "REPO_ROOT", tmp_path)
+    store = tmp_path / "data" / "store"
+    data_store.pack(extracted, store)
+    out = tmp_path / "data" / "extracted"
+
+    fake = _FakeDvc()
+    monkeypatch.setattr(data_store, "_dvc", fake)
+    with pytest.raises(data_store.SetupError, match="shaula-data setup"):
+        data_store.pull(out, store)
+    assert not out.exists()
+
+    fake.local_config = {"access_key_id": "a", "secret_access_key": "b"}
+    fake.pull_rc = 1
+    with pytest.raises(data_store.SetupError, match="dvc pull failed"):
+        data_store.pull(out, store)
+
+    fake.pull_rc = 0
+    data_store.pull(out, store)
+    assert ("pull", "data/store.dvc") in fake.calls
+    assert _tree(out) == _tree(extracted)
