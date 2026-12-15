@@ -210,7 +210,7 @@ Depths are fractional (0.001 = 1,000 ppm = a 0.1% dip); positive means dimming.
 
 ## Sanity check against the Kepler catalogue
 
-The extracted features are not in git: they are Parquet files under `data/store/`, versioned with [DVC](https://dvc.org) on a Cloudflare R2 bucket. `uv run shaula-data pull` downloads them from the public bucket, no account needed, and writes the per-star CSV folders; `pd.read_parquet("data/store/features.parquet")` reads every candidate row, with a `batch` column. See [docs/data.md](docs/data.md).
+The extracted features are kept in git as Parquet under `data/store/` (one file per batch, 4.8 MB in all). `pd.read_parquet("data/store/features")` reads every candidate row, with a `batch` column, and `uv run shaula-data unpack` writes the per-star CSV folders. See [docs/data.md](docs/data.md).
 
 To check the measurements, we compare features written to `data/extracted/` with catalogue values in `data/confirmed/` for a set of well-known confirmed Kepler planets, using `shaula/scripts/compare_confirmed_and_extracted.py`. Extracted files are named by catalogue number (`KIC<kepid>_<date>.csv`, using the latest normal, non-inverted run per star) and hold one row per candidate. Rows are paired by period, including small integer aliases (a candidate found at a third of the true period is labelled `P/3` rather than counted as a separate detection). Each cell is the percent difference `((extracted − confirmed) / |confirmed|) × 100`, and rows are sorted by `mean_match_no_t0`, the average agreement over every column except `t0`.
 
