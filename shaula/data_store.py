@@ -23,8 +23,8 @@ it writes, so ``unpack`` after ``pack`` always restores the tree exactly.
 
 Usage::
 
-    shaula-data setup             # once per clone: store your R2 keys
     shaula-data pull              # dvc pull + unpack: the CSV folders on disk
+    shaula-data setup             # writers, once per clone: store your R2 keys
     shaula-data unpack            # data/store -> data/extracted
     shaula-data status            # what differs between the two
     shaula-data pack              # data/extracted -> data/store
@@ -412,7 +412,11 @@ def unpack(
     }
 
 
+# Reads go through the bucket's public URL (no keys); writes need the keyed
+# S3 remote. `.dvc/config` makes `public` the default, so writers push with
+# `dvc push -r r2`.
 DVC_REMOTE = "r2"
+PUBLIC_REMOTE = "public"
 CREDENTIAL_KEYS = ("access_key_id", "secret_access_key")
 
 
@@ -461,15 +465,28 @@ def setup(access_key_id: str, secret_access_key: str) -> None:
             raise SetupError(f"dvc could not store {key}: {result.stderr.strip()}")
 
 
-def pull(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR, force: bool = False):
-    """``dvc pull`` the store this commit points to, then unpack it into CSVs."""
-    if not has_credentials():
+def pull(
+    extracted: Path = EXTRACTED_DIR,
+    store: Path = STORE_DIR,
+    force: bool = False,
+    remote: str = PUBLIC_REMOTE,
+):
+    """``dvc pull`` the store this commit points to, then unpack it into CSVs.
+
+    The default remote is the bucket's public URL and needs no keys; pass
+    ``remote="r2"`` to pull with keys through the S3 API instead.
+    """
+    if remote == DVC_REMOTE and not has_credentials():
         raise SetupError("no R2 keys found: run `uv run shaula-data setup` first")
-    if _dvc("pull", str((store.parent / f"{store.name}.dvc").relative_to(REPO_ROOT))).returncode:
-        raise SetupError(
-            "dvc pull failed (see above). A 403 or 'access denied' means the keys are "
-            "wrong or not scoped to the bucket: run `uv run shaula-data setup` again"
+    target = str((store.parent / f"{store.name}.dvc").relative_to(REPO_ROOT))
+    if _dvc("pull", "-r", remote, target).returncode:
+        hint = (
+            "a 403 or 'access denied' means the keys are wrong or not scoped to the bucket: "
+            "run `uv run shaula-data setup` again"
+            if remote == DVC_REMOTE
+            else "check your connection; the public URL is in .dvc/config"
         )
+        raise SetupError(f"dvc pull failed (see above): {hint}")
     return unpack(extracted, store, force=force)
 
 
@@ -484,10 +501,15 @@ def main(argv: list[str] | None = None) -> int:
         "--force", action="store_true", help="take the store's version of conflicting files"
     )
     sub.add_parser("status", help="compare data/extracted with data/store")
-    sub.add_parser("setup", help="store your R2 keys for this clone (asks for them)")
+    sub.add_parser("setup", help="writers: store your R2 keys for this clone (asks for them)")
     pull_parser = sub.add_parser("pull", help="dvc pull, then unpack into data/extracted")
     pull_parser.add_argument(
         "--force", action="store_true", help="take the store's version of conflicting files"
+    )
+    pull_parser.add_argument(
+        "--remote",
+        default=PUBLIC_REMOTE,
+        help=f"DVC remote to pull from (default {PUBLIC_REMOTE}: no keys; {DVC_REMOTE}: keys)",
     )
     args = parser.parse_args(argv)
 
@@ -505,9 +527,9 @@ def _run(args: argparse.Namespace) -> int:
         access_key_id = input("Access Key ID: ")
         secret_access_key = getpass.getpass("Secret Access Key (hidden): ")
         setup(access_key_id, secret_access_key)
-        print("saved. Next: uv run shaula-data pull")
+        print("saved. Push with: dvc push -r r2")
     elif args.command == "pull":
-        counts = pull(args.extracted, args.store, force=args.force)
+        counts = pull(args.extracted, args.store, force=args.force, remote=args.remote)
         print(f"unpacked {args.store} -> {args.extracted}: {counts}")
     elif args.command == "pack":
         counts = pack(args.extracted, args.store)

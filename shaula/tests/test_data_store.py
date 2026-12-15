@@ -218,7 +218,25 @@ def test_setup_stores_keys_only_in_the_local_config(monkeypatch):
         data_store.setup("key-id", "  ")
 
 
-def test_pull_needs_keys_then_pulls_and_unpacks(extracted, tmp_path, monkeypatch, no_env_keys):
+def test_pull_is_keyless_by_default(extracted, tmp_path, monkeypatch, no_env_keys):
+    monkeypatch.setattr(data_store, "REPO_ROOT", tmp_path)
+    store = tmp_path / "data" / "store"
+    data_store.pack(extracted, store)
+    out = tmp_path / "data" / "extracted"
+
+    fake = _FakeDvc(pull_rc=1)
+    monkeypatch.setattr(data_store, "_dvc", fake)
+    with pytest.raises(data_store.SetupError, match="public URL"):
+        data_store.pull(out, store)
+    assert not out.exists()
+
+    fake.pull_rc = 0
+    data_store.pull(out, store)
+    assert ("pull", "-r", "public", "data/store.dvc") in fake.calls
+    assert _tree(out) == _tree(extracted)
+
+
+def test_pull_through_r2_needs_keys(extracted, tmp_path, monkeypatch, no_env_keys):
     monkeypatch.setattr(data_store, "REPO_ROOT", tmp_path)
     store = tmp_path / "data" / "store"
     data_store.pack(extracted, store)
@@ -227,15 +245,9 @@ def test_pull_needs_keys_then_pulls_and_unpacks(extracted, tmp_path, monkeypatch
     fake = _FakeDvc()
     monkeypatch.setattr(data_store, "_dvc", fake)
     with pytest.raises(data_store.SetupError, match="shaula-data setup"):
-        data_store.pull(out, store)
-    assert not out.exists()
+        data_store.pull(out, store, remote="r2")
+    assert not any(call[0] == "pull" for call in fake.calls)
 
     fake.local_config = {"access_key_id": "a", "secret_access_key": "b"}
-    fake.pull_rc = 1
-    with pytest.raises(data_store.SetupError, match="dvc pull failed"):
-        data_store.pull(out, store)
-
-    fake.pull_rc = 0
-    data_store.pull(out, store)
-    assert ("pull", "data/store.dvc") in fake.calls
-    assert _tree(out) == _tree(extracted)
+    data_store.pull(out, store, remote="r2")
+    assert ("pull", "-r", "r2", "data/store.dvc") in fake.calls
