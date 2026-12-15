@@ -3,3 +3,5 @@
 2026-12-15T08:13:28 all start, 89 stars, 3 workers
 2026-12-15T08:23:51 all start, 89 stars, 3 workers
 2026-12-15T10:50:37 all start, 89 stars, 3 workers
+2026-12-15T11:54:22 normal attempt 1: ok 3, skipped 86, failed 0 []
+2026-12-15T12:01:06+00:00 normal pass done; inverted continues via run_tess_lowmes_inverted.py
