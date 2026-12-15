@@ -6,7 +6,7 @@
 
 ```bash
 uv sync                              # install
-uv run pytest                        # tests: 443 passed, 25 subtests
+uv run pytest                        # tests: 450 passed, 25 subtests
 uv run ruff check <paths>            # lint only the files you touch
 ```
 
