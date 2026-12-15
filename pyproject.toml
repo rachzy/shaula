@@ -23,7 +23,6 @@ dependencies = [
 tls = ["transitleastsquares>=1.32"]
 parallel = ["threadpoolctl>=3.5"]
 data = [
-    "dvc[s3]>=3.50",
     "pyarrow>=17",
 ]
 
@@ -37,6 +36,14 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.8",
 ]
+# The same as the `data` extra, so a clone's plain `uv sync`/`uv run` can read
+# data/store; pip installs of the library stay without pyarrow.
+data = [
+    "pyarrow>=17",
+]
+
+[tool.uv]
+default-groups = ["dev", "data"]
 
 [tool.hatch.version]
 source = "vcs"

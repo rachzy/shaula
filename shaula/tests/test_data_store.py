@@ -147,7 +147,7 @@ def test_pack_skips_interrupted_writes(extracted, tmp_path):
     (extracted / ".KIC1_20261020.csv.abc.tmp").write_text("half")
     store = tmp_path / "store"
     data_store.pack(extracted, store)
-    manifest = pd.read_parquet(store / data_store.FILES_FILE)
+    _, manifest = data_store.read_store(store)
     assert not manifest["path"].str.endswith(".tmp").any()
 
 
@@ -157,14 +157,38 @@ def test_not_unpacked_hints_only_for_an_empty_extracted_tree(tmp_path, monkeypat
     monkeypatch.setattr(data_store, "EXTRACTED_DIR", extracted)
     monkeypatch.setattr(data_store, "STORE_DIR", store)
 
-    assert "dvc pull" in data_store.not_unpacked(extracted)
+    assert "check out" in data_store.not_unpacked(extracted)
     assert data_store.not_unpacked(tmp_path / "elsewhere") is None
 
     (extracted / "batch").mkdir(parents=True)
     store.mkdir()
-    (store / data_store.FILES_FILE).write_bytes(b"")
+    (store / data_store.FILES_DIR).mkdir(parents=True)
+    (store / data_store.FILES_DIR / "kepler.parquet").write_bytes(b"")
     assert "shaula-data unpack" in data_store.not_unpacked(extracted / "batch")
 
     (extracted / "KIC1_20261020.csv").write_text("\n")
     # A new batch folder under an unpacked tree is fine.
     assert data_store.not_unpacked(extracted / "new-batch") is None
+
+
+def test_pack_writes_one_features_file_per_batch(extracted, tmp_path):
+    store = tmp_path / "store"
+    data_store.pack(extracted, store)
+    features_dir = store / data_store.FEATURES_DIR
+    assert sorted(p.name for p in features_dir.iterdir()) == ["kepler.parquet", "tess-a.parquet"]
+    # The same columns everywhere, so pandas reads the folder as one table.
+    assert len(pd.read_parquet(features_dir)) == 7
+
+    # Re-packing an unchanged batch leaves its file byte-for-byte the same.
+    before = (features_dir / "kepler.parquet").read_bytes()
+    (extracted / "tess-a" / "TIC5_20261113.csv").write_text("period_days\n4.0\n")
+    data_store.pack(extracted, store)
+    assert (features_dir / "kepler.parquet").read_bytes() == before
+
+    # A batch whose folder is gone loses its file.
+    for path in sorted((extracted / "tess-a").glob("*"), reverse=True):
+        path.unlink()
+    (extracted / "tess-a").rmdir()
+    data_store.pack(extracted, store)
+    assert [p.name for p in features_dir.iterdir()] == ["kepler.parquet"]
+    assert [p.name for p in (store / data_store.FILES_DIR).iterdir()] == ["kepler.parquet"]

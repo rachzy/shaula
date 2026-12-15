@@ -2,30 +2,31 @@
 
 The per-star feature CSVs under ``data/extracted`` are the pipeline's working
 format: the backfill scripts edit them in place and keep their done lists
-(``.short_transit_depth_done`` and friends) beside them. Git stopped tracking
-that tree; ``data/store`` replaces it and is tracked with DVC instead:
+(``.short_transit_depth_done`` and friends) beside them. Git does not track
+that tree; it tracks ``data/store`` instead, which is much smaller:
 
-``features.parquet``
-    One row per candidate from every feature CSV, with ``batch`` (the
-    subfolder, ``kepler`` for the loose files at the top), ``star``,
+``features/<batch>.parquet``
+    One row per candidate from every feature CSV of a batch (the subfolder,
+    ``kepler`` for the loose files at the top), with ``batch``, ``star``,
     ``inverted``, ``run_date``, ``source_file`` and ``row`` in front of the
-    union of feature columns. This is the table to read.
-``files.parquet``
+    union of feature columns. Every batch file has the same columns, so
+    ``pd.read_parquet("data/store/features")`` reads the whole table.
+``files/<batch>.parquet``
     One row per file under ``data/extracted`` (feature CSVs, empty
     no-detection CSVs, done lists, relabel logs), with what ``unpack`` needs to
     write it back byte-for-byte: each CSV's column order and pandas dtypes,
     and the raw bytes of anything that is not a feature CSV.
 
 A feature CSV that pandas would not write back identically (an integer column
-that a later backfill made float, say) is still in ``features.parquet`` and
+that a later backfill made float, say) is still in the features table and
 also keeps its raw bytes. ``pack`` checks the round trip of every file before
 it writes, so ``unpack`` after ``pack`` always restores the tree exactly.
 
 Usage::
 
-    shaula-data unpack            # data/store -> data/extracted
+    shaula-data unpack            # data/store -> data/extracted (the CSVs)
     shaula-data status            # what differs between the two
-    shaula-data pack              # data/extracted -> data/store
+    shaula-data pack              # data/extracted -> data/store, then commit it
 """
 
 from __future__ import annotations
@@ -48,8 +49,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 EXTRACTED_DIR = REPO_ROOT / "data" / "extracted"
 STORE_DIR = REPO_ROOT / "data" / "store"
 
-FEATURES_FILE = "features.parquet"
-FILES_FILE = "files.parquet"
+# One file per batch in each folder, so a backfill of one batch rewrites only
+# its own files (git history grows by that much, not by the whole table), and
+# two people packing different batches never touch the same file.
+FEATURES_DIR = "features"
+FILES_DIR = "files"
 
 # The batch name of the CSVs directly under data/extracted (the Kepler runs).
 TOP_LEVEL_BATCH = "kepler"
@@ -57,7 +61,7 @@ TOP_LEVEL_BATCH = "kepler"
 FEATURE_CSV = re.compile(r"^(?P<star>[A-Z]+\d+)(?P<inverted>_inverted)?_(?P<date>\d{8})\.csv$")
 META_COLUMNS = ["batch", "star", "inverted", "run_date", "source_file", "row"]
 
-KIND_FEATURES = "features"  # parsed into features.parquet
+KIND_FEATURES = "features"  # parsed into the features table
 KIND_EMPTY = "empty"  # a feature CSV with no rows (no detection), kept raw
 KIND_RAW = "raw"  # anything else (done lists, relabel logs), kept raw
 
@@ -261,22 +265,39 @@ def not_unpacked(directory: Path) -> str | None:
         return None
     if extracted.is_dir() and any(p.is_file() for p in extracted.rglob("*")):
         return None
-    if not (STORE_DIR / FILES_FILE).is_file():
-        return f"{extracted} is empty: run `dvc pull`, then `shaula-data unpack`"
-    return f"{extracted} is empty: run `shaula-data unpack` first"
+    if not any((STORE_DIR / FILES_DIR).glob("*.parquet")):
+        return f"{extracted} is empty and so is {STORE_DIR}: check out the repository's data"
+    return f"{extracted} is empty: run `uv run shaula-data unpack` first"
 
 
 def read_store(store: Path = STORE_DIR) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Read ``(features, files)`` from a store directory."""
-    features = pd.read_parquet(store / FEATURES_FILE)
-    manifest = pd.read_parquet(store / FILES_FILE)
+    features = read_features(store)
+    paths = sorted((store / FILES_DIR).glob("*.parquet"))
+    if not paths:
+        raise FileNotFoundError(f"no store under {store}")
+    manifest = pd.concat([pd.read_parquet(p) for p in paths], ignore_index=True)
     return features, manifest
 
 
 def read_features(store: Path = STORE_DIR, batches: list[str] | None = None) -> pd.DataFrame:
-    """The candidate rows of the store, optionally only some batches."""
-    filters = [("batch", "in", list(batches))] if batches else None
-    return pd.read_parquet(store / FEATURES_FILE, filters=filters)
+    """The candidate rows of the store, optionally only some batches.
+
+    Every batch file has the same columns, so plain
+    ``pd.read_parquet("data/store/features")`` reads them all as well.
+    """
+    paths = sorted((store / FEATURES_DIR).glob("*.parquet"))
+    if batches is not None:
+        wanted = {batch_file_name(b) for b in batches}
+        paths = [p for p in paths if p.name in wanted]
+    if not paths:
+        raise FileNotFoundError(f"no features for {batches} under {store / FEATURES_DIR}")
+    return pd.concat([pd.read_parquet(p) for p in paths], ignore_index=True)
+
+
+def batch_file_name(batch: str) -> str:
+    """The features file of a batch: ``kepler.parquet``, ``tess-train-20261110.parquet``."""
+    return batch.replace("/", "__") + ".parquet"
 
 
 def pack(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR) -> dict[str, int]:
@@ -293,8 +314,8 @@ def pack(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR) -> dict[str, 
         raise RuntimeError(f"round trip failed for {len(broken)} file(s), e.g. {broken[:3]}")
 
     store.mkdir(parents=True, exist_ok=True)
-    _write_parquet(features, store / FEATURES_FILE)
-    _write_parquet(manifest, store / FILES_FILE)
+    _write_by_batch(features, store / FEATURES_DIR)
+    _write_by_batch(manifest, store / FILES_DIR)
     _write_sync(extracted, originals)
     counts = manifest["kind"].value_counts().to_dict()
     counts["rows"] = len(features)
@@ -303,6 +324,19 @@ def pack(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR) -> dict[str, 
         ((manifest["kind"] == KIND_FEATURES) & manifest["raw"].notna()).sum()
     )
     return counts
+
+
+def _write_by_batch(frame: pd.DataFrame, directory: Path) -> None:
+    """One ``<batch>.parquet`` per batch; drop files of batches that are gone."""
+    directory.mkdir(parents=True, exist_ok=True)
+    written = set()
+    for batch, rows in frame.groupby("batch", sort=True):
+        name = batch_file_name(batch)
+        _write_parquet(rows.reset_index(drop=True), directory / name)
+        written.add(name)
+    for stale in directory.glob("*.parquet"):
+        if stale.name not in written:
+            stale.unlink()
 
 
 def _write_parquet(frame: pd.DataFrame, path: Path) -> None:
@@ -419,16 +453,20 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="compare data/extracted with data/store")
     args = parser.parse_args(argv)
 
+    try:
+        return _run(args)
+    except FileExistsError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+
+def _run(args: argparse.Namespace) -> int:
     if args.command == "pack":
         counts = pack(args.extracted, args.store)
         print(f"packed {args.extracted} -> {args.store}: {counts}")
-        print("next: dvc add data/store && dvc push && git add data/store.dvc")
+        print("next: git add data/store && git commit")
     elif args.command == "unpack":
-        try:
-            counts = unpack(args.extracted, args.store, force=args.force)
-        except FileExistsError as error:
-            print(error, file=sys.stderr)
-            return 1
+        counts = unpack(args.extracted, args.store, force=args.force)
         print(f"unpacked {args.store} -> {args.extracted}: {counts}")
     else:
         result = status(args.extracted, args.store)
