@@ -8,7 +8,8 @@ Input Catalog cone around it is fetched once from MAST and cached as
 the smallest eclipse depth a catalogued neighbour would need to make the dip,
 its separation, and the neighbour count. Columns go right after ``crowdsap``
 (appended when it is missing) and are recomputed in place when present; every
-other cell is kept byte-for-byte. Empty CSVs are skipped.
+other cell is kept byte-for-byte. Empty CSVs are skipped. A star with no TIC
+counterpart gets the columns as NaN.
 
 Kepler targets are found in the TIC by their ``KIC`` cross-identification,
 or, when the TIC lacks it, as the nearest TIC star (within 2") to the position
@@ -132,7 +133,9 @@ def fill_csv(path: Path, cone: pd.DataFrame, mission: str) -> int:
     df = pd.read_csv(path, float_precision="round_trip")
     if df.empty:
         return 0
-    target_id = cone.loc[cone["is_target"].astype(bool), "ID"].iloc[0]
+    target_id = (
+        cone.loc[cone["is_target"].astype(bool), "ID"].iloc[0] if cone is not None else None
+    )
     values = [
         neighbour_features(depth, target_id, cone, mission)
         for depth in df.get("depth_mean_per_transit", pd.Series([float("nan")] * len(df)))
@@ -176,8 +179,16 @@ def main(argv: list[str] | None = None) -> int:
     def one(item):
         (prefix, number), paths = item
         try:
-            cone = load_or_fetch(args.cache_dir, prefix, number)
+            try:
+                cone = load_or_fetch(args.cache_dir, prefix, number)
+                note = None
+            except LookupError as exc:
+                # No TIC counterpart: the columns are written as NaN, so
+                # every CSV carries them.
+                cone, note = None, f"{prefix}{number}: NaN, {exc}"
             rows = sum(fill_csv(p, cone, MISSION_BY_PREFIX[prefix]) for p in paths)
+            if note:
+                print(note, flush=True)
             return None, rows
         except Exception as exc:
             return f"{prefix}{number}: {exc!r}", 0
