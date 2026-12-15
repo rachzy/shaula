@@ -22,7 +22,12 @@ from __future__ import annotations
 
 import numpy as np
 
-CENTROID_COLUMNS = ("centroid_shift_sigma", "centroid_offset_arcsec", "crowdsap")
+CENTROID_COLUMNS = (
+    "centroid_shift_sigma",
+    "centroid_offset_arcsec",
+    "centroid_offset_err_arcsec",
+    "crowdsap",
+)
 
 # Arcseconds per pixel. Kepler and K2 share the Kepler photometer.
 PIXEL_SCALE_ARCSEC = {"Kepler": 3.98, "K2": 3.98, "TESS": 21.0}
@@ -149,6 +154,51 @@ def _axis_shift(time, centroid, period, t0, duration, keep, segment):
     return shift, float(error)
 
 
+def centroid_shift_with_errors(
+    time,
+    centroid_col,
+    centroid_row,
+    period_days,
+    t0,
+    duration_days,
+    *,
+    other_ephemerides=(),
+) -> tuple[float, float, float, float, float]:
+    """``(dx, ex, dy, ey, combined_sigma)`` in pixels for one candidate.
+
+    ``dx``/``dy`` are the pooled in-transit shifts on each axis and
+    ``ex``/``ey`` their 1-sigma errors; ``combined_sigma`` is
+    sqrt((dx / ex)^2 + (dy / ey)^2). ``other_ephemerides`` are
+    ``(period, t0, duration)`` of the star's other candidates, whose transits
+    are left out of both the in-transit and the baseline sets.
+    """
+    nan5 = (float("nan"),) * 5
+    if centroid_col is None or centroid_row is None:
+        return nan5
+    time = np.asarray(time, dtype=float)
+    col = np.asarray(centroid_col, dtype=float)
+    row = np.asarray(centroid_row, dtype=float)
+    if not (time.shape == col.shape == row.shape) or time.size == 0:
+        return nan5
+    if not all(np.isfinite(v) and v > 0 for v in (period_days, duration_days)):
+        return nan5
+    if not np.isfinite(t0):
+        return nan5
+
+    keep = np.ones(time.size, dtype=bool)
+    for period, epoch0, duration in other_ephemerides:
+        if all(np.isfinite(v) for v in (period, epoch0, duration)) and period > 0:
+            dt, _ = _phase_distance(time, period, epoch0)
+            keep &= np.abs(dt) >= OTHER_TRANSIT_HALF_WIDTH_DURATIONS * duration
+
+    segment = _segments(time, col, row)
+    dx, ex = _axis_shift(time, col, period_days, t0, duration_days, keep, segment)
+    dy, ey = _axis_shift(time, row, period_days, t0, duration_days, keep, segment)
+    if not all(np.isfinite(v) for v in (dx, ex, dy, ey)):
+        return dx, ex, dy, ey, float("nan")
+    return dx, ex, dy, ey, float(np.hypot(dx / ex, dy / ey))
+
+
 def centroid_shift(
     time,
     centroid_col,
@@ -161,36 +211,38 @@ def centroid_shift(
 ) -> tuple[float, float, float]:
     """``(shift_col_px, shift_row_px, combined_sigma)`` for one candidate.
 
-    ``combined_sigma`` is sqrt((dx / ex)^2 + (dy / ey)^2), the in-transit
-    shift over its uncertainty on both axes together. ``other_ephemerides``
-    are ``(period, t0, duration)`` of the star's other candidates, whose
-    transits are left out of both the in-transit and the baseline sets.
+    See ``centroid_shift_with_errors``, which also returns the axis errors.
     """
-    nan3 = (float("nan"),) * 3
-    if centroid_col is None or centroid_row is None:
-        return nan3
-    time = np.asarray(time, dtype=float)
-    col = np.asarray(centroid_col, dtype=float)
-    row = np.asarray(centroid_row, dtype=float)
-    if not (time.shape == col.shape == row.shape) or time.size == 0:
-        return nan3
-    if not all(np.isfinite(v) and v > 0 for v in (period_days, duration_days)):
-        return nan3
-    if not np.isfinite(t0):
-        return nan3
+    dx, _, dy, _, sigma = centroid_shift_with_errors(
+        time,
+        centroid_col,
+        centroid_row,
+        period_days,
+        t0,
+        duration_days,
+        other_ephemerides=other_ephemerides,
+    )
+    return dx, dy, sigma
 
-    keep = np.ones(time.size, dtype=bool)
-    for period, epoch0, duration in other_ephemerides:
-        if all(np.isfinite(v) for v in (period, epoch0, duration)) and period > 0:
-            dt, _ = _phase_distance(time, period, epoch0)
-            keep &= np.abs(dt) >= OTHER_TRANSIT_HALF_WIDTH_DURATIONS * duration
 
-    segment = _segments(time, col, row)
-    dx, ex = _axis_shift(time, col, period_days, t0, duration_days, keep, segment)
-    dy, ey = _axis_shift(time, row, period_days, t0, duration_days, keep, segment)
-    if not all(np.isfinite(v) for v in (dx, ex, dy, ey)):
-        return dx, dy, float("nan")
-    return dx, dy, float(np.hypot(dx / ex, dy / ey))
+def centroid_offset_error_arcsec(offset_arcsec, dx, ex, dy, ey, mes) -> float:
+    """1-sigma error of ``centroid_offset_arcsec``.
+
+    The offset is shift / depth x scale, so its relative error adds the
+    shift's and the depth's in quadrature. The shift's error is the axis
+    errors projected on the shift direction, sqrt((dx ex)^2 + (dy ey)^2) /
+    shift; the depth's relative error is 1 / MES (MES is the depth over its
+    error in the same noise model), left out when MES is not finite.
+    Significance is offset / error.
+    """
+    if not all(np.isfinite(v) for v in (offset_arcsec, dx, ex, dy, ey)):
+        return float("nan")
+    shift = np.hypot(dx, dy)
+    if shift <= 0:
+        return float("nan")
+    shift_rel = np.hypot(dx * ex, dy * ey) / shift**2
+    depth_rel = 1.0 / mes if np.isfinite(mes) and mes > 0 else 0.0
+    return float(abs(offset_arcsec) * np.hypot(shift_rel, depth_rel))
 
 
 def centroid_offset_arcsec(
@@ -270,17 +322,23 @@ def centroid_features(lc, rows) -> list[dict]:
     for index, r in enumerate(rows):
         period, t0, duration = ephemerides[index]
         others = [e for j, e in enumerate(ephemerides) if j != index]
-        dx, dy, sigma = centroid_shift(
+        dx, ex, dy, ey, sigma = centroid_shift_with_errors(
             time, col, row_px, period, t0, duration, other_ephemerides=others
+        )
+        offset = (
+            centroid_offset_arcsec(
+                dx, dy, _num(r.get("depth_mean_per_transit")), scale, crowdsap
+            )
+            if np.isfinite(sigma)
+            else float("nan")
         )
         out.append(
             {
                 "centroid_shift_sigma": sigma,
-                "centroid_offset_arcsec": centroid_offset_arcsec(
-                    dx, dy, _num(r.get("depth_mean_per_transit")), scale, crowdsap
-                )
-                if np.isfinite(sigma)
-                else float("nan"),
+                "centroid_offset_arcsec": offset,
+                "centroid_offset_err_arcsec": centroid_offset_error_arcsec(
+                    offset, dx, ex, dy, ey, _num(r.get("MES"))
+                ),
                 "crowdsap": crowdsap,
             }
         )
