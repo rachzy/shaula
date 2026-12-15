@@ -1,0 +1,32 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+1711 stars, 2833 CSVs
+100/1711 stars
+WARNING: NoResultsWarning: Query returned no results. [astroquery.mast.discovery_portal]
+FAILED KIC5193384: LookupError('KIC 5193384 not in the TIC')
+200/1711 stars
+300/1711 stars
+400/1711 stars
+500/1711 stars
+600/1711 stars
+700/1711 stars
+WARNING: NoResultsWarning: Query returned no results. [astroquery.mast.discovery_portal]
+FAILED KIC9896438: LookupError('KIC 9896438 not in the TIC')
+800/1711 stars
+WARNING: NoResultsWarning: Query returned no results. [astroquery.mast.discovery_portal]
+FAILED KIC10661778: LookupError('KIC 10661778 not in the TIC')
+900/1711 stars
+1000/1711 stars
+1100/1711 stars
+1200/1711 stars
+1300/1711 stars
+1400/1711 stars
+1500/1711 stars
+1600/1711 stars
+1700/1711 stars
+
+Filled 7166 rows; 3 stars failed.
+  FAILED KIC5193384: LookupError('KIC 5193384 not in the TIC')
+  FAILED KIC9896438: LookupError('KIC 9896438 not in the TIC')
+  FAILED KIC10661778: LookupError('KIC 10661778 not in the TIC')
