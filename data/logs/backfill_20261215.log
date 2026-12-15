@@ -1,0 +1,1911 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+400 stars in 2 fold(s)
+Skipping relabel_changes_folds1-2.csv: no KIC/EPIC/TIC id in the file name
+Skipping relabel_changes_folds3-5.csv: no KIC/EPIC/TIC id in the file name
+Skipping relabel_changes_rerun.csv: no KIC/EPIC/TIC id in the file name
+Skipping relabel_changes_toi_fp.csv: no KIC/EPIC/TIC id in the file name
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+[fold 1] 1/200 TIC1133072_20261111.csv:phase
+[fold 2] 1/200 TIC4426490_20261111.csv:phase TIC4426490_inverted_20261111.csv:phase
+[fold 2] 2/200 TIC6653897_20261111.csv:phase
+[fold 1] 2/200 TIC5024743_20261110.csv:phase TIC5024743_inverted_20261110.csv:phase
+[fold 1] 3/200 TIC7020254_20261110.csv:phase TIC7020254_inverted_20261111.csv:phase
+[fold 2] 3/200 TIC7624182_20261110.csv:phase TIC7624182_inverted_20261110.csv:phase
+[fold 1] 4/200 TIC8677530_20261111.csv:phase
+[fold 2] 4/200 TIC9100874_20261110.csv:phase
+[fold 1] 5/200 TIC9727392_20261110.csv:phase TIC9727392_inverted_20261110.csv:phase
+[fold 2] 5/200 TIC10974783_20261110.csv:phase
+[fold 1] 6/200 TIC13499636_inverted_20261110.csv:phase
+[fold 2] 6/200 TIC16187321_20261111.csv:phase
+[fold 1] 7/200 TIC16288184_20261111.csv:phase
+[fold 2] 7/200 TIC16920150_20261111.csv:phase TIC16920150_inverted_20261111.csv:phase
+Warning: 20% (3714/18126) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 26% (3394/12904) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 8/200 TIC20182165_20261110.csv:phase TIC20182165_inverted_20261111.csv:phase
+[fold 1] 8/200 TIC19451711_20261111.csv:phase TIC19451711_inverted_20261111.csv:phase
+[fold 1] 9/200 TIC20303110_20261111.csv:phase TIC20303110_inverted_20261111.csv:phase
+[fold 2] 9/200 TIC20988926_20261111.csv:phase TIC20988926_inverted_20261111.csv:phase
+[fold 2] 10/200 TIC22020459_20261111.csv:phase
+[fold 1] 10/200 TIC21755546_20261111.csv:phase TIC21755546_inverted_20261111.csv:phase
+[fold 2] 11/200 TIC22843856_20261111.csv:phase TIC22843856_inverted_20261111.csv:phase
+[fold 1] 11/200 TIC22712134_20261111.csv:phase TIC22712134_inverted_20261111.csv:phase
+[fold 1] 12/200 TIC24358417_20261110.csv:phase TIC24358417_inverted_20261111.csv:phase
+[fold 2] 12/200 TIC26054627_20261111.csv:phase TIC26054627_inverted_20261111.csv:phase
+[fold 2] 13/200 TIC28643432_20261111.csv:phase
+Warning: 20% (3715/18126) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 27% (3473/12904) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 13/200 TIC27491137_20261213.csv:phase TIC27491137_inverted_20261213.csv:phase
+[fold 2] 14/200 TIC29336129_20261111.csv:phase TIC29336129_inverted_20261111.csv:phase
+[fold 1] 14/200 TIC28873762_20261111.csv:phase TIC28873762_inverted_20261111.csv:phase
+[fold 1] 15/200 TIC29374525_20261111.csv:phase
+[fold 2] 15/200 TIC29959761_20261111.csv:phase
+[fold 1] 16/200 TIC33091633_20261110.csv:phase TIC33091633_inverted_20261110.csv:phase
+[fold 2] 16/200 TIC35315453_20261111.csv:phase
+[fold 1] 17/200 TIC36574157_inverted_20261110.csv:phase
+[fold 2] 17/200 TIC37168957_20261110.csv:phase
+[fold 1] 18/200 TIC37575651_20261110.csv:phase TIC37575651_inverted_20261110.csv:phase
+[fold 2] 18/200 TIC38686737_20261111.csv:phase
+[fold 1] 19/200 TIC39077574_20261111.csv:phase
+[fold 2] 19/200 TIC39699648_20261111.csv:phase TIC39699648_inverted_20261110.csv:phase
+[fold 1] 20/200 TIC40055053_20261111.csv:phase
+[fold 2] 20/200 TIC41330864_20261111.csv:phase
+[fold 1] 21/200 TIC42883782_20261110.csv:phase
+[fold 2] 21/200 TIC43064903_20261111.csv:phase
+[fold 1] 22/200 TIC47244580_20261110.csv:phase TIC47244580_inverted_20261110.csv:phase
+[fold 2] 22/200 TIC47384844_inverted_20261111.csv:phase
+[fold 1] 23/200 TIC48451130_20261110.csv:phase TIC48451130_inverted_20261111.csv:phase
+[fold 2] 23/200 TIC49899799_20261110.csv:phase
+[fold 1] 24/200 TIC49967354_20261110.csv:phase TIC49967354_inverted_20261111.csv:phase
+[fold 2] 24/200 TIC52005579_20261111.csv:phase
+[fold 1] 25/200 TIC52548453_20261111.csv:phase TIC52548453_inverted_20261111.csv:phase
+[fold 2] 25/200 TIC54364414_20261111.csv:phase TIC54364414_inverted_20261111.csv:phase
+[fold 1] 26/200 TIC58474992_20261111.csv:phase TIC58474992_inverted_20261111.csv:phase
+[fold 2] 26/200 TIC58542531_20261110.csv:phase
+[fold 1] 27/200 TIC61117473_20261111.csv:phase
+[fold 1] 28/200 TIC61733521_20261111.csv:phase TIC61733521_inverted_20261111.csv:phase
+[fold 2] 27/200 TIC61538902_20261111.csv:phase TIC61538902_inverted_20261110.csv:phase
+[fold 1] 29/200 TIC62301521_20261110.csv:phase TIC62301521_inverted_20261111.csv:phase
+[fold 2] 28/200 TIC61980227_20261111.csv:phase
+[fold 1] 30/200 TIC62530991_20261110.csv:phase
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 29/200 TIC62483237_20261111.csv:phase TIC62483237_inverted_20261111.csv:phase
+[fold 1] 31/200 TIC64531556_20261111.csv:phase TIC64531556_inverted_20261111.csv:phase
+[fold 2] 30/200 TIC63013648_20261110.csv:phase TIC63013648_inverted_20261110.csv:phase
+[fold 1] 32/200 TIC66356824_20261110.csv:phase TIC66356824_inverted_20261110.csv:phase
+Warning: 30% (5871/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 33/200 TIC68035558_20261111.csv:phase TIC68035558_inverted_20261111.csv:phase
+[fold 2] 31/200 TIC65347776_20261110.csv:phase
+[fold 2] 32/200 TIC66497310_20261111.csv:phase TIC66497310_inverted_20261111.csv:phase
+[fold 1] 34/200 TIC69997672_20261111.csv:phase TIC69997672_inverted_20261110.csv:phase
+[fold 1] 35/200 TIC71396541_20261111.csv:phase
+[fold 2] 33/200 TIC69838258_20261110.csv:phase
+[fold 1] 36/200 TIC73244652_20261111.csv:phase
+[fold 2] 34/200 TIC71134735_20261110.csv:phase
+[fold 1] 37/200 TIC73717937_20261110.csv:phase
+[fold 2] 35/200 TIC73104318_20261110.csv:phase
+[fold 1] 38/200 TIC74482749_20261111.csv:phase TIC74482749_inverted_20261111.csv:phase
+[fold 2] 36/200 TIC73649615_20261110.csv:phase
+[fold 1] 39/200 TIC75878355_20261110.csv:phase TIC75878355_inverted_20261111.csv:phase
+[fold 1] 40/200 TIC76420654_20261110.csv:phase TIC76420654_inverted_20261110.csv:phase
+[fold 2] 37/200 TIC73723286_20261110.csv:phase TIC73723286_inverted_20261110.csv:phase
+[fold 2] 38/200 TIC75656058_20261110.csv:phase
+[fold 1] 42/200 TIC81429971_20261110.csv:phase
+[fold 1] 43/200 TIC82707763_20261110.csv:phase
+[fold 2] 39/200 TIC76197937_20261110.csv:phase
+[fold 1] 44/200 TIC86280613_20261110.csv:phase
+[fold 2] 40/200 TIC77102895_inverted_20261111.csv:phase
+[fold 1] 45/200 TIC90544017_20261110.csv:phase
+[fold 1] 46/200 TIC90919952_20261111.csv:phase TIC90919952_inverted_20261111.csv:phase
+[fold 1] 47/200 TIC93125144_20261111.csv:phase TIC93125144_inverted_20261110.csv:phase
+[fold 2] 41/200 TIC78672342_20261110.csv:phase
+[fold 1] 48/200 TIC96097215_inverted_20261110.csv:phase
+[fold 2] 42/200 TIC82362447_20261110.csv:phase TIC82362447_inverted_20261111.csv:phase
+[fold 1] 49/200 TIC97158538_20261111.csv:phase TIC97158538_inverted_20261111.csv:phase
+[fold 2] 43/200 TIC86005116_20261110.csv:phase TIC86005116_inverted_20261110.csv:phase
+[fold 1] 50/200 TIC100504381_20261110.csv:phase TIC100504381_inverted_20261110.csv:phase
+[fold 2] 44/200 TIC87597187_20261111.csv:phase TIC87597187_inverted_20261111.csv:phase
+[fold 1] 51/200 TIC101395259_20261111.csv:phase TIC101395259_inverted_20261110.csv:phase
+[fold 2] 45/200 TIC90850770_20261110.csv:phase TIC90850770_inverted_20261111.csv:phase
+[fold 1] 52/200 TIC103245940_20261111.csv:phase TIC103245940_inverted_20261111.csv:phase
+[fold 2] 46/200 TIC91987762_20261111.csv:phase TIC91987762_inverted_20261111.csv:phase
+[fold 1] 53/200 TIC104195270_20261111.csv:phase
+[fold 2] 47/200 TIC93963408_20261110.csv:phase TIC93963408_inverted_20261110.csv:phase
+[fold 1] 54/200 TIC106402532_20261111.csv:phase TIC106402532_inverted_20261111.csv:phase
+[fold 2] 48/200 TIC96291218_20261110.csv:phase TIC96291218_inverted_20261110.csv:phase
+[fold 1] 55/200 TIC113295476_20261111.csv:phase
+[fold 2] 49/200 TIC98613492_20261111.csv:phase
+[fold 1] 56/200 TIC115564354_20261110.csv:phase TIC115564354_inverted_20261110.csv:phase
+[fold 1] 57/200 TIC118798035_20261111.csv:phase TIC118798035_inverted_20261111.csv:phase
+[fold 2] 50/200 TIC100589632_20261110.csv:phase TIC100589632_inverted_20261110.csv:phase
+[fold 2] 51/200 TIC102283403_inverted_20261110.csv:phase
+[fold 1] 58/200 TIC120255950_20261110.csv:phase TIC120255950_inverted_20261110.csv:phase
+[fold 2] 52/200 TIC103604037_20261111.csv:phase
+[fold 1] 59/200 TIC121966220_20261110.csv:phase TIC121966220_inverted_20261110.csv:phase
+[fold 2] 53/200 TIC106114491_20261110.csv:phase
+[fold 1] 60/200 TIC122375047_20261110.csv:phase TIC122375047_inverted_20261111.csv:phase
+[fold 2] 54/200 TIC112395568_20261111.csv:phase TIC112395568_inverted_20261110.csv:phase
+[fold 1] 61/200 TIC123958679_inverted_20261111.csv:phase
+[fold 2] 55/200 TIC114103134_20261111.csv:phase
+[fold 2] 56/200 TIC117689799_20261111.csv:phase
+[fold 1] 62/200 TIC124709665_20261111.csv:phase TIC124709665_inverted_20261111.csv:phase
+[fold 2] 57/200 TIC119585136_20261110.csv:phase TIC119585136_inverted_20261110.csv:phase
+[fold 1] 63/200 TIC126171392_20261111.csv:phase
+[fold 2] 58/200 TIC120269103_20261110.csv:phase TIC120269103_inverted_20261110.csv:phase
+[fold 1] 64/200 TIC127425841_20261110.csv:phase TIC127425841_inverted_20261110.csv:phase
+[fold 1] 65/200 TIC129991079_20261110.csv:phase
+[fold 2] 59/200 TIC122220263_20261110.csv:phase TIC122220263_inverted_20261110.csv:phase
+[fold 1] 66/200 TIC132320310_20261110.csv:phase TIC132320310_inverted_20261110.csv:phase
+[fold 2] 60/200 TIC122485078_20261111.csv:phase
+[fold 1] 67/200 TIC133505138_inverted_20261110.csv:phase
+[fold 1] 68/200 TIC136971594_20261111.csv:phase
+[fold 2] 61/200 TIC124029677_20261111.csv:phase TIC124029677_inverted_20261111.csv:phase
+[fold 2] 62/200 TIC125405602_20261110.csv:phase TIC125405602_inverted_20261110.csv:phase
+[fold 1] 69/200 TIC138497780_20261111.csv:phase TIC138497780_inverted_20261110.csv:phase
+[fold 2] 63/200 TIC126357909_20261110.csv:phase
+[fold 1] 70/200 TIC139285736_20261110.csv:phase
+[fold 2] 64/200 TIC127530399_20261213.csv:phase
+[fold 1] 71/200 TIC141631253_20261111.csv:phase
+[fold 2] 65/200 TIC131081852_20261110.csv:phase TIC131081852_inverted_20261110.csv:phase
+[fold 1] 72/200 TIC142748283_20261110.csv:phase TIC142748283_inverted_20261110.csv:phase
+[fold 2] 66/200 TIC132534906_20261111.csv:phase TIC132534906_inverted_20261111.csv:phase
+[fold 1] 73/200 TIC143350972_20261111.csv:phase
+[fold 2] 67/200 TIC135083444_20261110.csv:phase TIC135083444_inverted_20261110.csv:phase
+[fold 1] 74/200 TIC146836153_20261111.csv:phase
+[fold 2] 68/200 TIC138017750_20261110.csv:phase TIC138017750_inverted_20261110.csv:phase
+[fold 2] 69/200 TIC138820713_20261111.csv:phase TIC138820713_inverted_20261111.csv:phase
+[fold 1] 76/200 TIC149845414_20261111.csv:phase TIC149845414_inverted_20261111.csv:phase
+[fold 2] 70/200 TIC141616639_20261110.csv:phase TIC141616639_inverted_20261111.csv:phase
+[fold 1] 77/200 TIC153951307_20261110.csv:phase TIC153951307_inverted_20261110.csv:phase
+[fold 2] 71/200 TIC141985686_20261111.csv:phase
+[fold 1] 78/200 TIC159244568_20261111.csv:phase TIC159244568_inverted_20261111.csv:phase
+[fold 2] 72/200 TIC143022742_20261110.csv:phase TIC143022742_inverted_20261110.csv:phase
+[fold 2] 73/200 TIC143994283_20261111.csv:phase
+[fold 1] 79/200 TIC159781361_20261110.csv:phase TIC159781361_inverted_20261111.csv:phase
+[fold 2] 74/200 TIC146846569_20261111.csv:phase
+[fold 1] 80/200 TIC160268701_20261110.csv:phase
+[fold 1] 81/200 TIC164280385_20261111.csv:phase TIC164280385_inverted_20261111.csv:phase
+[fold 2] 75/200 TIC148233571_20261110.csv:phase
+[fold 1] 83/200 TIC169904935_20261111.csv:phase TIC169904935_inverted_20261111.csv:phase
+[fold 2] 76/200 TIC151959065_20261111.csv:phase
+[fold 1] 84/200 TIC172754786_20261110.csv:phase TIC172754786_inverted_20261110.csv:phase
+[fold 2] 77/200 TIC157266693_20261110.csv:phase TIC157266693_inverted_20261110.csv:phase
+[fold 1] 85/200 TIC175180796_20261110.csv:phase TIC175180796_inverted_20261110.csv:phase
+[fold 2] 78/200 TIC159334269_20261110.csv:phase
+[fold 1] 86/200 TIC176279915_20261111.csv:phase TIC176279915_inverted_20261111.csv:phase
+[fold 2] 79/200 TIC160162987_inverted_20261111.csv:phase
+[fold 2] 80/200 TIC163539739_20261110.csv:phase TIC163539739_inverted_20261110.csv:phase
+[fold 1] 87/200 TIC176772671_20261111.csv:phase TIC176772671_inverted_20261111.csv:phase
+Warning: 30% (5872/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 81/200 TIC164767175_20261110.csv:phase TIC164767175_inverted_20261110.csv:phase
+[fold 1] 88/200 TIC176899385_20261111.csv:phase
+[fold 2] 82/200 TIC169532369_20261111.csv:phase TIC169532369_inverted_20261111.csv:phase
+[fold 1] 89/200 TIC184679932_20261111.csv:phase TIC184679932_inverted_20261110.csv:phase
+[fold 2] 83/200 TIC170103435_20261110.csv:phase TIC170103435_inverted_20261110.csv:phase
+[fold 1] 90/200 TIC187029841_20261111.csv:phase
+[fold 2] 84/200 TIC174328045_20261111.csv:phase
+[fold 1] 91/200 TIC189013222_20261110.csv:phase TIC189013222_inverted_20261111.csv:phase
+[fold 2] 85/200 TIC175310067_20261111.csv:phase
+[fold 1] 92/200 TIC190271688_20261110.csv:phase TIC190271688_inverted_20261110.csv:phase
+[fold 2] 86/200 TIC176314383_20261111.csv:phase TIC176314383_inverted_20261111.csv:phase
+[fold 1] 93/200 TIC193628179_20261111.csv:phase
+[fold 2] 87/200 TIC176778112_20261110.csv:phase
+[fold 1] 94/200 TIC198616607_20261110.csv:phase TIC198616607_inverted_20261110.csv:phase
+[fold 2] 88/200 TIC179033846_20261111.csv:phase
+Warning: 30% (5872/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 95/200 TIC200807066_inverted_20261111.csv:phase
+[fold 2] 89/200 TIC185226925_20261110.csv:phase TIC185226925_inverted_20261110.csv:phase
+Warning: 30% (5871/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 96/200 TIC206466531_20261110.csv:phase TIC206466531_inverted_20261111.csv:phase
+[fold 2] 90/200 TIC187861378_20261111.csv:phase TIC187861378_inverted_20261111.csv:phase
+[fold 1] 97/200 TIC219205407_20261111.csv:phase TIC219205407_inverted_20261111.csv:phase
+[fold 2] 91/200 TIC189620016_20261111.csv:phase
+[fold 1] 98/200 TIC219380235_20261110.csv:phase TIC219380235_inverted_20261111.csv:phase
+[fold 2] 92/200 TIC192520375_20261110.csv:phase
+[fold 1] 99/200 TIC220518305_inverted_20261110.csv:phase
+[fold 2] 93/200 TIC193708920_20261111.csv:phase
+[fold 1] 100/200 TIC234282389_20261110.csv:phase TIC234282389_inverted_20261110.csv:phase
+[fold 2] 94/200 TIC199289712_20261111.csv:phase TIC199289712_inverted_20261111.csv:phase
+[fold 2] 95/200 TIC204650483_20261111.csv:phase TIC204650483_inverted_20261111.csv:phase
+[fold 1] 101/200 TIC238162973_20261110.csv:phase TIC238162973_inverted_20261110.csv:phase
+[fold 2] 96/200 TIC206763148_20261111.csv:phase TIC206763148_inverted_20261110.csv:phase
+[fold 1] 102/200 TIC239977528_20261111.csv:phase TIC239977528_inverted_20261110.csv:phase
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=1.00e+00 +/- 4.93e+00); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=1.00e+00 +/- 2.53e+00); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+[fold 1] 103/200 TIC242460075_20261110.csv:phase TIC242460075_inverted_20261110.csv:phase
+[fold 2] 97/200 TIC219338557_20261111.csv:phase TIC219338557_inverted_20261110.csv:phase
+[fold 1] 104/200 TIC245462406_20261110.csv:phase
+Warning: 30% (5871/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 98/200 TIC219401954_20261111.csv:phase TIC219401954_inverted_20261110.csv:phase
+[fold 1] 105/200 TIC248111245_20261111.csv:phase TIC248111245_inverted_20261111.csv:phase
+[fold 2] 99/200 TIC229285649_20261111.csv:phase
+[fold 1] 106/200 TIC252537013_20261110.csv:phase TIC252537013_inverted_20261111.csv:phase
+[fold 1] 107/200 TIC256414077_inverted_20261111.csv:phase
+[fold 2] 100/200 TIC237184773_20261110.csv:phase TIC237184773_inverted_20261111.csv:phase
+[fold 1] 108/200 TIC256722647_20261111.csv:phase TIC256722647_inverted_20261110.csv:phase
+[fold 2] 101/200 TIC239372503_20261110.csv:phase TIC239372503_inverted_20261110.csv:phase
+[fold 2] 102/200 TIC240613164_20261110.csv:phase
+[fold 1] 109/200 TIC257774438_20261110.csv:phase TIC257774438_inverted_20261111.csv:phase
+[fold 2] 103/200 TIC243185500_20261111.csv:phase
+[fold 2] 104/200 TIC245947683_20261111.csv:phase
+[fold 1] 110/200 TIC262457587_20261111.csv:phase
+[fold 2] 105/200 TIC251878904_20261110.csv:phase TIC251878904_inverted_20261111.csv:phase
+[fold 1] 111/200 TIC265077027_20261111.csv:phase
+[fold 2] 106/200 TIC253030300_20261111.csv:phase
+[fold 2] 107/200 TIC256621916_20261110.csv:phase
+[fold 1] 112/200 TIC267489265_20261111.csv:phase TIC267489265_inverted_20261111.csv:phase
+[fold 2] 108/200 TIC257605131_20261213.csv:phase
+[fold 1] 113/200 TIC268042363_20261111.csv:phase
+Warning: 30% (5872/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 109/200 TIC259962054_inverted_20261111.csv:phase
+[fold 2] 110/200 TIC263179590_20261110.csv:phase TIC263179590_inverted_20261110.csv:phase
+[fold 1] 114/200 TIC268405086_20261111.csv:phase TIC268405086_inverted_20261111.csv:phase
+[fold 2] 111/200 TIC265887000_20261110.csv:phase TIC265887000_inverted_20261110.csv:phase
+[fold 2] 112/200 TIC267561446_20261110.csv:phase TIC267561446_inverted_20261110.csv:phase
+[fold 1] 115/200 TIC269892793_20261111.csv:phase TIC269892793_inverted_20261111.csv:phase
+[fold 1] 116/200 TIC271749758_20261110.csv:phase TIC271749758_inverted_20261111.csv:phase
+[fold 2] 113/200 TIC268371979_20261111.csv:phase
+[fold 1] 117/200 TIC273690178_20261110.csv:phase TIC273690178_inverted_20261111.csv:phase
+[fold 2] 114/200 TIC268823307_20261110.csv:phase TIC268823307_inverted_20261111.csv:phase
+[fold 1] 118/200 TIC274002141_20261110.csv:phase
+[fold 1] 119/200 TIC274170255_20261111.csv:phase
+[fold 2] 115/200 TIC270435047_20261111.csv:phase TIC270435047_inverted_20261110.csv:phase
+[fold 1] 120/200 TIC274762761_20261110.csv:phase TIC274762761_inverted_20261110.csv:phase
+[fold 2] 116/200 TIC273069412_20261111.csv:phase TIC273069412_inverted_20261110.csv:phase
+[fold 2] 117/200 TIC273774284_20261110.csv:phase
+[fold 1] 121/200 TIC276360911_20261110.csv:phase
+[fold 1] 122/200 TIC277871306_20261111.csv:phase TIC277871306_inverted_20261110.csv:phase
+[fold 2] 118/200 TIC274122380_20261111.csv:phase
+[fold 2] 119/200 TIC274662200_20261110.csv:phase
+[fold 1] 123/200 TIC281196902_20261110.csv:phase
+[fold 2] 120/200 TIC274942910_20261110.csv:phase
+[fold 1] 124/200 TIC283015592_20261111.csv:phase TIC283015592_inverted_20261111.csv:phase
+[fold 1] 125/200 TIC284288080_20261111.csv:phase
+[fold 2] 121/200 TIC277128619_20261111.csv:phase TIC277128619_inverted_20261110.csv:phase
+[fold 2] 122/200 TIC279605855_20261111.csv:phase TIC279605855_inverted_20261111.csv:phase
+[fold 1] 126/200 TIC284747017_20261110.csv:phase TIC284747017_inverted_20261111.csv:phase
+[fold 2] 123/200 TIC282485660_20261110.csv:phase TIC282485660_inverted_20261111.csv:phase
+[fold 1] 127/200 TIC285666479_20261111.csv:phase TIC285666479_inverted_20261111.csv:phase
+[fold 1] 128/200 TIC285677945_20261110.csv:phase TIC285677945_inverted_20261111.csv:phase
+[fold 2] 124/200 TIC283419843_20261111.csv:phase TIC283419843_inverted_20261110.csv:phase
+[fold 2] 125/200 TIC284305328_20261110.csv:phase
+[fold 1] TIC286355915: FAILED LightkurveError('Not recognized as a supported data product:\n/root/.cache/lightkurve/mastDownload/TESS/tess2024300212641-s0085-0000000286355915-0282-s/tess2024300212641-s0085-0000000286355915-0282-s_lc.fits\nThis file may be corrupt due to an interrupted download. Please remove it from your disk and try again.')
+[fold 2] 127/200 TIC285674856_20261111.csv:phase TIC285674856_inverted_20261111.csv:phase
+[fold 2] 128/200 TIC286132427_20261110.csv:phase
+Warning: 25% (4782/19050) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 129/200 TIC286916251_20261110.csv:phase
+[fold 1] 130/200 TIC289316336_20261110.csv:phase
+[fold 1] 131/200 TIC291732201_20261111.csv:phase TIC291732201_inverted_20261111.csv:phase
+[fold 2] 130/200 TIC289988797_20261111.csv:phase
+[fold 2] 131/200 TIC293708935_20261110.csv:phase TIC293708935_inverted_20261110.csv:phase
+[fold 1] 132/200 TIC294090620_20261111.csv:phase TIC294090620_inverted_20261110.csv:phase
+[fold 2] 132/200 TIC294283951_20261111.csv:phase
+[fold 1] 133/200 TIC294500964_20261110.csv:phase TIC294500964_inverted_20261111.csv:phase
+[fold 1] 134/200 TIC298495970_20261111.csv:phase
+[fold 2] 133/200 TIC298073824_20261110.csv:phase TIC298073824_inverted_20261110.csv:phase
+[fold 2] TIC302773669: FAILED LightkurveError('Not recognized as a supported data product:\n/root/.cache/lightkurve/mastDownload/TESS/tess2022138205153-s0052-0000000302773669-0224-s/tess2022138205153-s0052-0000000302773669-0224-s_lc.fits\nThis file may be corrupt due to an interrupted download. Please remove it from your disk and try again.')
+[fold 1] 135/200 TIC304042899_20261110.csv:phase TIC304042899_inverted_20261111.csv:phase
+[fold 2] 135/200 TIC305026599_20261111.csv:phase
+[fold 1] 136/200 TIC305550963_20261111.csv:phase TIC305550963_inverted_20261111.csv:phase
+[fold 1] 137/200 TIC306996324_20261111.csv:phase
+[fold 2] 136/200 TIC305943739_20261110.csv:phase TIC305943739_inverted_20261111.csv:phase
+[fold 2] 137/200 TIC308050066_20261110.csv:phase TIC308050066_inverted_20261111.csv:phase
+[fold 1] 138/200 TIC309133240_20261111.csv:phase
+[fold 1] 139/200 TIC310267134_20261111.csv:phase
+[fold 1] 140/200 TIC311183180_20261111.csv:phase TIC311183180_inverted_20261110.csv:phase
+[fold 2] 138/200 TIC309436531_20261110.csv:phase
+[fold 1] 141/200 TIC313761775_20261110.csv:phase
+[fold 2] 139/200 TIC310981412_20261110.csv:phase
+[fold 2] 140/200 TIC312469860_20261111.csv:phase
+[fold 1] 142/200 TIC319068154_20261111.csv:phase TIC319068154_inverted_20261110.csv:phase
+[fold 1] 143/200 TIC320536216_20261111.csv:phase TIC320536216_inverted_20261110.csv:phase
+[fold 2] 141/200 TIC317060587_20261110.csv:phase TIC317060587_inverted_20261110.csv:phase
+[fold 1] 144/200 TIC321436679_20261111.csv:phase TIC321436679_inverted_20261111.csv:phase
+[fold 2] TIC321068176: FAILED LightkurveError('Not recognized as a supported data product:\n/root/.cache/lightkurve/mastDownload/TESS/tess2026137223500-s0104-0000000321068176-0306-s/tess2026137223500-s0104-0000000321068176-0306-s_lc.fits\nThis file may be corrupt due to an interrupted download. Please remove it from your disk and try again.')
+[fold 2] 144/200 TIC322862882_20261110.csv:phase
+WARNING: Found cached file /root/.cache/lightkurve/mastDownload/TESS/tess2025154050500-s0093-0000000324609476-0290-s/tess2025154050500-s0093-0000000324609476-0290-s_lc.fits with size 262144 that is different from expected size 1915200.   [astroquery.query]
+[fold 1] 145/200 TIC324609476_20261111.csv:phase TIC324609476_inverted_20261111.csv:phase
+[fold 2] 145/200 TIC326347927_20261111.csv:phase
+[fold 1] 147/200 TIC330690135_20261110.csv:phase TIC330690135_inverted_20261110.csv:phase
+[fold 1] 148/200 TIC333821572_20261111.csv:phase
+[fold 1] 149/200 TIC337274055_20261111.csv:phase TIC337274055_inverted_20261110.csv:phase
+[fold 1] 150/200 TIC341444900_20261110.csv:phase
+[fold 1] 151/200 TIC343019899_20261111.csv:phase
+[fold 1] 152/200 TIC343648136_20261110.csv:phase
+[fold 1] 153/200 TIC344926234_20261110.csv:phase
+[fold 1] 154/200 TIC347011522_20261111.csv:phase TIC347011522_inverted_20261110.csv:phase
+[fold 1] 155/200 TIC348755723_20261111.csv:phase TIC348755723_inverted_20261110.csv:phase
+[fold 1] 156/200 TIC352682207_20261111.csv:phase
+[fold 1] 157/200 TIC354442783_20261111.csv:phase
+[fold 1] 158/200 TIC354600221_20261111.csv:phase
+Warning: 34% (5753/16999) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 159/200 TIC357416482_20261110.csv:phase TIC357416482_inverted_20261110.csv:phase
+[fold 1] 160/200 TIC360156606_20261110.csv:phase TIC360156606_inverted_20261111.csv:phase
+[fold 1] 161/200 TIC362709886_20261110.csv:phase
+[fold 1] 162/200 TIC367607434_inverted_20261111.csv:phase
+[fold 1] 163/200 TIC370745311_20261110.csv:phase TIC370745311_inverted_20261110.csv:phase
+[fold 1] 164/200 TIC374180079_20261111.csv:phase TIC374180079_inverted_20261110.csv:phase
+[fold 1] 165/200 TIC376168473_20261111.csv:phase TIC376168473_inverted_20261111.csv:phase
+[fold 1] 166/200 TIC376939759_20261111.csv:phase
+[fold 1] 167/200 TIC378355116_20261110.csv:phase TIC378355116_inverted_20261110.csv:phase
+[fold 1] 168/200 TIC383666033_20261111.csv:phase
+phase
+[fold 3] 100/133 TIC341729521_20261111.csv:phase TIC341729521_inverted_20261110.csv:phase
+[fold 2] 101/133 TIC343442463_20261110.csv:phase
+[fold 3] 101/133 TIC343648136_20261110.csv:phase
+[fold 1] 100/134 TIC339538183_20261111.csv:phase TIC339538183_inverted_20261110.csv:phase
+[fold 2] 102/133 TIC344926234_20261110.csv:phase
+[fold 3] 103/133 TIC348755723_20261111.csv:phase TIC348755723_inverted_20261110.csv:phase
+[fold 1] 101/134 TIC343019899_20261111.csv:phase
+[fold 2] 103/133 TIC347329162_20261110.csv:phase TIC347329162_inverted_20261111.csv:phase
+[fold 3] 104/133 TIC354006740_20261111.csv:phase
+[fold 1] 102/134 TIC344085117_20261111.csv:phase
+[fold 2] 104/133 TIC352682207_20261111.csv:phase
+[fold 3] 105/133 TIC354600221_20261111.csv:phase
+[fold 1] 103/134 TIC347011522_20261111.csv:phase TIC347011522_inverted_20261110.csv:phase
+[fold 2] 105/133 TIC354594208_20261111.csv:phase TIC354594208_inverted_20261111.csv:phase
+[fold 3] 106/133 TIC358072664_20261111.csv:phase TIC358072664_inverted_20261111.csv:phase
+Warning: 34% (5753/16999) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 106/133 TIC357416482_20261110.csv:phase TIC357416482_inverted_20261110.csv:phase
+[fold 1] 104/134 TIC350293646_20261213.csv:phase
+[fold 3] 107/133 TIC362709886_20261110.csv:phase
+[fold 2] 107/133 TIC362249359_20261110.csv:phase
+[fold 1] 105/134 TIC354442783_20261111.csv:phase
+[fold 2] 108/133 TIC367607434_inverted_20261111.csv:phase
+Warning: 34% (5754/16999) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 108/133 TIC368287008_20261111.csv:phase TIC368287008_inverted_20261110.csv:phase
+[fold 1] 106/134 TIC355867695_20261110.csv:phase
+Warning: 25% (4800/19050) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 109/133 TIC373693175_20261111.csv:phase
+[fold 3] 109/133 TIC374180079_20261111.csv:phase TIC374180079_inverted_20261110.csv:phase
+[fold 1] 107/134 TIC360156606_20261110.csv:phase TIC360156606_inverted_20261111.csv:phase
+[fold 2] 110/133 TIC376168473_20261111.csv:phase TIC376168473_inverted_20261111.csv:phase
+[fold 1] 108/134 TIC365690646_20261110.csv:phase TIC365690646_inverted_20261111.csv:phase
+[fold 3] 110/133 TIC376353509_20261111.csv:phase
+[fold 2] 111/133 TIC376981340_20261110.csv:phase TIC376981340_inverted_20261110.csv:phase
+[fold 1] 109/134 TIC370745311_20261110.csv:phase TIC370745311_inverted_20261110.csv:phase
+[fold 3] 111/133 TIC378355116_20261110.csv:phase TIC378355116_inverted_20261110.csv:phase
+[fold 2] 112/133 TIC383666033_20261111.csv:phase
+[fold 1] 110/134 TIC375942197_20261110.csv:phase TIC375942197_inverted_20261110.csv:phase
+[fold 3] 112/133 TIC383723559_20261110.csv:phase
+[fold 2] 113/133 TIC387527558_inverted_20261110.csv:phase
+[fold 1] 111/134 TIC376939759_20261111.csv:phase
+[fold 3] 113/133 TIC387603144_20261110.csv:phase
+[fold 2] 114/133 TIC390048041_20261110.csv:phase TIC390048041_inverted_20261111.csv:phase
+[fold 1] 112/134 TIC382331352_inverted_20261111.csv:phase
+/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/loky-2577-df3zi3md', '/loky-2577-jg_ofo27', '/loky-2577-bs1a1z9e', '/loky-2577-2zjqmuhk', '/loky-2577-oqfw2qyq'}
+  warnings.warn(
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+400 stars in 3 fold(s)
+Skipping relabel_changes_folds1-2.csv: no KIC/EPIC/TIC id in the file name
+Skipping relabel_changes_folds3-5.csv: no KIC/EPIC/TIC id in the file name
+Skipping relabel_changes_rerun.csv: no KIC/EPIC/TIC id in the file name
+Skipping relabel_changes_toi_fp.csv: no KIC/EPIC/TIC id in the file name
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+[fold 1] 113/134 TIC386297468_20261111.csv:phase TIC386297468_inverted_20261111.csv:phase
+[fold 3] 114/133 TIC392112968_20261111.csv:phase
+[fold 2] 115/133 TIC399144800_20261110.csv:phase TIC399144800_inverted_20261110.csv:phase
+[fold 3] 115/133 TIC399642071_20261110.csv:phase TIC399642071_inverted_20261111.csv:phase
+[fold 2] 116/133 TIC404340025_20261111.csv:phase TIC404340025_inverted_20261111.csv:phase
+[fold 1] 114/134 TIC389371332_20261110.csv:phase TIC389371332_inverted_20261110.csv:phase
+Warning: 30% (5871/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 116/133 TIC404518509_20261110.csv:phase TIC404518509_inverted_20261111.csv:phase
+[fold 2] 117/133 TIC407146538_20261111.csv:phase TIC407146538_inverted_20261111.csv:phase
+[fold 1] 115/134 TIC398733009_20261111.csv:phase TIC398733009_inverted_20261110.csv:phase
+[fold 3] 117/133 TIC407966340_20261110.csv:phase TIC407966340_inverted_20261110.csv:phase
+[fold 1] 117/134 TIC404610583_20261111.csv:phase
+[fold 2] 118/133 TIC411608801_20261111.csv:phase
+[fold 3] 118/133 TIC412014494_20261111.csv:phase TIC412014494_inverted_20261111.csv:phase
+[fold 1] 118/134 TIC411347315_20261110.csv:phase TIC411347315_inverted_20261110.csv:phase
+[fold 2] 119/133 TIC414870287_20261111.csv:phase
+[fold 3] 119/133 TIC415969574_20261111.csv:phase
+[fold 2] 120/133 TIC416624606_20261110.csv:phase
+[fold 1] 119/134 TIC413248763_20261110.csv:phase TIC413248763_inverted_20261111.csv:phase
+[fold 3] 120/133 TIC419419534_20261111.csv:phase TIC419419534_inverted_20261111.csv:phase
+[fold 2] 121/133 TIC422159302_20261110.csv:phase TIC422159302_inverted_20261110.csv:phase
+[fold 3] 121/133 TIC425163745_20261111.csv:phase
+[fold 1] 121/134 TIC420446142_20261111.csv:phase TIC420446142_inverted_20261110.csv:phase
+[fold 2] 122/133 TIC428685938_20261111.csv:phase TIC428685938_inverted_20261110.csv:phase
+[fold 1] 122/134 TIC427348923_20261110.csv:phase TIC427348923_inverted_20261110.csv:phase
+[fold 3] 122/133 TIC428699140_20261110.csv:phase
+[fold 2] 123/133 TIC434226736_inverted_20261213.csv:phase
+[fold 3] 123/133 TIC435339558_20261111.csv:phase TIC435339558_inverted_20261111.csv:phase
+[fold 1] 123/134 TIC430677414_20261110.csv:phase TIC430677414_inverted_20261110.csv:phase
+[fold 2] 124/133 TIC435861696_20261111.csv:phase TIC435861696_inverted_20261110.csv:phase
+[fold 3] 124/133 TIC438490744_20261110.csv:phase TIC438490744_inverted_20261111.csv:phase
+[fold 2] 125/133 TIC440100539_20261111.csv:phase
+[fold 1] 124/134 TIC435339847_20261111.csv:phase TIC435339847_inverted_20261110.csv:phase
+[fold 3] 125/133 TIC444013020_20261111.csv:phase
+[fold 2] 126/133 TIC445496795_20261111.csv:phase
+[fold 1] 125/134 TIC439610306_20261111.csv:phase
+[fold 3] 126/133 TIC445586472_20261110.csv:phase TIC445586472_inverted_20261110.csv:phase
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1272: LightkurveWarning: The light curve has a negative median flux (-1.06e+06 electron / s); `normalize()` will therefore divide by a negative number and invert the light curve, which is probablynot what you want
+  warnings.warn(
+[fold 2] 127/133 TIC447061717_20261110.csv:phase TIC447061717_inverted_20261110.csv:phase
+[fold 1] 127/134 TIC446549906_20261110.csv:phase TIC446549906_inverted_20261111.csv:phase
+[fold 3] 127/133 TIC449050248_20261111.csv:phase
+[fold 2] 128/133 TIC452810327_20261110.csv:phase TIC452810327_inverted_20261110.csv:phase
+[fold 1] 128/134 TIC450327768_20261110.csv:phase
+[fold 3] 128/133 TIC452972453_20261110.csv:phase TIC452972453_inverted_20261110.csv:phase
+[fold 2] 129/133 TIC453211454_20261110.csv:phase TIC453211454_inverted_20261110.csv:phase
+[fold 3] 129/133 TIC453464017_inverted_20261110.csv:phase
+[fold 1] 129/134 TIC453064665_20261110.csv:phase
+[fold 1] 130/134 TIC457138169_20261111.csv:phase TIC457138169_inverted_20261110.csv:phase
+[fold 3] 130/133 TIC459903429_20261111.csv:phase TIC459903429_inverted_20261111.csv:phase
+[fold 2] 130/133 TIC459850897_20261110.csv:phase TIC459850897_inverted_20261111.csv:phase
+[fold 1] 131/134 TIC461271719_20261111.csv:phase
+[fold 3] 131/133 TIC467281353_20261110.csv:phase TIC467281353_inverted_20261111.csv:phase
+[fold 2] 131/133 TIC461387302_20261111.csv:phase TIC461387302_inverted_20261111.csv:phase
+[fold 1] 132/134 TIC468472950_20261110.csv:phase
+[fold 3] 132/133 TIC469184909_20261111.csv:phase
+[fold 2] 132/133 TIC468987719_20261110.csv:phase
+[fold 1] 133/134 TIC470709084_20261110.csv:phase
+[fold 3] 133/133 TIC2016376984_20261111.csv:phase TIC2016376984_inverted_20261110.csv:phase
+[fold 2] 133/133 TIC1976308113_20261111.csv:phase
+[fold 1] 134/134 TIC2041563029_20261110.csv:phase TIC2041563029_inverted_20261110.csv:phase
+
+Refreshed 93 CSVs: 0 depth rows changed, 0 sibling-masked rows changed, 0 centroid rows filled, 229 phase-curve rows filled; 0 failures.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+130 stars in 3 fold(s)
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+[fold 1] 1/44 TIC4610830_20261129.csv:phase TIC4610830_inverted_20261130.csv:phase
+[fold 3] 1/43 TIC4897275_20261213.csv:phase
+[fold 2] 1/43 TIC4646810_20261213.csv:phase TIC4646810_inverted_20261213.csv:phase
+[fold 1] 2/44 TIC8599009_20261129.csv:phase TIC8599009_inverted_20261130.csv:phase
+[fold 3] 2/43 TIC14336130_20261129.csv:phase TIC14336130_inverted_20261129.csv:phase
+[fold 2] 2/43 TIC12421862_20261129.csv:phase TIC12421862_inverted_20261130.csv:phase
+[fold 1] 3/44 TIC17409453_20261129.csv:phase
+[fold 2] 3/43 TIC18885659_20261129.csv:phase TIC18885659_inverted_20261130.csv:phase
+Warning: 24% (3964/16779) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 3/43 TIC21832928_20261212.csv:phase TIC21832928_inverted_20261212.csv:phase
+[fold 1] 4/44 TIC26078330_20261212.csv:phase TIC26078330_inverted_20261212.csv:phase
+[fold 3] 4/43 TIC29857954_20261129.csv:phase TIC29857954_inverted_20261130.csv:phase
+[fold 2] 4/43 TIC27064468_20261129.csv:phase TIC27064468_inverted_20261130.csv:phase
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1272: LightkurveWarning: The light curve has a negative median flux (-2.17e+06 electron / s); `normalize()` will therefore divide by a negative number and invert the light curve, which is probablynot what you want
+  warnings.warn(
+[fold 1] 5/44 TIC33692729_20261213.csv:phase TIC33692729_inverted_20261213.csv:phase
+[fold 3] 5/43 TIC36724087_20261213.csv:phase TIC36724087_inverted_20261213.csv:phase
+[fold 2] 5/43 TIC36440357_20261213.csv:phase
+Warning: 30% (5872/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 6/44 TIC37749396_20261213.csv:phase
+[fold 3] 6/43 TIC40292751_20261129.csv:phase
+[fold 2] 6/43 TIC37770169_20261213.csv:phase TIC37770169_inverted_20261213.csv:phase
+[fold 1] 7/44 TIC49428710_20261213.csv:phase TIC49428710_inverted_20261213.csv:phase
+[fold 3] 7/43 TIC56658270_20261129.csv:phase TIC56658270_inverted_20261130.csv:phase
+Warning: 25% (4801/19050) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 7/43 TIC53498154_20261213.csv:phase
+[fold 1] 8/44 TIC60286662_20261212.csv:phase
+[fold 3] 8/43 TIC63211674_20261212.csv:phase TIC63211674_inverted_20261212.csv:phase
+[fold 2] 8/43 TIC60377863_20261129.csv:phase TIC60377863_inverted_20261130.csv:phase
+[fold 3] 9/43 TIC71431780_20261129.csv:phase TIC71431780_inverted_20261129.csv:phase
+[fold 3] 10/43 TIC82308728_20261129.csv:phase TIC82308728_inverted_20261129.csv:phase
+Warning: 30% (5872/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 9/44 TIC63898957_20261129.csv:phase
+[fold 1] 10/44 TIC75650448_20261129.csv:phase TIC75650448_inverted_20261130.csv:phase
+[fold 2] 9/43 TIC67512645_20261129.csv:phase
+[fold 3] 11/43 TIC101011575_20261129.csv:phase
+Warning: 23% (4253/18126) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 10/43 TIC81247740_20261213.csv:phase
+[fold 3] 12/43 TIC119584412_20261212.csv:phase TIC119584412_inverted_20261212.csv:phase
+[fold 1] 11/44 TIC87216634_20261129.csv:phase
+[fold 3] 13/43 TIC130181866_20261129.csv:phase TIC130181866_inverted_20261129.csv:phase
+[fold 3] 14/43 TIC142387023_20261212.csv:phase TIC142387023_inverted_20261212.csv:phase
+Warning: 30% (5871/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 15/43 TIC153065527_20261213.csv:phase
+[fold 3] 16/43 TIC161687211_20261213.csv:phase TIC161687211_inverted_20261213.csv:phase
+Warning: 30% (5871/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 11/43 TIC92226327_20261129.csv:phase
+[fold 1] 12/44 TIC102840239_20261129.csv:phase TIC102840239_inverted_20261130.csv:phase
+[fold 3] 17/43 TIC178155732_20261129.csv:phase
+[fold 2] 12/43 TIC115010361_20261129.csv:phase TIC115010361_inverted_20261130.csv:phase
+[fold 1] 13/44 TIC120960812_20261129.csv:phase TIC120960812_inverted_20261129.csv:phase
+[fold 3] 18/43 TIC192790476_20261129.csv:phase TIC192790476_inverted_20261129.csv:phase
+[fold 2] 13/43 TIC125520907_20261213.csv:phase
+[fold 1] 14/44 TIC130924120_20261212.csv:phase TIC130924120_inverted_20261212.csv:phase
+[fold 3] 19/43 TIC202426247_20261129.csv:phase
+[fold 2] 14/43 TIC142276270_20261129.csv:phase TIC142276270_inverted_20261129.csv:phase
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 15/44 TIC144193715_20261212.csv:phase
+[fold 2] 15/43 TIC150096001_20261129.csv:phase TIC150096001_inverted_20261129.csv:phase
+[fold 3] 20/43 TIC219344917_20261213.csv:phase TIC219344917_inverted_20261213.csv:phase
+[fold 1] 16/44 TIC154293917_20261129.csv:phase
+[fold 1] 17/44 TIC166184428_20261129.csv:phase TIC166184428_inverted_20261129.csv:phase
+Warning: 24% (4651/19050) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 21/43 TIC224297258_20261213.csv:phase
+[fold 2] 16/43 TIC159873822_20261212.csv:phase
+[fold 1] 18/44 TIC178819686_20261129.csv:phase TIC178819686_inverted_20261130.csv:phase
+[fold 3] 22/43 TIC237913194_20261213.csv:phase TIC237913194_inverted_20261213.csv:phase
+[fold 2] 17/43 TIC169176556_20261129.csv:phase TIC169176556_inverted_20261129.csv:phase
+Warning: 25% (4828/19050) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 28% (3576/12904) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 19/44 TIC198153540_20261129.csv:phase
+[fold 3] 23/43 TIC243014114_20261213.csv:phase TIC243014114_inverted_20261213.csv:phase
+[fold 2] 18/43 TIC188646744_20261212.csv:phase
+[fold 1] 20/44 TIC219015370_20261212.csv:phase TIC219015370_inverted_20261212.csv:phase
+[fold 3] 24/43 TIC258796169_20261213.csv:phase TIC258796169_inverted_20261213.csv:phase
+[fold 1] 21/44 TIC220076110_20261212.csv:phase
+[fold 2] 19/43 TIC201177276_20261129.csv:phase TIC201177276_inverted_20261129.csv:phase
+[fold 3] 25/43 TIC260647166_20261213.csv:phase TIC260647166_inverted_20261213.csv:phase
+[fold 1] 22/44 TIC233948455_20261129.csv:phase
+[fold 2] 20/43 TIC219016883_20261129.csv:phase
+[fold 3] 26/43 TIC271478281_20261213.csv:phase TIC271478281_inverted_20261213.csv:phase
+[fold 2] 21/43 TIC220599411_20261212.csv:phase
+[fold 1] 23/44 TIC237922465_20261129.csv:phase TIC237922465_inverted_20261130.csv:phase
+Warning: 30% (5875/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 27/43 TIC279741379_20261213.csv:phase TIC279741379_inverted_20261213.csv:phase
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 22/43 TIC233951353_20261212.csv:phase TIC233951353_inverted_20261212.csv:phase
+[fold 1] 24/44 TIC251848941_20261129.csv:phase TIC251848941_inverted_20261129.csv:phase
+[fold 3] 28/43 TIC287156968_20261129.csv:phase TIC287156968_inverted_20261129.csv:phase
+[fold 2] 23/43 TIC237929468_20261129.csv:phase TIC237929468_inverted_20261129.csv:phase
+[fold 1] 25/44 TIC259172249_20261129.csv:phase TIC259172249_inverted_20261201.csv:phase
+[fold 3] 29/43 TIC299089652_20261212.csv:phase TIC299089652_inverted_20261212.csv:phase
+[fold 2] 24/43 TIC257060897_20261129.csv:phase
+[fold 1] 26/44 TIC261257684_20261213.csv:phase TIC261257684_inverted_20261213.csv:phase
+[fold 3] 30/43 TIC303432813_20261212.csv:phase
+Warning: 30% (5871/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 25/43 TIC259377017_20261129.csv:phase TIC259377017_inverted_20261129.csv:phase
+[fold 1] 27/44 TIC275717567_20261129.csv:phase TIC275717567_inverted_20261129.csv:phase
+[fold 3] 31/43 TIC320411045_inverted_20261212.csv:phase
+[fold 2] 26/43 TIC267572272_20261212.csv:phase TIC267572272_inverted_20261212.csv:phase
+[fold 1] 28/44 TIC279947414_20261212.csv:phase
+[fold 3] 32/43 TIC350814622_20261213.csv:phase TIC350814622_inverted_20261213.csv:phase
+Warning: 24% (4066/16779) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 29/44 TIC287256467_20261129.csv:phase TIC287256467_inverted_20261129.csv:phase
+[fold 3] 33/43 TIC361711730_20261129.csv:phase TIC361711730_inverted_20261130.csv:phase
+[fold 2] 27/43 TIC278415929_20261213.csv:phase TIC278415929_inverted_20261213.csv:phase
+[fold 1] 30/44 TIC299161524_inverted_20261129.csv:phase
+[fold 3] 34/43 TIC366410512_20261129.csv:phase TIC366410512_inverted_20261201.csv:phase
+[fold 2] 28/43 TIC283621618_20261129.csv:phase
+[fold 1] 31/44 TIC309694541_20261213.csv:phase TIC309694541_inverted_20261213.csv:phase
+[fold 3] 35/43 TIC366989877_20261212.csv:phase TIC366989877_inverted_20261212.csv:phase
+[fold 2] 29/43 TIC289661991_20261212.csv:phase TIC289661991_inverted_20261212.csv:phase
+[fold 1] 32/44 TIC332558858_20261212.csv:phase
+Warning: 22% (3976/18126) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 36/43 TIC381714186_20261213.csv:phase
+[fold 2] 30/43 TIC299799658_20261213.csv:phase TIC299799658_inverted_20261213.csv:phase
+[fold 1] 33/44 TIC358070912_20261129.csv:phase TIC358070912_inverted_20261129.csv:phase
+[fold 2] 31/43 TIC318022259_20261129.csv:phase
+[fold 3] 37/43 TIC388076422_20261213.csv:phase TIC388076422_inverted_20261213.csv:phase
+[fold 1] 34/44 TIC365733349_20261129.csv:phase TIC365733349_inverted_20261129.csv:phase
+[fold 3] 38/43 TIC394657039_20261129.csv:phase
+[fold 2] 32/43 TIC350153977_20261213.csv:phase TIC350153977_inverted_20261213.csv:phase
+[fold 3] 39/43 TIC408469564_20261129.csv:phase
+[fold 2] 33/43 TIC360630575_20261212.csv:phase TIC360630575_inverted_20261212.csv:phase
+[fold 1] 35/44 TIC366484980_20261129.csv:phase
+Warning: 22% (726/3354) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 36/44 TIC377622130_20261213.csv:phase TIC377622130_inverted_20261213.csv:phase
+[fold 3] 40/43 TIC418604868_20261129.csv:phase TIC418604868_inverted_20261129.csv:phase
+[fold 2] 34/43 TIC366119858_20261213.csv:phase
+[fold 3] 41/43 TIC429358906_20261212.csv:phase
+[fold 2] 35/43 TIC366568760_20261213.csv:phase TIC366568760_inverted_20261213.csv:phase
+[fold 1] 37/44 TIC383390264_20261212.csv:phase TIC383390264_inverted_20261212.csv:phase
+[fold 3] 42/43 TIC451645081_20261212.csv:phase TIC451645081_inverted_20261212.csv:phase
+[fold 2] 36/43 TIC377780790_20261129.csv:phase TIC377780790_inverted_20261129.csv:phase
+[fold 1] 38/44 TIC389900760_20261212.csv:phase TIC389900760_inverted_20261213.csv:phase
+[fold 3] 43/43 TIC464300749_20261129.csv:phase
+[fold 1] 39/44 TIC401604346_20261129.csv:phase
+[fold 2] 38/43 TIC394050135_20261212.csv:phase TIC394050135_inverted_20261212.csv:phase
+[fold 1] 40/44 TIC417679385_20261212.csv:phase
+[fold 2] 39/43 TIC405717754_20261129.csv:phase TIC405717754_inverted_20261129.csv:phase
+[fold 1] 41/44 TIC422618449_20261129.csv:phase TIC422618449_inverted_20261130.csv:phase
+[fold 2] 40/43 TIC417931607_20261129.csv:phase TIC417931607_inverted_20261129.csv:phase
+[fold 1] 42/44 TIC440887364_20261212.csv:phase TIC440887364_inverted_20261212.csv:phase
+[fold 2] 43/43 TIC459728249_20261212.csv:phase TIC459728249_inverted_20261212.csv:phase
+Warning: 32% (1081/3399) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (692/3354) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=9.93e-01 +/- 1.40e+02); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=1.00e+00 +/- 1.24e+02); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=9.70e-01 +/- 5.08e+00); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=1.00e+00 +/- 8.79e+01); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+[fold 1] 43/44 TIC459323923_20261129.csv:phase TIC459323923_inverted_20261129.csv:phase
+[fold 1] 44/44 TIC610976842_20261129.csv:phase TIC610976842_inverted_20261129.csv:phase
+
+Refreshed 210 CSVs: 0 depth rows changed, 0 sibling-masked rows changed, 0 centroid rows filled, 601 phase-curve rows filled; 0 failures.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+196 stars in 3 fold(s)
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+[fold 2] 1/65 TIC1528696_20261214.csv:phase
+[fold 1] 1/66 TIC1003831_20261213.csv:phase
+[fold 3] 1/65 TIC2758565_20261214.csv:phase
+[fold 1] 2/66 TIC4918918_20261213.csv:phase
+[fold 2] 2/65 TIC6893917_20261213.csv:phase TIC6893917_inverted_20261214.csv:phase
+[fold 3] 2/65 TIC7088246_20261214.csv:phase TIC7088246_inverted_20261214.csv:phase
+Warning: 33% (5554/16999) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3691/16779) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 3/65 TIC9804616_20261213.csv:phase
+[fold 1] 3/66 TIC8348911_20261214.csv:phase TIC8348911_inverted_20261214.csv:phase
+[fold 2] 3/65 TIC9033144_20261213.csv:phase TIC9033144_inverted_20261214.csv:phase
+[fold 2] 4/65 TIC11439959_20261214.csv:phase
+[fold 3] 4/65 TIC11561667_20261214.csv:phase TIC11561667_inverted_20261214.csv:phase
+[fold 1] 4/66 TIC11111899_20261213.csv:phase
+[fold 2] 5/65 TIC13533330_20261214.csv:phase
+Warning: 30% (5872/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 5/66 TIC12862099_20261213.csv:phase
+[fold 3] 5/65 TIC16740101_20261214.csv:phase TIC16740101_inverted_20261214.csv:phase
+Warning: 24% (4072/16779) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 6/65 TIC18318288_20261213.csv:phase
+[fold 3] 6/65 TIC19684256_20261214.csv:phase
+[fold 1] 6/66 TIC17150865_20261213.csv:phase TIC17150865_inverted_20261213.csv:phase
+[fold 1] 7/66 TIC21535395_20261213.csv:phase TIC21535395_inverted_20261214.csv:phase
+[fold 2] 7/65 TIC26017005_20261213.csv:phase TIC26017005_inverted_20261214.csv:phase
+[fold 3] 7/65 TIC26826078_20261213.csv:phase TIC26826078_inverted_20261214.csv:phase
+[fold 1] 8/66 TIC27039476_20261214.csv:phase
+[fold 2] 8/65 TIC27534138_20261214.csv:phase TIC27534138_inverted_20261214.csv:phase
+[fold 3] 8/65 TIC27649847_20261213.csv:phase TIC27649847_inverted_20261214.csv:phase
+[fold 1] 9/66 TIC27848472_20261214.csv:phase TIC27848472_inverted_20261214.csv:phase
+[fold 2] 9/65 TIC27990610_20261213.csv:phase TIC27990610_inverted_20261214.csv:phase
+[fold 3] 9/65 TIC29344935_20261214.csv:phase TIC29344935_inverted_20261214.csv:phase
+[fold 1] 10/66 TIC29960110_20261214.csv:phase TIC29960110_inverted_20261214.csv:phase
+[fold 2] 10/65 TIC31054498_20261214.csv:phase
+[fold 3] 10/65 TIC31374837_20261213.csv:phase
+[fold 2] 11/65 TIC32296259_20261214.csv:phase
+[fold 1] 11/66 TIC32283946_20261214.csv:phase
+[fold 3] 11/65 TIC32487566_20261214.csv:phase TIC32487566_inverted_20261214.csv:phase
+[fold 2] 12/65 TIC33595516_20261214.csv:phase TIC33595516_inverted_20261214.csv:phase
+[fold 3] 12/65 TIC34551972_20261214.csv:phase
+[fold 2] 13/65 TIC35516889_20261213.csv:phase
+[fold 1] 12/66 TIC32499655_20261214.csv:phase TIC32499655_inverted_20261214.csv:phase
+[fold 3] 13/65 TIC39903405_20261213.csv:phase TIC39903405_inverted_20261214.csv:phase
+[fold 1] 13/66 TIC35377903_20261214.csv:phase
+[fold 2] 14/65 TIC46432937_20261213.csv:phase
+[fold 3] 14/65 TIC48353358_20261214.csv:phase TIC48353358_inverted_20261214.csv:phase
+[fold 1] 14/66 TIC44737596_20261214.csv:phase TIC44737596_inverted_20261214.csv:phase
+[fold 2] 15/65 TIC50618703_20261214.csv:phase
+[fold 3] 15/65 TIC51234631_20261213.csv:phase TIC51234631_inverted_20261214.csv:phase
+[fold 1] 15/66 TIC50309953_20261213.csv:phase TIC50309953_inverted_20261214.csv:phase
+[fold 2] 16/65 TIC53593457_20261213.csv:phase
+[fold 3] 16/65 TIC53735810_20261214.csv:phase
+[fold 1] 16/66 TIC51637609_20261213.csv:phase TIC51637609_inverted_20261214.csv:phase
+[fold 2] 17/65 TIC55092869_20261213.csv:phase TIC55092869_inverted_20261214.csv:phase
+[fold 3] 17/65 TIC55315929_20261213.csv:phase
+[fold 1] 17/66 TIC54085154_20261214.csv:phase
+[fold 2] 18/65 TIC63189173_20261213.csv:phase TIC63189173_inverted_20261214.csv:phase
+[fold 3] 18/65 TIC63283780_20261214.csv:phase
+[fold 2] 19/65 TIC67646988_20261213.csv:phase TIC67646988_inverted_20261214.csv:phase
+[fold 1] 18/66 TIC59843967_20261213.csv:phase TIC59843967_inverted_20261214.csv:phase
+[fold 3] 19/65 TIC67926921_20261214.csv:phase TIC67926921_inverted_20261214.csv:phase
+[fold 1] 19/66 TIC65412605_20261213.csv:phase TIC65412605_inverted_20261214.csv:phase
+[fold 2] 20/65 TIC71347873_20261214.csv:phase TIC71347873_inverted_20261214.csv:phase
+[fold 3] 20/65 TIC73228647_20261213.csv:phase
+[fold 1] 20/66 TIC69679391_20261213.csv:phase TIC69679391_inverted_20261214.csv:phase
+[fold 3] 21/65 TIC75262942_20261213.csv:phase
+[fold 2] 21/65 TIC74197917_20261213.csv:phase
+Warning: 25% (4561/18126) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 21/66 TIC73540072_20261213.csv:phase TIC73540072_inverted_20261213.csv:phase
+[fold 3] 22/65 TIC77156829_20261214.csv:phase TIC77156829_inverted_20261214.csv:phase
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=1.00e+00 +/- 6.18e+00); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=1.00e+00 +/- 3.45e+00); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+[fold 2] 22/65 TIC76505260_20261214.csv:phase TIC76505260_inverted_20261214.csv:phase
+[fold 1] 22/66 TIC76419763_20261214.csv:phase TIC76419763_inverted_20261214.csv:phase
+[fold 2] 23/65 TIC80478272_20261213.csv:phase
+[fold 3] 23/65 TIC86396382_20261214.csv:phase TIC86396382_inverted_20261214.csv:phase
+[fold 1] 23/66 TIC78055054_20261213.csv:phase TIC78055054_inverted_20261214.csv:phase
+[fold 2] 24/65 TIC89510024_20261214.csv:phase TIC89510024_inverted_20261214.csv:phase
+[fold 3] 24/65 TIC89535068_20261214.csv:phase TIC89535068_inverted_20261214.csv:phase
+[fold 2] 25/65 TIC90504905_20261214.csv:phase TIC90504905_inverted_20261214.csv:phase
+[fold 1] 24/66 TIC89020549_20261214.csv:phase TIC89020549_inverted_20261214.csv:phase
+[fold 3] 25/65 TIC91576611_20261214.csv:phase
+[fold 1] 25/66 TIC89643259_20261213.csv:phase TIC89643259_inverted_20261214.csv:phase
+[fold 2] 26/65 TIC92783821_20261213.csv:phase
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 26/65 TIC97409519_20261214.csv:phase TIC97409519_inverted_20261214.csv:phase
+[fold 1] 26/66 TIC92449173_20261213.csv:phase TIC92449173_inverted_20261214.csv:phase
+[fold 2] 27/65 TIC98286422_20261214.csv:phase
+[fold 3] 27/65 TIC98545929_20261213.csv:phase TIC98545929_inverted_20261214.csv:phase
+[fold 2] 28/65 TIC100566492_20261214.csv:phase TIC100566492_inverted_20261214.csv:phase
+[fold 3] 28/65 TIC102068384_20261214.csv:phase
+[fold 1] 27/66 TIC98283926_20261213.csv:phase TIC98283926_inverted_20261214.csv:phase
+[fold 2] 29/65 TIC104866616_20261213.csv:phase
+[fold 1] 28/66 TIC99330090_20261214.csv:phase TIC99330090_inverted_20261214.csv:phase
+[fold 3] 29/65 TIC105387356_20261214.csv:phase
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 30/65 TIC116483514_20261214.csv:phase
+[fold 2] 30/65 TIC115242351_20261213.csv:phase
+[fold 1] 29/66 TIC104024556_20261214.csv:phase TIC104024556_inverted_20261214.csv:phase
+[fold 1] 30/66 TIC108645766_20261213.csv:phase
+[fold 3] 31/65 TIC117979897_20261214.csv:phase TIC117979897_inverted_20261214.csv:phase
+[fold 2] 31/65 TIC117256577_20261213.csv:phase TIC117256577_inverted_20261213.csv:phase
+[fold 1] 31/66 TIC116608612_20261214.csv:phase TIC116608612_inverted_20261214.csv:phase
+[fold 3] 32/65 TIC120723776_20261213.csv:phase
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 32/65 TIC120585579_20261213.csv:phase TIC120585579_inverted_20261214.csv:phase
+Warning: 30% (5873/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 32/66 TIC120317234_20261214.csv:phase
+Warning: 30% (5871/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 3] 33/65 TIC122617317_20261214.csv:phase TIC122617317_inverted_20261214.csv:phase
+[fold 2] 33/65 TIC122612091_20261213.csv:phase
+Warning: 30% (5872/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 33/66 TIC120916706_20261213.csv:phase TIC120916706_inverted_20261214.csv:phase
+[fold 2] 34/65 TIC123357864_20261214.csv:phase
+[fold 2] 35/65 TIC125894957_20261214.csv:phase TIC125894957_inverted_20261214.csv:phase
+[fold 3] 34/65 TIC123627908_20261213.csv:phase TIC123627908_inverted_20261214.csv:phase
+[fold 1] 34/66 TIC123106490_20261214.csv:phase
+[fold 1] 35/66 TIC124379043_20261214.csv:phase TIC124379043_inverted_20261214.csv:phase
+[fold 2] 36/65 TIC129432342_20261214.csv:phase
+[fold 3] 35/65 TIC126733133_20261214.csv:phase TIC126733133_inverted_20261214.csv:phase
+[fold 1] 36/66 TIC127315102_20261213.csv:phase
+[fold 2] 37/65 TIC136848581_20261213.csv:phase TIC136848581_inverted_20261214.csv:phase
+[fold 3] 36/65 TIC129979528_20261213.csv:phase
+[fold 1] 37/66 TIC134200185_20261214.csv:phase
+[fold 2] 38/65 TIC137899948_20261214.csv:phase TIC137899948_inverted_20261214.csv:phase
+[fold 3] 37/65 TIC137151335_20261214.csv:phase
+[fold 1] 38/66 TIC137881699_20261213.csv:phase TIC137881699_inverted_20261214.csv:phase
+[fold 3] 38/65 TIC138819293_20261214.csv:phase TIC138819293_inverted_20261214.csv:phase
+Warning: 24% (4655/19050) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 39/65 TIC141205978_20261213.csv:phase
+[fold 2] 40/65 TIC143257766_20261213.csv:phase
+[fold 3] 39/65 TIC142937186_20261214.csv:phase
+[fold 1] 39/66 TIC139285832_20261213.csv:phase TIC139285832_inverted_20261214.csv:phase
+[fold 2] 41/65 TIC146364192_20261214.csv:phase
+[fold 3] 40/65 TIC144700903_20261214.csv:phase
+Warning: 29% (5236/18035) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 40/66 TIC143143769_20261213.csv:phase
+[fold 2] 42/65 TIC151759246_20261213.csv:phase
+[fold 1] 41/66 TIC145368316_20261214.csv:phase
+[fold 3] 41/65 TIC147797743_20261214.csv:phase
+[fold 2] 43/65 TIC154459165_20261214.csv:phase TIC154459165_inverted_20261214.csv:phase
+[fold 1] 42/66 TIC149918151_20261214.csv:phase TIC149918151_inverted_20261214.csv:phase
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=1.00e+00 +/- 2.23e+00); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/lightcurve.py:1261: LightkurveWarning: The light curve appears to be zero-centered (median=1.00e+00 +/- 4.16e+00); `normalize()` will divide the light curve by a value close to zero, which is probably not what you want.
+  warnings.warn(
+[fold 2] 44/65 TIC155986102_20261213.csv:phase TIC155986102_inverted_20261214.csv:phase
+[fold 3] 42/65 TIC153078576_20261213.csv:phase TIC153078576_inverted_20261213.csv:phase
+Warning: 25% (4798/19050) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 43/66 TIC154220877_20261214.csv:phase TIC154220877_inverted_20261214.csv:phase
+[fold 3] 43/65 TIC155867025_20261214.csv:phase
+[fold 2] 45/65 TIC157586003_20261214.csv:phase TIC157586003_inverted_20261214.csv:phase
+[fold 3] 44/65 TIC156678143_20261213.csv:phase TIC156678143_inverted_20261213.csv:phase
+[fold 1] 44/66 TIC155947004_20261214.csv:phase TIC155947004_inverted_20261214.csv:phase
+Warning: 30% (5871/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 1] 45/66 TIC156816238_20261213.csv:phase
+Warning: 22% (4099/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 46/65 TIC158623531_20261214.csv:phase TIC158623531_inverted_20261214.csv:phase
+[fold 3] 45/65 TIC158170594_20261214.csv:phase TIC158170594_inverted_20261214.csv:phase
+[fold 1] 46/66 TIC158297421_20261213.csv:phase TIC158297421_inverted_20261214.csv:phase
+[fold 2] 47/65 TIC160578764_20261213.csv:phase TIC160578764_inverted_20261213.csv:phase
+[fold 2] 48/65 TIC165202476_20261214.csv:phase TIC165202476_inverted_20261214.csv:phase
+[fold 1] 47/66 TIC160077104_20261214.csv:phase
+[fold 3] 46/65 TIC159418353_20261213.csv:phase TIC159418353_inverted_20261214.csv:phase
+[fold 2] 49/65 TIC172871230_20261213.csv:phase
+[fold 3] 47/65 TIC161223358_20261214.csv:phase TIC161223358_inverted_20261214.csv:phase
+[fold 1] 48/66 TIC164458714_20261213.csv:phase TIC164458714_inverted_20261214.csv:phase
+[fold 2] 50/65 TIC183979262_20261214.csv:phase TIC183979262_inverted_20261214.csv:phase
+[fold 3] 48/65 TIC165523947_20261213.csv:phase TIC165523947_inverted_20261213.csv:phase
+[fold 1] 49/66 TIC170102285_20261213.csv:phase TIC170102285_inverted_20261214.csv:phase
+[fold 2] 51/65 TIC197650870_20261213.csv:phase TIC197650870_inverted_20261214.csv:phase
+[fold 3] 49/65 TIC176831592_20261213.csv:phase TIC176831592_inverted_20261214.csv:phase
+[fold 1] 50/66 TIC177126182_20261214.csv:phase TIC177126182_inverted_20261214.csv:phase
+[fold 2] 52/65 TIC201154493_20261213.csv:phase
+[fold 3] 50/65 TIC188593930_20261214.csv:phase
+[fold 1] 51/66 TIC195093356_20261213.csv:phase TIC195093356_inverted_20261213.csv:phase
+[fold 2] 53/65 TIC219766989_20261214.csv:phase
+[fold 3] 51/65 TIC198485881_20261213.csv:phase TIC198485881_inverted_20261214.csv:phase
+[fold 1] 52/66 TIC199162630_20261213.csv:phase TIC199162630_inverted_20261214.csv:phase
+[fold 1] 53/66 TIC219698776_20261214.csv:phase TIC219698776_inverted_20261214.csv:phase
+[fold 3] 52/65 TIC219164808_20261214.csv:phase
+[fold 2] 54/65 TIC219875976_20261214.csv:phase TIC219875976_inverted_20261214.csv:phase
+[fold 2] 55/65 TIC237158650_20261213.csv:phase TIC237158650_inverted_20261214.csv:phase
+[fold 2] 56/65 TIC239541449_20261214.csv:phase TIC239541449_inverted_20261214.csv:phase
+[fold 1] 54/66 TIC219860288_20261213.csv:phase
+[fold 2] 57/65 TIC253990973_20261213.csv:phase
+[fold 1] 55/66 TIC232971294_20261213.csv:phase
+[fold 3] 53/65 TIC219852882_20261214.csv:phase TIC219852882_inverted_20261214.csv:phase
+[fold 1] 56/66 TIC239136269_20261214.csv:phase TIC239136269_inverted_20261214.csv:phase
+[fold 2] 58/65 TIC268914377_20261213.csv:phase TIC268914377_inverted_20261214.csv:phase
+[fold 3] 54/65 TIC229384040_20261214.csv:phase TIC229384040_inverted_20261214.csv:phase
+[fold 1] 57/66 TIC243153196_20261213.csv:phase TIC243153196_inverted_20261214.csv:phase
+Warning: 30% (5872/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 59/65 TIC272050287_20261213.csv:phase TIC272050287_inverted_20261214.csv:phase
+[fold 3] 55/65 TIC237920046_20261214.csv:phase TIC237920046_inverted_20261214.csv:phase
+Warning: 30% (5875/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 60/65 TIC279740441_20261213.csv:phase TIC279740441_inverted_20261214.csv:phase
+[fold 3] 56/65 TIC242536549_20261214.csv:phase
+[fold 1] 58/66 TIC260128333_20261214.csv:phase TIC260128333_inverted_20261214.csv:phase
+[fold 2] 61/65 TIC298074836_20261214.csv:phase TIC298074836_inverted_20261214.csv:phase
+[fold 1] 59/66 TIC269269740_20261214.csv:phase TIC269269740_inverted_20261214.csv:phase
+[fold 3] 57/65 TIC259233660_20261214.csv:phase TIC259233660_inverted_20261214.csv:phase
+[fold 2] 62/65 TIC349972412_20261214.csv:phase
+[fold 1] 61/66 TIC295599256_20261214.csv:phase TIC295599256_inverted_20261214.csv:phase
+[fold 3] 58/65 TIC269238073_20261214.csv:phase
+[fold 1] 62/66 TIC334597566_20261213.csv:phase TIC334597566_inverted_20261213.csv:phase
+[fold 2] 63/65 TIC364186197_20261214.csv:phase
+[fold 1] 63/66 TIC363761216_20261214.csv:phase TIC363761216_inverted_20261214.csv:phase
+[fold 3] 59/65 TIC272840455_20261214.csv:phase TIC272840455_inverted_20261214.csv:phase
+[fold 3] 60/65 TIC295354126_20261214.csv:phase
+[fold 1] 64/66 TIC371188886_20261213.csv:phase TIC371188886_inverted_20261214.csv:phase
+[fold 3] 61/65 TIC308307606_20261214.csv:phase TIC308307606_inverted_20261214.csv:phase
+[fold 1] 65/66 TIC417931300_20261214.csv:phase TIC417931300_inverted_20261214.csv:phase
+[fold 3] 62/65 TIC361034196_20261213.csv:phase TIC361034196_inverted_20261214.csv:phase
+[fold 2] 64/65 TIC399954349_20261214.csv:phase TIC399954349_inverted_20261214.csv:phase
+[fold 1] 66/66 TIC458856474_20261214.csv:phase TIC458856474_inverted_20261214.csv:phase
+[fold 3] 63/65 TIC366443426_20261214.csv:phase TIC366443426_inverted_20261214.csv:phase
+Warning: 30% (5872/19412) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 65/65 TIC425997655_20261213.csv:phase TIC425997655_inverted_20261214.csv:phase
+[fold 3] 64/65 TIC402898317_20261214.csv:phase TIC402898317_inverted_20261214.csv:phase
+[fold 3] 65/65 TIC457939414_20261213.csv:phase TIC457939414_inverted_20261214.csv:phase
+
+Refreshed 316 CSVs: 0 depth rows changed, 0 sibling-masked rows changed, 0 centroid rows filled, 727 phase-curve rows filled; 0 failures.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+20 stars in 3 fold(s)
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+[fold 3] 1/6 TIC58825110_20261213.csv:phase TIC58825110_inverted_20261213.csv:phase
+[fold 1] 1/7 TIC34068865_20261213.csv:phase TIC34068865_inverted_20261213.csv:phase
+[fold 2] 1/7 TIC48217457_20261213.csv:phase
+[fold 3] 2/6 TIC142277868_20261213.csv:phase TIC142277868_inverted_20261213.csv:phase
+[fold 1] 2/7 TIC84339983_20261213.csv:phase TIC84339983_inverted_20261213.csv:phase
+[fold 3] 3/6 TIC183537452_20261213.csv:phase TIC183537452_inverted_20261213.csv:phase
+[fold 2] 2/7 TIC138168780_20261213.csv:phase TIC138168780_inverted_20261213.csv:phase
+[fold 1] 3/7 TIC158588995_20261213.csv:phase
+[fold 2] 3/7 TIC160708862_20261213.csv:phase TIC160708862_inverted_20261213.csv:phase
+[fold 3] 4/6 TIC198588220_20261213.csv:phase
+[fold 1] 4/7 TIC184892124_20261213.csv:phase TIC184892124_inverted_20261213.csv:phase
+[fold 1] 5/7 TIC211438925_20261213.csv:phase TIC211438925_inverted_20261213.csv:phase
+[fold 3] 5/6 TIC272366748_20261213.csv:phase TIC272366748_inverted_20261213.csv:phase
+[fold 1] 6/7 TIC293607057_20261213.csv:phase
+[fold 3] 6/6 TIC365007485_20261213.csv:phase TIC365007485_inverted_20261213.csv:phase
+[fold 2] 4/7 TIC198385543_20261213.csv:phase
+[fold 1] 7/7 TIC409794137_20261213.csv:phase TIC409794137_inverted_20261213.csv:phase
+[fold 2] 5/7 TIC262689575_20261213.csv:phase TIC262689575_inverted_20261213.csv:phase
+[fold 2] 6/7 TIC352413427_20261213.csv:phase
+[fold 2] 7/7 TIC453789494_20261213.csv:phase TIC453789494_inverted_20261213.csv:phase
+
+Refreshed 34 CSVs: 0 depth rows changed, 0 sibling-masked rows changed, 0 centroid rows filled, 83 phase-curve rows filled; 0 failures.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+11 stars in 3 fold(s)
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+[fold 3] 1/3 TIC158241252_20261214.csv:phase TIC158241252_inverted_20261214.csv:phase
+Warning: 21% (1644/7705) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 1/4 TIC158025009_20261214.csv:phase
+[fold 3] 2/3 TIC170849515_20261214.csv:phase
+[fold 1] 1/4 TIC153976959_20261214.csv:phase
+Warning: 21% (1592/7705) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+[fold 2] 2/4 TIC168699373_20261214.csv:phase
+[fold 3] 3/3 TIC190496853_20261214.csv:phase TIC190496853_inverted_20261214.csv:phase
+[fold 1] 2/4 TIC159742538_20261214.csv:phase TIC159742538_inverted_20261214.csv:phase
+[fold 2] 3/4 TIC178289267_20261214.csv:phase
+[fold 1] 3/4 TIC178217113_20261214.csv:phase
+[fold 2] 4/4 TIC467331291_20261214.csv:phase TIC467331291_inverted_20261214.csv:phase
+[fold 1] 4/4 TIC445859771_20261214.csv:phase TIC445859771_inverted_20261214.csv:phase
+
+Refreshed 16 CSVs: 0 depth rows changed, 0 sibling-masked rows changed, 0 centroid rows filled, 34 phase-curve rows filled; 0 failures.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+976 stars in 3 fold(s)
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+[fold 3] 1/325 KIC1433980_20261020.csv:phase KIC1433980_inverted_20261022.csv:phase
+[fold 2] 1/325 KIC1433962_20261024.csv:phase
+[fold 1] 1/326 KIC1293031_20261024.csv:phase
+[fold 2] 2/325 KIC1868404_20261023.csv:phase KIC1868404_inverted_20261024.csv:phase
+[fold 3] 2/325 KIC1996679_20261020.csv:phase KIC1996679_inverted_20261022.csv:phase
+[fold 1] 2/326 KIC1571511_20261023.csv:phase KIC1571511_inverted_20261024.csv:phase
+[fold 3] 3/325 KIC2437112_20261020.csv:phase KIC2437112_inverted_20261022.csv:phase
+[fold 2] 3/325 KIC2305255_20261024.csv:phase KIC2305255_inverted_20261024.csv:phase
+[fold 2] 4/325 KIC2437783_20261020.csv:phase KIC2437783_inverted_20261022.csv:phase
+[fold 1] 3/326 KIC2142501_inverted_20261022.csv:phase
+[fold 3] 4/325 KIC2437804_20261020.csv:phase KIC2437804_inverted_20261022.csv:phase
+[fold 2] 5/325 KIC2445975_20261023.csv:phase KIC2445975_inverted_20261024.csv:phase
+[fold 1] 4/326 KIC2437488_20261020.csv:phase
+[fold 3] 5/325 KIC2449074_20261020.csv:phase KIC2449074_inverted_20261022.csv:phase
+[fold 2] 6/325 KIC2576692_20261020.csv:phase KIC2576692_inverted_20261022.csv:phase
+[fold 1] 5/326 KIC2438513_20261023.csv:phase KIC2438513_inverted_20261024.csv:phase
+[fold 3] 6/325 KIC2581191_20261020.csv:phase
+[fold 2] 7/325 KIC2695110_20261020.csv:phase KIC2695110_inverted_20261022.csv:phase
+[fold 1] 6/326 KIC2573108_20261023.csv:phase KIC2573108_inverted_20261024.csv:phase
+[fold 2] 8/325 KIC2716853_20261023.csv:phase KIC2716853_inverted_20261024.csv:phase
+[fold 1] 7/326 KIC2694632_20261024.csv:phase
+[fold 3] 7/325 KIC2712825_20261023.csv:phase KIC2712825_inverted_20261024.csv:phase
+[fold 2] 9/325 KIC2987433_20261020.csv:phase KIC2987433_inverted_20261022.csv:phase
+[fold 1] 8/326 KIC2713018_20261020.csv:phase KIC2713018_inverted_20261022.csv:phase
+[fold 3] 8/325 KIC2851100_20261024.csv:phase
+[fold 3] 9/325 KIC3097352_20261020.csv:phase KIC3097352_inverted_20261022.csv:phase
+[fold 1] 9/326 KIC2985767_20261030.csv:phase
+[fold 2] 10/325 KIC3103227_20261023.csv:phase KIC3103227_inverted_20261024.csv:phase
+[fold 1] 10/326 KIC3098184_20261023.csv:phase KIC3098184_inverted_20261024.csv:phase
+[fold 2] 11/325 KIC3120320_20261020.csv:phase KIC3120320_inverted_20261022.csv:phase
+[fold 3] 10/325 KIC3114661_20261020.csv:phase
+[fold 1] 11/326 KIC3116412_20261030.csv:phase KIC3116412_inverted_20261030.csv:phase
+[fold 3] 11/325 KIC3130548_20261020.csv:phase KIC3130548_inverted_20261022.csv:phase
+[fold 2] 12/325 KIC3228740_20261024.csv:phase
+[fold 1] 12/326 KIC3222680_20261020.csv:phase
+[fold 3] 12/325 KIC3228945_20261020.csv:phase
+[fold 2] 13/325 KIC3228988_20261024.csv:phase
+[fold 1] 13/326 KIC3228986_20261024.csv:phase
+[fold 1] 14/326 KIC3239945_20261019.csv:phase
+[fold 3] 13/325 KIC3230578_20261020.csv:phase KIC3230578_inverted_20261022.csv:phase
+[fold 2] 14/325 KIC3240406_20261024.csv:phase
+[fold 1] 15/326 KIC3329643_20261024.csv:phase KIC3329643_inverted_20261024.csv:phase
+[fold 2] 15/325 KIC3336765_20261024.csv:phase
+[fold 3] 14/325 KIC3248332_20261020.csv:phase KIC3248332_inverted_20261022.csv:phase
+[fold 1] 16/326 KIC3339538_20261020.csv:phase
+[fold 3] 15/325 KIC3337548_20261023.csv:phase KIC3337548_inverted_20261024.csv:phase
+[fold 2] 16/325 KIC3342467_20261024.csv:phase KIC3342467_inverted_20261024.csv:phase
+[fold 3] 16/325 KIC3342592_20261024.csv:phase KIC3342592_inverted_20261024.csv:phase
+[fold 1] 17/326 KIC3342794_20261023.csv:phase KIC3342794_inverted_20261024.csv:phase
+[fold 2] 17/325 KIC3348082_20261023.csv:phase KIC3348082_inverted_20261024.csv:phase
+[fold 1] 18/326 KIC3353454_20261024.csv:phase
+[fold 3] 17/325 KIC3351888_20261030.csv:phase
+[fold 2] 18/325 KIC3428468_20261022.csv:phase KIC3428468_inverted_20261022.csv:phase
+[fold 1] 19/326 KIC3442055_20261030.csv:phase KIC3442055_inverted_20261030.csv:phase
+[fold 3] 18/325 KIC3440230_20261020.csv:phase KIC3440230_inverted_20261022.csv:phase
+[fold 3] 19/325 KIC3448130_20261023.csv:phase KIC3448130_inverted_20261024.csv:phase
+[fold 2] 20/325 KIC3448456_20261024.csv:phase KIC3448456_inverted_20261024.csv:phase
+[fold 1] 20/326 KIC3448323_20261020.csv:phase
+[fold 2] 21/325 KIC3544689_20261024.csv:phase
+[fold 3] 21/325 KIC3545583_20261022.csv:phase KIC3545583_inverted_20261022.csv:phase
+[fold 1] 21/326 KIC3526331_20261023.csv:phase
+[fold 2] 22/325 KIC3558981_20261023.csv:phase KIC3558981_inverted_20261024.csv:phase
+[fold 3] 22/325 KIC3560301_20261024.csv:phase KIC3560301_inverted_20261024.csv:phase
+[fold 1] 22/326 KIC3546821_inverted_20261022.csv:phase
+[fold 3] 23/325 KIC3641216_20261022.csv:phase KIC3641216_inverted_20261022.csv:phase
+[fold 2] 23/325 KIC3634169_20261022.csv:phase KIC3634169_inverted_20261022.csv:phase
+[fold 1] 23/326 KIC3632418_20261030.csv:phase KIC3632418_inverted_20261030.csv:phase
+[fold 3] 24/325 KIC3663141_20261023.csv:phase KIC3663141_inverted_20261024.csv:phase
+[fold 2] 24/325 KIC3644738_20261022.csv:phase KIC3644738_inverted_20261022.csv:phase
+[fold 3] 25/325 KIC3742855_20261024.csv:phase KIC3742855_inverted_20261024.csv:phase
+[fold 1] 24/326 KIC3644602_20261022.csv:phase
+[fold 2] 25/325 KIC3734868_20261023.csv:phase KIC3734868_inverted_20261024.csv:phase
+[fold 1] 25/326 KIC3734501_20261022.csv:phase KIC3734501_inverted_20261022.csv:phase
+[fold 3] 26/325 KIC3762468_20261023.csv:phase KIC3762468_inverted_20261024.csv:phase
+[fold 2] 26/325 KIC3761319_20261023.csv:phase KIC3761319_inverted_20261024.csv:phase
+[fold 1] 26/326 KIC3757588_20261023.csv:phase KIC3757588_inverted_20261024.csv:phase
+[fold 3] 27/325 KIC3831523_20261023.csv:phase KIC3831523_inverted_20261024.csv:phase
+[fold 1] 27/326 KIC3762553_20261022.csv:phase KIC3762553_inverted_20261022.csv:phase
+[fold 2] 27/325 KIC3830820_20261023.csv:phase KIC3830820_inverted_20261024.csv:phase
+[fold 1] 28/326 KIC3832474_20261030.csv:phase KIC3832474_inverted_20261030.csv:phase
+[fold 3] 28/325 KIC3836399_20261023.csv:phase KIC3836399_inverted_20261024.csv:phase
+[fold 2] 28/325 KIC3834360_20261023.csv:phase KIC3834360_inverted_20261024.csv:phase
+[fold 1] 29/326 KIC3838004_20261023.csv:phase KIC3838004_inverted_20261024.csv:phase
+[fold 3] 29/325 KIC3851134_20261024.csv:phase
+[fold 2] 29/325 KIC3849155_20261024.csv:phase
+[fold 1] 30/326 KIC3853673_20261024.csv:phase
+[fold 2] 30/325 KIC3858919_20261022.csv:phase KIC3858919_inverted_20261022.csv:phase
+[fold 3] 30/325 KIC3859151_20261023.csv:phase KIC3859151_inverted_20261024.csv:phase
+[fold 1] 31/326 KIC3861595_20261023.csv:phase
+[fold 2] 31/325 KIC3865567_20261024.csv:phase KIC3865567_inverted_20261024.csv:phase
+[fold 3] 31/325 KIC3866536_20261024.csv:phase KIC3866536_inverted_20261024.csv:phase
+[fold 1] 32/326 KIC3869825_20261023.csv:phase KIC3869825_inverted_20261024.csv:phase
+[fold 2] 32/325 KIC3935914_20261023.csv:phase
+[fold 3] 32/325 KIC3970233_20261024.csv:phase KIC3970233_inverted_20261024.csv:phase
+[fold 3] 33/325 KIC4044005_20261023.csv:phase KIC4044005_inverted_20261024.csv:phase
+[fold 1] 33/326 KIC3972391_20261022.csv:phase
+[fold 2] 33/325 KIC4042026_20261024.csv:phase KIC4042026_inverted_20261024.csv:phase
+[fold 3] 34/325 KIC4077901_20261024.csv:phase KIC4077901_inverted_20261024.csv:phase
+[fold 1] 34/326 KIC4060815_20261022.csv:phase KIC4060815_inverted_20261022.csv:phase
+[fold 3] 35/325 KIC4144873_20261022.csv:phase
+[fold 2] 34/325 KIC4067336_20261023.csv:phase KIC4067336_inverted_20261024.csv:phase
+[fold 1] 35/326 KIC4079535_20261023.csv:phase KIC4079535_inverted_20261024.csv:phase
+[fold 3] 36/325 KIC4150539_20261023.csv:phase
+[fold 2] 35/325 KIC4136659_20261024.csv:phase KIC4136659_inverted_20261024.csv:phase
+[fold 1] 36/326 KIC4149450_20261023.csv:phase KIC4149450_inverted_20261024.csv:phase
+[fold 3] 37/325 KIC4159347_20261022.csv:phase
+[fold 2] 36/325 KIC4149684_20261022.csv:phase KIC4149684_inverted_20261022.csv:phase
+[fold 1] 37/326 KIC4150611_20261023.csv:phase KIC4150611_inverted_20261024.csv:phase
+[fold 1] 38/326 KIC4169315_inverted_20261024.csv:phase
+[fold 3] 38/325 KIC4180396_20261024.csv:phase KIC4180396_inverted_20261024.csv:phase
+[fold 2] 37/325 KIC4150624_20261024.csv:phase KIC4150624_inverted_20261024.csv:phase
+[fold 1] 39/326 KIC4278221_20261019.csv:phase KIC4278221_inverted_20261022.csv:phase
+[fold 2] 38/325 KIC4171955_20261022.csv:phase KIC4171955_inverted_20261022.csv:phase
+[fold 3] 39/325 KIC4352168_20261022.csv:phase KIC4352168_inverted_20261022.csv:phase
+[fold 1] 40/326 KIC4355503_20261024.csv:phase KIC4355503_inverted_20261024.csv:phase
+[fold 3] 40/325 KIC4367544_20261023.csv:phase
+[fold 2] 39/325 KIC4349452_20261019.csv:phase
+[fold 1] 41/326 KIC4372410_20261022.csv:phase KIC4372410_inverted_20261022.csv:phase
+[fold 3] 41/325 KIC4373195_20261024.csv:phase KIC4373195_inverted_20261024.csv:phase
+[fold 2] 40/325 KIC4357985_20261024.csv:phase KIC4357985_inverted_20261024.csv:phase
+[fold 3] 42/325 KIC4390912_20261024.csv:phase
+[fold 1] 42/326 KIC4376644_20261023.csv:phase KIC4376644_inverted_20261024.csv:phase
+[fold 2] 41/325 KIC4372768_20261023.csv:phase KIC4372768_inverted_20261024.csv:phase
+[fold 1] 43/326 KIC4449034_20261023.csv:phase KIC4449034_inverted_20261024.csv:phase
+[fold 3] 43/325 KIC4456622_20261022.csv:phase
+[fold 2] 42/325 KIC4386047_20261022.csv:phase KIC4386047_inverted_20261022.csv:phase
+[fold 1] 44/326 KIC4459068_20261022.csv:phase KIC4459068_inverted_20261022.csv:phase
+[fold 3] 44/325 KIC4472143_20261022.csv:phase
+[fold 2] 43/325 KIC4455763_20261024.csv:phase KIC4455763_inverted_20261024.csv:phase
+[fold 1] 45/326 KIC4482738_20261024.csv:phase
+[fold 3] 45/325 KIC4544623_20261024.csv:phase KIC4544623_inverted_20261024.csv:phase
+[fold 2] 44/325 KIC4459503_20261022.csv:phase KIC4459503_inverted_20261022.csv:phase
+[fold 3] 46/325 KIC4579313_20261023.csv:phase KIC4579313_inverted_20261024.csv:phase
+[fold 1] 46/326 KIC4547480_20261023.csv:phase KIC4547480_inverted_20261024.csv:phase
+[fold 2] 45/325 KIC4483235_20261024.csv:phase KIC4483235_inverted_20261024.csv:phase
+[fold 3] 47/325 KIC4664743_20261022.csv:phase
+[fold 2] 46/325 KIC4568298_20261024.csv:phase
+[fold 1] 47/326 KIC4579598_20261024.csv:phase KIC4579598_inverted_20261024.csv:phase
+[fold 3] 48/325 KIC4743513_20261024.csv:phase KIC4743513_inverted_20261024.csv:phase
+[fold 2] 47/325 KIC4649305_20261023.csv:phase KIC4649305_inverted_20261024.csv:phase
+[fold 1] 48/326 KIC4677282_20261022.csv:phase KIC4677282_inverted_20261022.csv:phase
+[fold 2] 48/325 KIC4735826_20261019.csv:phase KIC4735826_inverted_20261022.csv:phase
+[fold 3] 49/325 KIC4768846_20261024.csv:phase
+[fold 1] 49/326 KIC4753561_20261024.csv:phase KIC4753561_inverted_20261024.csv:phase
+[fold 2] 49/325 KIC4760478_20261023.csv:phase KIC4760478_inverted_20261024.csv:phase
+[fold 3] 50/325 KIC4833421_20261030.csv:phase KIC4833421_inverted_20261030.csv:phase
+[fold 1] 50/326 KIC4772095_20261024.csv:phase KIC4772095_inverted_20261024.csv:phase
+[fold 2] 50/325 KIC4774646_20261024.csv:phase KIC4774646_inverted_20261024.csv:phase
+[fold 3] 51/325 KIC4851217_20261022.csv:phase KIC4851217_inverted_20261022.csv:phase
+[fold 2] 51/325 KIC4847832_20261022.csv:phase KIC4847832_inverted_20261022.csv:phase
+[fold 1] 51/326 KIC4844004_20261024.csv:phase
+[fold 3] 52/325 KIC4914423_20261023.csv:phase KIC4914423_inverted_20261024.csv:phase
+[fold 2] 52/325 KIC4861784_20261023.csv:phase KIC4861784_inverted_20261024.csv:phase
+[fold 1] 52/326 KIC4852528_20261019.csv:phase
+[fold 3] 53/325 KIC4936990_20261022.csv:phase KIC4936990_inverted_20261022.csv:phase
+[fold 2] 53/325 KIC4933476_20261024.csv:phase KIC4933476_inverted_20261024.csv:phase
+[fold 1] 53/326 KIC4914737_20261024.csv:phase KIC4914737_inverted_20261024.csv:phase
+[fold 3] 54/325 KIC4948730_20261022.csv:phase KIC4948730_inverted_20261022.csv:phase
+[fold 1] 54/326 KIC4940438_20261023.csv:phase KIC4940438_inverted_20261024.csv:phase
+[fold 2] 54/325 KIC4945035_20261022.csv:phase
+[fold 3] 55/325 KIC5018787_20261024.csv:phase KIC5018787_inverted_20261024.csv:phase
+[fold 1] 55/326 KIC5003117_20261024.csv:phase KIC5003117_inverted_20261024.csv:phase
+[fold 2] 55/325 KIC5014753_20261024.csv:phase KIC5014753_inverted_20261024.csv:phase
+[fold 3] 56/325 KIC5036537_20261023.csv:phase KIC5036537_inverted_20261024.csv:phase
+[fold 2] 56/325 KIC5036530_20261024.csv:phase
+[fold 1] 56/326 KIC5021737_20261023.csv:phase KIC5021737_inverted_20261024.csv:phase
+[fold 3] 57/325 KIC5078879_20261023.csv:phase KIC5078879_inverted_20261024.csv:phase
+[fold 2] 57/325 KIC5077629_20261023.csv:phase
+[fold 1] 57/326 KIC5039053_20261022.csv:phase KIC5039053_inverted_20261022.csv:phase
+[fold 3] 58/325 KIC5097470_20261024.csv:phase
+[fold 1] 58/326 KIC5078939_20261024.csv:phase
+[fold 2] 58/325 KIC5080346_20261023.csv:phase
+[fold 3] 59/325 KIC5108214_20261023.csv:phase KIC5108214_inverted_20261024.csv:phase
+[fold 2] 59/325 KIC5106313_20261023.csv:phase KIC5106313_inverted_20261024.csv:phase
+[fold 1] 59/326 KIC5098444_20261022.csv:phase KIC5098444_inverted_20261022.csv:phase
+[fold 3] 60/325 KIC5113809_20261024.csv:phase KIC5113809_inverted_20261024.csv:phase
+[fold 2] 60/325 KIC5112198_20261024.csv:phase
+[fold 1] 60/326 KIC5111801_20261022.csv:phase
+[fold 2] 61/325 KIC5124667_20261023.csv:phase KIC5124667_inverted_20261024.csv:phase
+[fold 3] 61/325 KIC5130369_20261023.csv:phase KIC5130369_inverted_20261024.csv:phase
+[fold 2] 62/325 KIC5164255_20261030.csv:phase KIC5164255_inverted_20261030.csv:phase
+[fold 1] 61/326 KIC5121173_20261022.csv:phase KIC5121173_inverted_20261022.csv:phase
+[fold 3] 62/325 KIC5164794_20261022.csv:phase
+[fold 2] 63/325 KIC5174492_20261022.csv:phase KIC5174492_inverted_20261022.csv:phase
+[fold 3] 63/325 KIC5185765_20261023.csv:phase KIC5185765_inverted_20261024.csv:phase
+[fold 2] 64/325 KIC5193384_20261022.csv:phase KIC5193384_inverted_20261022.csv:phase
+[fold 1] 62/326 KIC5130890_20261022.csv:phase KIC5130890_inverted_20261022.csv:phase
+[fold 3] 64/325 KIC5200084_20261023.csv:phase KIC5200084_inverted_20261024.csv:phase
+[fold 1] 63/326 KIC5172274_20261022.csv:phase KIC5172274_inverted_20261022.csv:phase
+[fold 2] 65/325 KIC5202905_20261023.csv:phase KIC5202905_inverted_20261024.csv:phase
+[fold 3] 66/325 KIC5282049_20261023.csv:phase KIC5282049_inverted_20261024.csv:phase
+[fold 1] 64/326 KIC5193077_20261022.csv:phase KIC5193077_inverted_20261022.csv:phase
+[fold 2] 66/325 KIC5281113_20261023.csv:phase KIC5281113_inverted_20261024.csv:phase
+[fold 3] 67/325 KIC5298620_20261023.csv:phase KIC5298620_inverted_20261024.csv:phase
+[fold 1] 65/326 KIC5201115_20261024.csv:phase
+[fold 2] 67/325 KIC5294739_20261022.csv:phase KIC5294739_inverted_20261022.csv:phase
+[fold 3] 68/325 KIC5351250_20261030.csv:phase KIC5351250_inverted_20261030.csv:phase
+[fold 1] 66/326 KIC5218441_20261024.csv:phase KIC5218441_inverted_20261024.csv:phase
+[fold 2] 68/325 KIC5306383_20261024.csv:phase KIC5306383_inverted_20261024.csv:phase
+[fold 1] 67/326 KIC5287983_20261022.csv:phase
+[fold 3] 69/325 KIC5358624_20261019.csv:phase KIC5358624_inverted_20261022.csv:phase
+[fold 2] 69/325 KIC5357901_20261023.csv:phase KIC5357901_inverted_20261024.csv:phase
+[fold 3] 70/325 KIC5370302_20261023.csv:phase KIC5370302_inverted_20261024.csv:phase
+[fold 1] 68/326 KIC5301750_20261030.csv:phase
+[fold 2] 70/325 KIC5360974_20261022.csv:phase KIC5360974_inverted_20261022.csv:phase
+[fold 3] 71/325 KIC5376836_20261023.csv:phase
+[fold 2] 71/325 KIC5372966_20261024.csv:phase KIC5372966_inverted_20261024.csv:phase
+[fold 1] 69/326 KIC5357470_20261023.csv:phase KIC5357470_inverted_20261024.csv:phase
+[fold 3] 72/325 KIC5385269_20261023.csv:phase KIC5385269_inverted_20261024.csv:phase
+[fold 2] 72/325 KIC5385150_20261023.csv:phase KIC5385150_inverted_20261024.csv:phase
+[fold 1] 70/326 KIC5360082_20261023.csv:phase KIC5360082_inverted_20261024.csv:phase
+[fold 3] 73/325 KIC5385491_20261023.csv:phase KIC5385491_inverted_20261024.csv:phase
+[fold 2] 73/325 KIC5385469_20261023.csv:phase KIC5385469_inverted_20261024.csv:phase
+[fold 1] 71/326 KIC5370944_20261022.csv:phase KIC5370944_inverted_20261022.csv:phase
+[fold 3] 74/325 KIC5385667_20261023.csv:phase KIC5385667_inverted_20261024.csv:phase
+[fold 2] 74/325 KIC5385566_20261023.csv:phase KIC5385566_inverted_20261024.csv:phase
+[fold 1] 72/326 KIC5385139_20261023.csv:phase KIC5385139_inverted_20261024.csv:phase
+[fold 3] 75/325 KIC5386163_20261024.csv:phase
+[fold 1] 73/326 KIC5385439_20261024.csv:phase KIC5385439_inverted_20261024.csv:phase
+[fold 2] 75/325 KIC5385773_20261024.csv:phase KIC5385773_inverted_20261024.csv:phase
+[fold 3] 76/325 KIC5428668_20261024.csv:phase KIC5428668_inverted_20261024.csv:phase
+[fold 1] 74/326 KIC5385509_20261023.csv:phase KIC5385509_inverted_20261024.csv:phase
+[fold 2] 76/325 KIC5392871_20261022.csv:phase KIC5392871_inverted_20261022.csv:phase
+[fold 3] 77/325 KIC5443604_20261023.csv:phase KIC5443604_inverted_20261024.csv:phase
+[fold 2] 77/325 KIC5440472_inverted_20261022.csv:phase
+[fold 1] 75/326 KIC5385697_20261023.csv:phase KIC5385697_inverted_20261024.csv:phase
+[fold 3] 78/325 KIC5467102_20261022.csv:phase KIC5467102_inverted_20261022.csv:phase
+[fold 2] 78/325 KIC5450893_20261030.csv:phase
+[fold 3] 79/325 KIC5471010_20261023.csv:phase KIC5471010_inverted_20261024.csv:phase
+[fold 1] 76/326 KIC5388229_20261022.csv:phase KIC5388229_inverted_20261022.csv:phase
+[fold 2] 79/325 KIC5470960_20261023.csv:phase KIC5470960_inverted_20261024.csv:phase
+[fold 3] 80/325 KIC5471108_20261023.csv:phase KIC5471108_inverted_20261024.csv:phase
+[fold 2] 80/325 KIC5471068_20261023.csv:phase KIC5471068_inverted_20261024.csv:phase
+[fold 1] 77/326 KIC5436502_20261030.csv:phase
+[fold 3] 81/325 KIC5471217_20261023.csv:phase
+[fold 2] 81/325 KIC5471202_20261023.csv:phase KIC5471202_inverted_20261024.csv:phase
+[fold 1] 78/326 KIC5444384_20261023.csv:phase
+[fold 3] 82/325 KIC5471415_20261024.csv:phase KIC5471415_inverted_20261024.csv:phase
+[fold 2] 82/325 KIC5471289_20261023.csv:phase KIC5471289_inverted_20261024.csv:phase
+[fold 1] 79/326 KIC5470851_20261023.csv:phase
+[fold 3] 83/325 KIC5471688_20261024.csv:phase
+[fold 2] 83/325 KIC5471489_20261022.csv:phase KIC5471489_inverted_20261022.csv:phase
+[fold 1] 80/326 KIC5471059_20261023.csv:phase
+[fold 3] 84/325 KIC5471770_20261023.csv:phase KIC5471770_inverted_20261024.csv:phase
+[fold 2] 84/325 KIC5471769_20261023.csv:phase KIC5471769_inverted_20261024.csv:phase
+[fold 1] 81/326 KIC5471192_20261023.csv:phase
+[fold 1] 82/326 KIC5471271_20261023.csv:phase KIC5471271_inverted_20261024.csv:phase
+[fold 2] 85/325 KIC5473535_20261022.csv:phase
+[fold 3] 85/325 KIC5475494_20261024.csv:phase
+[fold 1] 83/326 KIC5471480_20261023.csv:phase KIC5471480_inverted_20261024.csv:phase
+[fold 3] 86/325 KIC5481416_20261023.csv:phase
+[fold 2] 86/325 KIC5480884_20261024.csv:phase
+[fold 3] 87/325 KIC5526527_20261030.csv:phase KIC5526527_inverted_20261030.csv:phase
+[fold 1] 84/326 KIC5471690_20261023.csv:phase
+[fold 2] 87/325 KIC5513897_20261024.csv:phase
+[fold 1] 85/326 KIC5471792_20261023.csv:phase
+[fold 3] 88/325 KIC5534476_20261024.csv:phase KIC5534476_inverted_20261024.csv:phase
+[fold 2] 88/325 KIC5529552_20261022.csv:phase
+[fold 3] 89/325 KIC5553652_20261022.csv:phase KIC5553652_inverted_20261022.csv:phase
+[fold 1] 86/326 KIC5476671_20261024.csv:phase KIC5476671_inverted_20261024.csv:phase
+[fold 2] 89/325 KIC5551240_20261030.csv:phase KIC5551240_inverted_20261030.csv:phase
+[fold 1] 87/326 KIC5513866_20261024.csv:phase
+[fold 3] 90/325 KIC5563080_20261022.csv:phase
+[fold 2] 90/325 KIC5563057_20261023.csv:phase
+[fold 1] 88/326 KIC5529501_20261024.csv:phase
+[fold 3] 91/325 KIC5601258_20261023.csv:phase KIC5601258_inverted_20261024.csv:phase
+[fold 2] 91/325 KIC5597970_20261022.csv:phase KIC5597970_inverted_20261023.csv:phase
+[fold 1] 89/326 KIC5542983_20261024.csv:phase KIC5542983_inverted_20261024.csv:phase
+[fold 3] 92/325 KIC5651104_20261023.csv:phase
+[fold 2] 92/325 KIC5637036_20261022.csv:phase
+[fold 1] 90/326 KIC5556804_20261023.csv:phase KIC5556804_inverted_20261024.csv:phase
+[fold 3] 93/325 KIC5709014_20261022.csv:phase KIC5709014_inverted_20261023.csv:phase
+[fold 2] 93/325 KIC5689351_20261030.csv:phase KIC5689351_inverted_20261030.csv:phase
+[fold 3] 94/325 KIC5736801_20261023.csv:phase KIC5736801_inverted_20261024.csv:phase
+[fold 1] 91/326 KIC5563937_20261022.csv:phase
+[fold 2] 94/325 KIC5735878_20261022.csv:phase KIC5735878_inverted_20261023.csv:phase
+[fold 3] 95/325 KIC5780885_20261019.csv:phase KIC5780885_inverted_20261022.csv:phase
+[fold 2] 95/325 KIC5771589_20261023.csv:phase
+[fold 1] 92/326 KIC5608566_20261023.csv:phase KIC5608566_inverted_20261024.csv:phase
+[fold 3] 96/325 KIC5794570_20261023.csv:phase KIC5794570_inverted_20261024.csv:phase
+[fold 1] 93/326 KIC5652237_20261024.csv:phase
+[fold 2] 96/325 KIC5794240_20261019.csv:phase KIC5794240_inverted_20261022.csv:phase
+[fold 1] 94/326 KIC5728283_20261023.csv:phase KIC5728283_inverted_20261024.csv:phase
+[fold 3] 97/325 KIC5809372_20261023.csv:phase KIC5809372_inverted_20261024.csv:phase
+[fold 2] 97/325 KIC5796186_20261024.csv:phase KIC5796186_inverted_20261024.csv:phase
+[fold 1] 95/326 KIC5738506_20261022.csv:phase KIC5738506_inverted_20261023.csv:phase
+[fold 3] 98/325 KIC5817712_20261023.csv:phase KIC5817712_inverted_20261024.csv:phase
+[fold 2] 98/325 KIC5816811_20261023.csv:phase
+[fold 1] 96/326 KIC5792202_20261030.csv:phase KIC5792202_inverted_20261030.csv:phase
+[fold 3] 99/325 KIC5938970_20261023.csv:phase KIC5938970_inverted_20261024.csv:phase
+[fold 2] 99/325 KIC5876805_20261022.csv:phase KIC5876805_inverted_20261023.csv:phase
+[fold 1] 97/326 KIC5795648_20261022.csv:phase KIC5795648_inverted_20261023.csv:phase
+[fold 3] 100/325 KIC5952448_20261024.csv:phase
+[fold 2] 100/325 KIC5952309_20261024.csv:phase
+[fold 3] 101/325 KIC5959719_20261023.csv:phase KIC5959719_inverted_20261024.csv:phase
+[fold 1] 98/326 KIC5809890_20261023.csv:phase
+[fold 2] 101/325 KIC5956977_inverted_20261024.csv:phase
+[fold 3] 102/325 KIC5982368_20261023.csv:phase KIC5982368_inverted_20261024.csv:phase
+[fold 2] 102/325 KIC5966322_20261030.csv:phase KIC5966322_inverted_20261030.csv:phase
+[fold 1] 99/326 KIC5876368_20261022.csv:phase KIC5876368_inverted_20261023.csv:phase
+[fold 3] 103/325 KIC6019872_20261023.csv:phase
+[fold 2] 103/325 KIC5990753_20261023.csv:phase
+[fold 1] 100/326 KIC5942093_20261023.csv:phase KIC5942093_inverted_20261024.csv:phase
+[fold 2] 104/325 KIC6032920_20261024.csv:phase KIC6032920_inverted_20261024.csv:phase
+[fold 1] 101/326 KIC5956787_20261024.csv:phase
+[fold 3] 104/325 KIC6046311_20261022.csv:phase KIC6046311_inverted_20261023.csv:phase
+[fold 2] 105/325 KIC6047498_20261022.csv:phase
+[fold 3] 105/325 KIC6060580_20261022.csv:phase KIC6060580_inverted_20261023.csv:phase
+[fold 1] 102/326 KIC5963222_20261023.csv:phase KIC5963222_inverted_20261024.csv:phase
+[fold 2] 106/325 KIC6071903_20261030.csv:phase KIC6071903_inverted_20261030.csv:phase
+[fold 1] 103/326 KIC5986270_20261023.csv:phase KIC5986270_inverted_20261024.csv:phase
+[fold 3] 106/325 KIC6147122_20261024.csv:phase
+[fold 2] 107/325 KIC6149910_20261023.csv:phase KIC6149910_inverted_20261024.csv:phase
+[fold 3] 107/325 KIC6152521_20261022.csv:phase
+[fold 1] 104/326 KIC6021275_20261030.csv:phase
+[fold 2] 108/325 KIC6185717_20261022.csv:phase KIC6185717_inverted_20261023.csv:phase
+[fold 3] 108/325 KIC6187341_20261023.csv:phase
+[fold 2] 109/325 KIC6198256_inverted_20261024.csv:phase
+[fold 1] 105/326 KIC6046540_20261023.csv:phase KIC6046540_inverted_20261024.csv:phase
+[fold 2] 110/325 KIC6200709_20261023.csv:phase KIC6200709_inverted_20261024.csv:phase
+[fold 1] 106/326 KIC6063220_20261030.csv:phase KIC6063220_inverted_20261030.csv:phase
+[fold 3] 109/325 KIC6200235_20261023.csv:phase
+[fold 2] 111/325 KIC6205566_20261022.csv:phase KIC6205566_inverted_20261023.csv:phase
+[fold 1] 107/326 KIC6147573_20261022.csv:phase KIC6147573_inverted_20261023.csv:phase
+[fold 3] 110/325 KIC6205384_20261024.csv:phase
+[fold 2] 112/325 KIC6211812_20261023.csv:phase KIC6211812_inverted_20261024.csv:phase
+[fold 1] 108/326 KIC6182508_20261024.csv:phase KIC6182508_inverted_20261024.csv:phase
+[fold 3] 111/325 KIC6207053_20261022.csv:phase
+[fold 1] 109/326 KIC6190535_20261023.csv:phase
+[fold 2] 113/325 KIC6278762_20261020.csv:phase KIC6278762_inverted_20261022.csv:phase
+[fold 1] 110/326 KIC6200529_20261022.csv:phase KIC6200529_inverted_20261023.csv:phase
+[fold 3] 112/325 KIC6233483_20261023.csv:phase KIC6233483_inverted_20261024.csv:phase
+[fold 2] 114/325 KIC6287131_20261022.csv:phase KIC6287131_inverted_20261023.csv:phase
+[fold 2] 115/325 KIC6307063_20261024.csv:phase KIC6307063_inverted_20261024.csv:phase
+[fold 3] 113/325 KIC6285396_20261023.csv:phase KIC6285396_inverted_20261024.csv:phase
+[fold 1] 111/326 KIC6205468_20261022.csv:phase KIC6205468_inverted_20261023.csv:phase
+[fold 2] 116/325 KIC6312521_20261022.csv:phase KIC6312521_inverted_20261023.csv:phase
+/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/loky-1049-tpfmmdwv', '/loky-1049-qgx53js2', '/loky-1049-wp1swcxx', '/loky-1049-qfct0xcf', '/loky-1049-yaee7xbj'}
+  warnings.warn(
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+976 stars in 3 fold(s)
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/home/user/shaula/.venv/lib/python3.14/site-packages/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+[fold 1] 112/326 KIC6209798_20261023.csv:phase
+[fold 2] 117/325 KIC6364143_20261024.csv:phase KIC6364143_inverted_20261024.csv:phase
+[fold 3] 114/325 KIC6291033_20261023.csv:phase KIC6291033_inverted_20261024.csv:phase
+[fold 1] 113/326 KIC6269070_20261023.csv:phase
+[fold 2] 118/325 KIC6382217_20261030.csv:phase KIC6382217_inverted_20261030.csv:phase
+[fold 3] 115/325 KIC6307243_20261022.csv:phase KIC6307243_inverted_20261023.csv:phase
+[fold 1] 114/326 KIC6286155_20261022.csv:phase KIC6286155_inverted_20261023.csv:phase
+[fold 2] 119/325 KIC6428794_20261023.csv:phase KIC6428794_inverted_20261024.csv:phase
+[fold 3] 116/325 KIC6314185_20261024.csv:phase
+[fold 1] 115/326 KIC6292162_20261024.csv:phase KIC6292162_inverted_20261024.csv:phase
+[fold 2] 120/325 KIC6447326_20261023.csv:phase KIC6447326_inverted_20261024.csv:phase
+[fold 2] 121/325 KIC6462863_20261020.csv:phase KIC6462863_inverted_20261022.csv:phase
+[fold 3] 117/325 KIC6364195_20261023.csv:phase KIC6364195_inverted_20261024.csv:phase
+[fold 1] 116/326 KIC6307521_20261024.csv:phase KIC6307521_inverted_20261024.csv:phase
+[fold 2] 122/325 KIC6468904_inverted_20261023.csv:phase
+[fold 1] 117/326 KIC6364126_20261022.csv:phase KIC6364126_inverted_20261023.csv:phase
+[fold 3] 118/325 KIC6384840_20261023.csv:phase KIC6384840_inverted_20261024.csv:phase
+[fold 2] 123/325 KIC6504954_20261023.csv:phase KIC6504954_inverted_20261024.csv:phase
+[fold 1] 118/326 KIC6367439_20261022.csv:phase KIC6367439_inverted_20261023.csv:phase
+[fold 3] 119/325 KIC6428942_inverted_20261023.csv:phase
+[fold 2] 124/325 KIC6531496_20261023.csv:phase
+[fold 1] 119/326 KIC6387450_20261023.csv:phase KIC6387450_inverted_20261024.csv:phase
+[fold 2] 125/325 KIC6591789_20261023.csv:phase KIC6591789_inverted_20261023.csv:phase
+[fold 3] 120/325 KIC6448890_20261020.csv:phase KIC6448890_inverted_20261022.csv:phase
+[fold 1] 120/326 KIC6444896_20261020.csv:phase KIC6444896_inverted_20261022.csv:phase
+[fold 3] 121/325 KIC6468138_20261023.csv:phase KIC6468138_inverted_20261024.csv:phase
+[fold 1] 121/326 KIC6461850_20261024.csv:phase
+[fold 2] 127/325 KIC6614629_20261023.csv:phase
+[fold 3] 122/325 KIC6470149_20261023.csv:phase
+[fold 2] 128/325 KIC6665223_20261023.csv:phase KIC6665223_inverted_20261023.csv:phase
+[fold 1] 122/326 KIC6468337_20261024.csv:phase KIC6468337_inverted_20261024.csv:phase
+[fold 3] 123/325 KIC6531143_20261023.csv:phase KIC6531143_inverted_20261024.csv:phase
+[fold 1] 123/326 KIC6497146_20261023.csv:phase KIC6497146_inverted_20261024.csv:phase
+[fold 2] 129/325 KIC6670075_20261024.csv:phase
+[fold 3] 124/325 KIC6541920_20261020.csv:phase KIC6541920_inverted_20261022.csv:phase
+[fold 1] 124/326 KIC6531491_20261023.csv:phase KIC6531491_inverted_20261023.csv:phase
+[fold 2] 130/325 KIC6679504_20261024.csv:phase
+[fold 3] 125/325 KIC6603043_20261023.csv:phase KIC6603043_inverted_20261023.csv:phase
+[fold 1] 125/326 KIC6545358_20261023.csv:phase KIC6545358_inverted_20261024.csv:phase
+[fold 2] 131/325 KIC6698670_20261023.csv:phase KIC6698670_inverted_20261023.csv:phase
+[fold 3] 126/325 KIC6609270_20261023.csv:phase KIC6609270_inverted_20261024.csv:phase
+[fold 1] 126/326 KIC6603756_20261023.csv:phase KIC6603756_inverted_20261024.csv:phase
+[fold 2] 132/325 KIC6750902_20261023.csv:phase
+[fold 3] 127/325 KIC6628237_20261023.csv:phase KIC6628237_inverted_20261023.csv:phase
+[fold 1] 127/326 KIC6613006_20261023.csv:phase KIC6613006_inverted_20261024.csv:phase
+[fold 2] 133/325 KIC6762188_20261023.csv:phase
+[fold 3] 128/325 KIC6665512_20261023.csv:phase KIC6665512_inverted_20261024.csv:phase
+[fold 1] 128/326 KIC6629332_20261023.csv:phase
+[fold 2] 134/325 KIC6781535_20261023.csv:phase KIC6781535_inverted_20261023.csv:phase
+[fold 3] 129/325 KIC6677256_20261023.csv:phase KIC6677256_inverted_20261023.csv:phase
+[fold 1] 129/326 KIC6665695_20261023.csv:phase KIC6665695_inverted_20261024.csv:phase
+[fold 2] 135/325 KIC6850504_20261020.csv:phase
+[fold 3] 130/325 KIC6690082_20261023.csv:phase
+[fold 1] 130/326 KIC6678383_20261030.csv:phase KIC6678383_inverted_20261030.csv:phase
+[fold 2] 136/325 KIC6864893_20261023.csv:phase KIC6864893_inverted_20261024.csv:phase
+[fold 1] 131/326 KIC6696462_20261023.csv:phase KIC6696462_inverted_20261024.csv:phase
+[fold 3] 131/325 KIC6707260_20261023.csv:phase KIC6707260_inverted_20261023.csv:phase
+[fold 2] 137/325 KIC6889235_20261024.csv:phase KIC6889235_inverted_20261024.csv:phase
+[fold 1] 132/326 KIC6707942_20261024.csv:phase KIC6707942_inverted_20261024.csv:phase
+[fold 3] 132/325 KIC6752002_20261030.csv:phase KIC6752002_inverted_20261030.csv:phase
+[fold 2] 138/325 KIC6933567_20261023.csv:phase KIC6933567_inverted_20261024.csv:phase
+[fold 1] 133/326 KIC6756669_20261023.csv:phase KIC6756669_inverted_20261024.csv:phase
+[fold 3] 133/325 KIC6766634_20261023.csv:phase KIC6766634_inverted_20261024.csv:phase
+[fold 2] 139/325 KIC7008211_20261023.csv:phase KIC7008211_inverted_20261024.csv:phase
+[fold 1] 134/326 KIC6778019_20261024.csv:phase
+[fold 3] 134/325 KIC6792124_20261024.csv:phase
+[fold 3] 135/325 KIC6863161_20261023.csv:phase KIC6863161_inverted_20261023.csv:phase
+[fold 2] 140/325 KIC7031430_20261023.csv:phase
+[fold 1] 135/326 KIC6805146_20261023.csv:phase KIC6805146_inverted_20261023.csv:phase
+[fold 3] 136/325 KIC6867766_20261023.csv:phase KIC6867766_inverted_20261023.csv:phase
+[fold 2] 141/325 KIC7032001_20261023.csv:phase
+[fold 1] 136/326 KIC6863187_20261024.csv:phase KIC6863187_inverted_20261024.csv:phase
+[fold 3] 137/325 KIC6922244_20261020.csv:phase KIC6922244_inverted_20261022.csv:phase
+[fold 2] 142/325 KIC7035812_inverted_20261023.csv:phase
+[fold 3] 138/325 KIC6956136_20261024.csv:phase KIC6956136_inverted_20261024.csv:phase
+[fold 1] 137/326 KIC6871071_20261030.csv:phase KIC6871071_inverted_20261030.csv:phase
+[fold 2] 143/325 KIC7091432_20261023.csv:phase KIC7091432_inverted_20261024.csv:phase
+[fold 1] 138/326 KIC6927629_20261023.csv:phase KIC6927629_inverted_20261023.csv:phase
+[fold 3] 139/325 KIC7020168_20261023.csv:phase KIC7020168_inverted_20261023.csv:phase
+[fold 2] 144/325 KIC7101828_20261023.csv:phase KIC7101828_inverted_20261023.csv:phase
+[fold 1] 139/326 KIC6962977_20261030.csv:phase KIC6962977_inverted_20261030.csv:phase
+[fold 3] 140/325 KIC7031942_20261024.csv:phase
+[fold 2] 146/325 KIC7115925_20261024.csv:phase
+[fold 1] 140/326 KIC7024530_20261024.csv:phase KIC7024530_inverted_20261024.csv:phase
+[fold 3] 141/325 KIC7032421_20261023.csv:phase
+[fold 1] 141/326 KIC7031992_20261024.csv:phase
+[fold 2] 147/325 KIC7116282_20261024.csv:phase
+[fold 3] 142/325 KIC7050989_20261030.csv:phase KIC7050989_inverted_20261030.csv:phase
+[fold 2] 148/325 KIC7133294_20261030.csv:phase KIC7133294_inverted_20261030.csv:phase
+[fold 1] 142/326 KIC7032568_20261024.csv:phase
+[fold 3] 143/325 KIC7097534_20261024.csv:phase
+[fold 2] 149/325 KIC7138841_20261023.csv:phase KIC7138841_inverted_20261024.csv:phase
+[fold 1] 143/326 KIC7053328_20261023.csv:phase KIC7053328_inverted_20261023.csv:phase
+[fold 3] 144/325 KIC7107561_20261024.csv:phase
+[fold 2] 150/325 KIC7177766_20261024.csv:phase
+[fold 1] 144/326 KIC7100673_20261030.csv:phase KIC7100673_inverted_20261030.csv:phase
+[fold 3] 145/325 KIC7115661_20261024.csv:phase KIC7115661_inverted_20261024.csv:phase
+[fold 1] 145/326 KIC7115332_20261024.csv:phase
+[fold 2] 151/325 KIC7204073_20261024.csv:phase
+[fold 3] 146/325 KIC7116226_20261024.csv:phase KIC7116226_inverted_20261024.csv:phase
+[fold 1] 146/326 KIC7115878_20261024.csv:phase
+[fold 3] 147/325 KIC7117710_20261023.csv:phase
+[fold 2] 152/325 KIC7255336_20261023.csv:phase KIC7255336_inverted_20261023.csv:phase
+[fold 1] 147/326 KIC7116236_20261024.csv:phase
+[fold 3] 148/325 KIC7136958_20261023.csv:phase KIC7136958_inverted_20261023.csv:phase
+[fold 2] 153/325 KIC7281694_20261024.csv:phase
+[fold 1] 148/326 KIC7120108_20261023.csv:phase
+[fold 3] 149/325 KIC7174617_20261024.csv:phase KIC7174617_inverted_20261024.csv:phase
+[fold 2] 154/325 KIC7295235_20261023.csv:phase KIC7295235_inverted_20261024.csv:phase
+[fold 1] 149/326 KIC7137213_20261023.csv:phase KIC7137213_inverted_20261024.csv:phase
+[fold 3] 150/325 KIC7199883_20261024.csv:phase
+[fold 1] 150/326 KIC7177553_20261023.csv:phase KIC7177553_inverted_20261023.csv:phase
+[fold 2] 155/325 KIC7335972_20261024.csv:phase KIC7335972_inverted_20261024.csv:phase
+[fold 3] 151/325 KIC7220322_20261023.csv:phase
+[fold 1] 151/326 KIC7200102_20261023.csv:phase KIC7200102_inverted_20261023.csv:phase
+[fold 2] 156/325 KIC7362450_20261023.csv:phase
+[fold 1] 152/326 KIC7222086_20261023.csv:phase KIC7222086_inverted_20261024.csv:phase
+[fold 3] 152/325 KIC7269493_20261030.csv:phase
+[fold 2] 157/325 KIC7375100_20261023.csv:phase KIC7375100_inverted_20261023.csv:phase
+[fold 1] 153/326 KIC7281411_20261024.csv:phase
+[fold 3] 153/325 KIC7282008_20261024.csv:phase
+[fold 2] 158/325 KIC7428316_20261024.csv:phase KIC7428316_inverted_20261024.csv:phase
+[fold 3] 154/325 KIC7295570_20261023.csv:phase
+[fold 1] 154/326 KIC7282154_20261024.csv:phase
+[fold 2] 159/325 KIC7457278_20261023.csv:phase
+[fold 3] 155/325 KIC7340624_20261023.csv:phase KIC7340624_inverted_20261023.csv:phase
+[fold 1] 155/326 KIC7335713_20261024.csv:phase
+[fold 2] 160/325 KIC7523542_20261023.csv:phase KIC7523542_inverted_20261023.csv:phase
+[fold 3] 156/325 KIC7362632_20261023.csv:phase KIC7362632_inverted_20261023.csv:phase
+[fold 2] 161/325 KIC7538434_20261023.csv:phase
+[fold 1] 156/326 KIC7353970_20261023.csv:phase KIC7353970_inverted_20261023.csv:phase
+[fold 3] 157/325 KIC7380829_20261024.csv:phase KIC7380829_inverted_20261024.csv:phase
+[fold 2] 162/325 KIC7549209_20261023.csv:phase KIC7549209_inverted_20261024.csv:phase
+[fold 1] 157/326 KIC7369523_20261023.csv:phase KIC7369523_inverted_20261023.csv:phase
+[fold 2] 163/325 KIC7605600_20261023.csv:phase KIC7605600_inverted_20261024.csv:phase
+[fold 3] 158/325 KIC7447200_20261023.csv:phase KIC7447200_inverted_20261024.csv:phase
+[fold 1] 158/326 KIC7382313_20261023.csv:phase KIC7382313_inverted_20261024.csv:phase
+[fold 2] 164/325 KIC7622072_20261023.csv:phase KIC7622072_inverted_20261023.csv:phase
+[fold 1] 159/326 KIC7455981_20261023.csv:phase KIC7455981_inverted_20261024.csv:phase
+[fold 3] 159/325 KIC7461307_20261024.csv:phase
+[fold 2] 165/325 KIC7672097_20261023.csv:phase KIC7672097_inverted_20261024.csv:phase
+[fold 3] 160/325 KIC7529266_20261023.csv:phase KIC7529266_inverted_20261024.csv:phase
+[fold 2] 166/325 KIC7695087_20261023.csv:phase
+[fold 1] 160/326 KIC7515679_20261023.csv:phase KIC7515679_inverted_20261024.csv:phase
+[fold 3] 161/325 KIC7541746_20261023.csv:phase KIC7541746_inverted_20261023.csv:phase
+[fold 2] 167/325 KIC7707736_20261024.csv:phase KIC7707736_inverted_20261024.csv:phase
+[fold 1] 161/326 KIC7537945_20261023.csv:phase KIC7537945_inverted_20261023.csv:phase
+[fold 3] 162/325 KIC7585481_20261023.csv:phase KIC7585481_inverted_20261024.csv:phase
+[fold 1] 162/326 KIC7542369_20261024.csv:phase KIC7542369_inverted_20261024.csv:phase
+[fold 2] 168/325 KIC7777471_20261024.csv:phase
+[fold 3] 163/325 KIC7612691_20261023.csv:phase KIC7612691_inverted_20261024.csv:phase
+[fold 1] 163/326 KIC7603200_20261020.csv:phase KIC7603200_inverted_20261022.csv:phase
+[fold 3] 164/325 KIC7661065_20261023.csv:phase
+[fold 2] 169/325 KIC7818447_20261024.csv:phase KIC7818447_inverted_20261024.csv:phase
+[fold 1] 164/326 KIC7620660_20261023.csv:phase KIC7620660_inverted_20261024.csv:phase
+[fold 3] 165/325 KIC7673192_20261030.csv:phase KIC7673192_inverted_20261030.csv:phase
+[fold 2] 170/325 KIC7877496_20261023.csv:phase
+[fold 1] 165/326 KIC7664272_20261023.csv:phase KIC7664272_inverted_20261023.csv:phase
+[fold 3] 166/325 KIC7699298_20261024.csv:phase
+[fold 2] 171/325 KIC7900450_20261023.csv:phase
+[fold 1] 166/326 KIC7690844_20261030.csv:phase KIC7690844_inverted_20261030.csv:phase
+[fold 3] 167/325 KIC7767559_20261023.csv:phase KIC7767559_inverted_20261023.csv:phase
+[fold 2] 172/325 KIC7916058_20261023.csv:phase KIC7916058_inverted_20261024.csv:phase
+[fold 1] 167/326 KIC7703882_20261023.csv:phase KIC7703882_inverted_20261024.csv:phase
+[fold 3] 168/325 KIC7778437_20261023.csv:phase KIC7778437_inverted_20261024.csv:phase
+[fold 1] 168/326 KIC7769819_20261023.csv:phase KIC7769819_inverted_20261024.csv:phase
+[fold 2] 173/325 KIC7972785_20261020.csv:phase KIC7972785_inverted_20261020.csv:phase
+[fold 3] 169/325 KIC7840044_20261024.csv:phase KIC7840044_inverted_20261024.csv:phase
+[fold 2] 174/325 KIC7989422_20261020.csv:phase KIC7989422_inverted_20261020.csv:phase
+[fold 1] 169/326 KIC7811537_20261023.csv:phase KIC7811537_inverted_20261024.csv:phase
+[fold 2] 175/325 KIC8016211_20261023.csv:phase
+[fold 3] 170/325 KIC7889486_20261020.csv:phase KIC7889486_inverted_20261020.csv:phase
+[fold 1] 170/326 KIC7866921_20261020.csv:phase
+[fold 2] 176/325 KIC8030339_20261023.csv:phase
+[fold 1] 171/326 KIC7891264_20261020.csv:phase KIC7891264_inverted_20261020.csv:phase
+[fold 3] 171/325 KIC7900727_20261020.csv:phase KIC7900727_inverted_20261020.csv:phase
+[fold 2] 177/325 KIC8043721_20261024.csv:phase
+[fold 1] 172/326 KIC7906739_20261024.csv:phase KIC7906739_inverted_20261024.csv:phase
+[fold 3] 172/325 KIC7943535_20261020.csv:phase KIC7943535_inverted_20261020.csv:phase
+[fold 1] 173/326 KIC7959310_20261020.csv:phase KIC7959310_inverted_20261020.csv:phase
+[fold 2] 178/325 KIC8098728_20261023.csv:phase KIC8098728_inverted_20261024.csv:phase
+[fold 3] 173/325 KIC7975727_20261023.csv:phase KIC7975727_inverted_20261024.csv:phase
+[fold 1] 174/326 KIC7983756_20261020.csv:phase
+[fold 2] 179/325 KIC8120608_20261020.csv:phase
+[fold 1] 175/326 KIC8009496_20261024.csv:phase KIC8009496_inverted_20261024.csv:phase
+[fold 3] 174/325 KIC8007644_20261023.csv:phase KIC8007644_inverted_20261024.csv:phase
+[fold 1] 176/326 KIC8029848_20261020.csv:phase
+[fold 2] 180/325 KIC8150320_20261030.csv:phase
+[fold 3] 175/325 KIC8027902_20261020.csv:phase KIC8027902_inverted_20261020.csv:phase
+[fold 1] 177/326 KIC8043714_20261023.csv:phase KIC8043714_inverted_20261024.csv:phase
+[fold 2] 181/325 KIC8179286_20261023.csv:phase
+[fold 3] 176/325 KIC8039925_20261024.csv:phase KIC8039925_inverted_20261024.csv:phase
+[fold 1] 178/326 KIC8094221_20261023.csv:phase KIC8094221_inverted_20261024.csv:phase
+[fold 2] 182/325 KIC8197767_20261024.csv:phase KIC8197767_inverted_20261024.csv:phase
+[fold 3] 177/325 KIC8056665_20261023.csv:phase KIC8056665_inverted_20261024.csv:phase
+[fold 1] 179/326 KIC8113154_20261023.csv:phase KIC8113154_inverted_20261024.csv:phase
+[fold 2] 183/325 KIC8219268_20261020.csv:phase KIC8219268_inverted_20261022.csv:phase
+[fold 3] 178/325 KIC8104436_20261023.csv:phase
+[fold 2] 184/325 KIC8230809_20261023.csv:phase KIC8230809_inverted_20261024.csv:phase
+[fold 1] 180/326 KIC8149484_20261024.csv:phase KIC8149484_inverted_20261024.csv:phase
+[fold 3] 179/325 KIC8126531_20261020.csv:phase KIC8126531_inverted_20261020.csv:phase
+[fold 1] 181/326 KIC8179190_20261024.csv:phase KIC8179190_inverted_20261024.csv:phase
+[fold 2] 185/325 KIC8242681_20261023.csv:phase KIC8242681_inverted_20261024.csv:phase
+[fold 3] 180/325 KIC8176650_20261023.csv:phase KIC8176650_inverted_20261024.csv:phase
+[fold 1] 182/326 KIC8191672_20261020.csv:phase KIC8191672_inverted_20261022.csv:phase
+[fold 2] 186/325 KIC8258171_20261024.csv:phase KIC8258171_inverted_20261024.csv:phase
+[fold 3] 181/325 KIC8180020_20261020.csv:phase
+[fold 1] 183/326 KIC8210721_20261020.csv:phase KIC8210721_inverted_20261020.csv:phase
+[fold 2] 187/325 KIC8264070_20261023.csv:phase
+[fold 3] 182/325 KIC8210018_20261030.csv:phase
+[fold 3] 183/325 KIC8226720_inverted_20261020.csv:phase
+[fold 2] 188/325 KIC8285254_20261020.csv:phase KIC8285254_inverted_20261020.csv:phase
+[fold 1] 184/326 KIC8229696_20261023.csv:phase KIC8229696_inverted_20261024.csv:phase
+[fold 1] 185/326 KIC8241258_20261020.csv:phase
+[fold 2] 189/325 KIC8311864_20261019.csv:phase
+[fold 3] 184/325 KIC8231299_20261024.csv:phase
+[fold 2] 190/325 KIC8332986_20261020.csv:phase KIC8332986_inverted_20261021.csv:phase
+[fold 3] 185/325 KIC8256453_20261020.csv:phase KIC8256453_inverted_20261020.csv:phase
+[fold 1] 186/326 KIC8257205_20261023.csv:phase KIC8257205_inverted_20261024.csv:phase
+[fold 1] 187/326 KIC8263746_20261020.csv:phase
+[fold 3] 186/325 KIC8260198_20261020.csv:phase KIC8260198_inverted_20261020.csv:phase
+[fold 2] 191/325 KIC8351704_20261030.csv:phase KIC8351704_inverted_20261030.csv:phase
+[fold 2] 192/325 KIC8378634_20261020.csv:phase KIC8378634_inverted_20261020.csv:phase
+[fold 3] 187/325 KIC8278371_20261023.csv:phase
+[fold 1] 188/326 KIC8280511_20261030.csv:phase KIC8280511_inverted_20261030.csv:phase
+[fold 2] 193/325 KIC8410727_20261030.csv:phase KIC8410727_inverted_20261030.csv:phase
+[fold 3] 188/325 KIC8285970_20261024.csv:phase KIC8285970_inverted_20261024.csv:phase
+[fold 1] 189/326 KIC8296467_20261020.csv:phase KIC8296467_inverted_20261020.csv:phase
+[fold 2] 194/325 KIC8430105_20261020.csv:phase KIC8430105_inverted_20261020.csv:phase
+[fold 3] 189/325 KIC8314801_20261020.csv:phase KIC8314801_inverted_20261020.csv:phase
+[fold 1] 190/326 KIC8330548_20261020.csv:phase KIC8330548_inverted_20261020.csv:phase
+[fold 2] 195/325 KIC8478994_20261020.csv:phase KIC8478994_inverted_20261022.csv:phase
+[fold 3] 190/325 KIC8345172_20261024.csv:phase KIC8345172_inverted_20261024.csv:phase
+[fold 1] 191/326 KIC8345473_20261024.csv:phase
+[fold 2] 196/325 KIC8487748_20261023.csv:phase
+[fold 3] 191/325 KIC8355239_20261023.csv:phase KIC8355239_inverted_20261024.csv:phase
+[fold 1] 192/326 KIC8367298_20261023.csv:phase
+[fold 2] 197/325 KIC8494410_20261023.csv:phase KIC8494410_inverted_20261024.csv:phase
+[fold 3] 192/325 KIC8379021_20261020.csv:phase KIC8379021_inverted_20261020.csv:phase
+[fold 1] 193/326 KIC8409588_20261023.csv:phase KIC8409588_inverted_20261024.csv:phase
+[fold 2] 198/325 KIC8505670_20261030.csv:phase KIC8505670_inverted_20261030.csv:phase
+[fold 3] 193/325 KIC8426567_20261030.csv:phase KIC8426567_inverted_20261030.csv:phase
+[fold 1] 194/326 KIC8429566_20261024.csv:phase KIC8429566_inverted_20261024.csv:phase
+[fold 2] 199/325 KIC8544996_20261023.csv:phase KIC8544996_inverted_20261024.csv:phase
+[fold 3] 194/325 KIC8453851_20261023.csv:phase KIC8453851_inverted_20261024.csv:phase
+[fold 1] 195/326 KIC8460600_20261023.csv:phase KIC8460600_inverted_20261024.csv:phase
+[fold 2] 200/325 KIC8552719_20261023.csv:phase
+[fold 3] 195/325 KIC8479386_20261020.csv:phase KIC8479386_inverted_20261021.csv:phase
+[fold 1] 196/326 KIC8481129_20261023.csv:phase KIC8481129_inverted_20261024.csv:phase
+[fold 2] 201/325 KIC8559863_20261023.csv:phase KIC8559863_inverted_20261024.csv:phase
+[fold 3] 196/325 KIC8487805_20261020.csv:phase
+[fold 1] 197/326 KIC8488878_20261023.csv:phase KIC8488878_inverted_20261024.csv:phase
+[fold 3] 197/325 KIC8495415_20261023.csv:phase KIC8495415_inverted_20261024.csv:phase
+[fold 1] 198/326 KIC8499922_20261020.csv:phase KIC8499922_inverted_20261021.csv:phase
+[fold 2] 202/325 KIC8561063_20261020.csv:phase KIC8561063_inverted_20261022.csv:phase
+[fold 3] 198/325 KIC8517433_20261024.csv:phase KIC8517433_inverted_20261024.csv:phase
+[fold 1] 199/326 KIC8543278_20261023.csv:phase KIC8543278_inverted_20261024.csv:phase
+[fold 2] 203/325 KIC8588377_20261020.csv:phase KIC8588377_inverted_20261021.csv:phase
+[fold 3] 199/325 KIC8547429_20261020.csv:phase KIC8547429_inverted_20261022.csv:phase
+[fold 1] 200/326 KIC8552607_20261020.csv:phase
+[fold 3] 200/325 KIC8553907_20261020.csv:phase
+[fold 2] 204/325 KIC8609450_20261030.csv:phase KIC8609450_inverted_20261030.csv:phase
+[fold 1] 201/326 KIC8558011_20261023.csv:phase
+[fold 3] 201/325 KIC8560475_20261023.csv:phase KIC8560475_inverted_20261024.csv:phase
+[fold 2] 205/325 KIC8625821_20261020.csv:phase KIC8625821_inverted_20261021.csv:phase
+[fold 1] 202/326 KIC8560861_20261020.csv:phase
+[fold 2] 206/325 KIC8678664_20261023.csv:phase KIC8678664_inverted_20261024.csv:phase
+[fold 3] 202/325 KIC8564976_20261023.csv:phase KIC8564976_inverted_20261024.csv:phase
+[fold 1] 203/326 KIC8581232_20261023.csv:phase KIC8581232_inverted_20261024.csv:phase
+[fold 2] 207/325 KIC8738244_20261024.csv:phase
+[fold 3] 203/325 KIC8590527_20261020.csv:phase KIC8590527_inverted_20261021.csv:phase
+[fold 1] 204/326 KIC8590780_20261020.csv:phase
+[fold 3] 204/325 KIC8610483_20261020.csv:phase KIC8610483_inverted_20261021.csv:phase
+[fold 2] 208/325 KIC8750503_20261023.csv:phase KIC8750503_inverted_20261024.csv:phase
+[fold 1] 205/326 KIC8621348_20261023.csv:phase KIC8621348_inverted_20261024.csv:phase
+[fold 3] 205/325 KIC8628758_20261023.csv:phase KIC8628758_inverted_20261024.csv:phase
+[fold 2] 209/325 KIC8800954_20261020.csv:phase KIC8800954_inverted_20261022.csv:phase
+[fold 1] 206/326 KIC8652360_20261024.csv:phase
+[fold 3] 206/325 KIC8692861_20261023.csv:phase KIC8692861_inverted_20261024.csv:phase
+[fold 2] 210/325 KIC8845026_20261024.csv:phase KIC8845026_inverted_20261024.csv:phase
+[fold 2] 211/325 KIC8848288_20261020.csv:phase KIC8848288_inverted_20261020.csv:phase
+[fold 3] 207/325 KIC8739209_20261024.csv:phase KIC8739209_inverted_20261024.csv:phase
+[fold 1] 207/326 KIC8719419_20261020.csv:phase KIC8719419_inverted_20261021.csv:phase
+[fold 3] 208/325 KIC8758204_20261023.csv:phase KIC8758204_inverted_20261024.csv:phase
+[fold 2] 212/325 KIC8868686_20261023.csv:phase
+[fold 1] 208/326 KIC8747222_20261023.csv:phase
+[fold 3] 209/325 KIC8822585_20261020.csv:phase KIC8822585_inverted_20261021.csv:phase
+[fold 1] 209/326 KIC8766285_20261024.csv:phase KIC8766285_inverted_20261024.csv:phase
+[fold 2] 213/325 KIC8883727_20261020.csv:phase KIC8883727_inverted_20261020.csv:phase
+[fold 3] 210/325 KIC8845205_20261030.csv:phase KIC8845205_inverted_20261030.csv:phase
+[fold 1] 210/326 KIC8823426_20261023.csv:phase KIC8823426_inverted_20261024.csv:phase
+[fold 3] 211/325 KIC8866102_20261030.csv:phase KIC8866102_inverted_20261030.csv:phase
+[fold 2] 214/325 KIC8916492_20261024.csv:phase KIC8916492_inverted_20261024.csv:phase
+[fold 1] 211/326 KIC8845574_20261020.csv:phase
+[fold 3] 212/325 KIC8873674_20261020.csv:phase KIC8873674_inverted_20261020.csv:phase
+[fold 2] 215/325 KIC8955709_20261024.csv:phase
+[fold 1] 212/326 KIC8868649_20261020.csv:phase
+[fold 3] 213/325 KIC8890783_20261030.csv:phase KIC8890783_inverted_20261030.csv:phase
+[fold 2] 216/325 KIC8971432_20261020.csv:phase KIC8971432_inverted_20261020.csv:phase
+[fold 1] 213/326 KIC8879915_20261020.csv:phase
+[fold 3] 214/325 KIC8937021_20261024.csv:phase KIC8937021_inverted_20261024.csv:phase
+[fold 2] 217/325 KIC9025922_20261023.csv:phase KIC9025922_inverted_20261024.csv:phase
+[fold 1] 214/326 KIC8892910_20261023.csv:phase KIC8892910_inverted_20261024.csv:phase
+[fold 3] 215/325 KIC8956206_20261023.csv:phase
+[fold 2] 218/325 KIC9049673_20261023.csv:phase KIC9049673_inverted_20261024.csv:phase
+[fold 1] 215/326 KIC8937762_20261024.csv:phase KIC8937762_inverted_20261024.csv:phase
+[fold 2] 219/325 KIC9083470_20261024.csv:phase KIC9083470_inverted_20261024.csv:phase
+[fold 3] 216/325 KIC9002278_20261020.csv:phase KIC9002278_inverted_20261022.csv:phase
+[fold 1] 216/326 KIC8958035_20261023.csv:phase
+[fold 2] 220/325 KIC9118340_20261020.csv:phase KIC9118340_inverted_20261020.csv:phase
+[fold 1] 217/326 KIC9006186_20261030.csv:phase KIC9006186_inverted_20261030.csv:phase
+[fold 3] 217/325 KIC9027841_20261024.csv:phase
+[fold 2] 221/325 KIC9153246_20261020.csv:phase KIC9153246_inverted_20261020.csv:phase
+[fold 1] 218/326 KIC9042357_20261023.csv:phase KIC9042357_inverted_20261024.csv:phase
+[fold 3] 218/325 KIC9071386_20261023.csv:phase KIC9071386_inverted_20261024.csv:phase
+[fold 2] 222/325 KIC9159275_20261020.csv:phase
+[fold 1] 219/326 KIC9076513_20261023.csv:phase KIC9076513_inverted_20261024.csv:phase
+[fold 2] 223/325 KIC9222516_20261020.csv:phase KIC9222516_inverted_20261020.csv:phase
+[fold 3] 219/325 KIC9092496_20261023.csv:phase KIC9092496_inverted_20261024.csv:phase
+[fold 1] 220/326 KIC9110357_20261024.csv:phase
+[fold 3] 220/325 KIC9119405_20261020.csv:phase KIC9119405_inverted_20261020.csv:phase
+[fold 1] 221/326 KIC9137257_20261020.csv:phase KIC9137257_inverted_20261020.csv:phase
+[fold 2] 224/325 KIC9288786_20261023.csv:phase KIC9288786_inverted_20261024.csv:phase
+[fold 3] 221/325 KIC9157908_20261024.csv:phase KIC9157908_inverted_20261024.csv:phase
+[fold 1] 222/326 KIC9159265_20261023.csv:phase KIC9159265_inverted_20261024.csv:phase
+[fold 2] 225/325 KIC9304923_20261020.csv:phase KIC9304923_inverted_20261020.csv:phase
+[fold 3] 222/325 KIC9178185_20261020.csv:phase KIC9178185_inverted_20261020.csv:phase
+[fold 1] 223/326 KIC9180282_20261023.csv:phase KIC9180282_inverted_20261024.csv:phase
+[fold 1] 224/326 KIC9280239_20261023.csv:phase KIC9280239_inverted_20261024.csv:phase
+[fold 2] 226/325 KIC9366989_20261020.csv:phase KIC9366989_inverted_20261020.csv:phase
+[fold 3] 223/325 KIC9236858_20261020.csv:phase KIC9236858_inverted_20261020.csv:phase
+[fold 2] 227/325 KIC9394762_20261020.csv:phase KIC9394762_inverted_20261020.csv:phase
+[fold 1] 225/326 KIC9302543_20261020.csv:phase KIC9302543_inverted_20261020.csv:phase
+[fold 3] 224/325 KIC9291039_20261023.csv:phase KIC9291039_inverted_20261024.csv:phase
+[fold 2] 228/325 KIC9455677_20261023.csv:phase KIC9455677_inverted_20261024.csv:phase
+[fold 1] 226/326 KIC9328641_20261024.csv:phase KIC9328641_inverted_20261024.csv:phase
+[fold 3] 225/325 KIC9305831_20261023.csv:phase KIC9305831_inverted_20261024.csv:phase
+[fold 2] 229/325 KIC9468717_20261023.csv:phase KIC9468717_inverted_20261024.csv:phase
+[fold 1] 227/326 KIC9388479_20261030.csv:phase
+[fold 2] 230/325 KIC9517393_20261023.csv:phase KIC9517393_inverted_20261024.csv:phase
+[fold 1] 228/326 KIC9447166_20261023.csv:phase KIC9447166_inverted_20261024.csv:phase
+[fold 3] 226/325 KIC9368524_20261020.csv:phase KIC9368524_inverted_20261020.csv:phase
+[fold 2] 231/325 KIC9528420_20261020.csv:phase KIC9528420_inverted_20261020.csv:phase
+[fold 1] 229/326 KIC9468382_20261024.csv:phase KIC9468382_inverted_20261024.csv:phase
+[fold 3] 227/325 KIC9410930_20261020.csv:phase
+[fold 2] 232/325 KIC9532117_20261023.csv:phase
+[fold 1] 230/326 KIC9517242_20261020.csv:phase
+[fold 3] 228/325 KIC9458613_20261020.csv:phase KIC9458613_inverted_20261022.csv:phase
+[fold 2] 233/325 KIC9541089_20261024.csv:phase
+[fold 1] 231/326 KIC9520838_20261023.csv:phase KIC9520838_inverted_20261024.csv:phase
+[fold 3] 229/325 KIC9489348_20261023.csv:phase KIC9489348_inverted_20261024.csv:phase
+[fold 2] 234/325 KIC9549471_20261024.csv:phase KIC9549471_inverted_20261024.csv:phase
+[fold 1] 232/326 KIC9529744_20261023.csv:phase
+[fold 3] 230/325 KIC9520443_20261024.csv:phase
+[fold 2] 235/325 KIC9592579_20261023.csv:phase KIC9592579_inverted_20261024.csv:phase
+[fold 1] 233/326 KIC9540450_20261020.csv:phase
+[fold 2] 236/325 KIC9593757_20261023.csv:phase KIC9593757_inverted_20261024.csv:phase
+[fold 3] 231/325 KIC9529294_20261024.csv:phase KIC9529294_inverted_20261024.csv:phase
+[fold 1] 234/326 KIC9541567_20261020.csv:phase KIC9541567_inverted_20261020.csv:phase
+[fold 2] 238/325 KIC9602658_20261024.csv:phase KIC9602658_inverted_20261024.csv:phase
+[fold 1] 235/326 KIC9582496_20261020.csv:phase KIC9582496_inverted_20261020.csv:phase
+[fold 3] 232/325 KIC9535876_20261020.csv:phase
+[fold 2] 239/325 KIC9641008_20261023.csv:phase
+[fold 1] 236/326 KIC9593528_20261023.csv:phase KIC9593528_inverted_20261024.csv:phase
+[fold 3] 233/325 KIC9541094_20261024.csv:phase
+[fold 2] 240/325 KIC9651668_20261020.csv:phase KIC9651668_inverted_20261022.csv:phase
+[fold 1] 237/326 KIC9593773_20261023.csv:phase KIC9593773_inverted_20261024.csv:phase
+[fold 2] 241/325 KIC9657636_20261020.csv:phase KIC9657636_inverted_20261020.csv:phase
+[fold 3] 234/325 KIC9576197_inverted_20261024.csv:phase
+[fold 1] 238/326 KIC9595827_20261020.csv:phase KIC9595827_inverted_20261022.csv:phase
+[fold 2] 242/325 KIC9696358_20261030.csv:phase KIC9696358_inverted_20261030.csv:phase
+[fold 3] 235/325 KIC9592855_20261020.csv:phase KIC9592855_inverted_20261023.csv:phase
+[fold 1] 239/326 KIC9640976_20261024.csv:phase KIC9640976_inverted_20261024.csv:phase
+[fold 2] 243/325 KIC9761615_20261023.csv:phase KIC9761615_inverted_20261024.csv:phase
+[fold 3] 236/325 KIC9593759_20261020.csv:phase KIC9593759_inverted_20261020.csv:phase
+[fold 1] 240/326 KIC9649706_20261023.csv:phase
+[fold 2] 244/325 KIC9775938_20261023.csv:phase KIC9775938_inverted_20261024.csv:phase
+[fold 3] 237/325 KIC9595686_20261023.csv:phase KIC9595686_inverted_20261024.csv:phase
+[fold 2] 245/325 KIC9777990_20261024.csv:phase KIC9777990_inverted_20261024.csv:phase
+[fold 1] 241/326 KIC9655005_20261024.csv:phase KIC9655005_inverted_20261024.csv:phase
+[fold 3] 238/325 KIC9631995_20261020.csv:phase KIC9631995_inverted_20261022.csv:phase
+[fold 2] 246/325 KIC9813678_20261020.csv:phase KIC9813678_inverted_20261020.csv:phase
+[fold 3] 239/325 KIC9643874_20261023.csv:phase KIC9643874_inverted_20261024.csv:phase
+[fold 2] 247/325 KIC9826171_20261020.csv:phase KIC9826171_inverted_20261020.csv:phase
+[fold 1] 242/326 KIC9692345_20261024.csv:phase
+[fold 3] 240/325 KIC9654468_20261023.csv:phase KIC9654468_inverted_20261024.csv:phase
+[fold 2] 248/325 KIC9838975_20261024.csv:phase KIC9838975_inverted_20261024.csv:phase
+[fold 1] 243/326 KIC9761199_20261024.csv:phase KIC9761199_inverted_20261024.csv:phase
+[fold 1] 244/326 KIC9775253_20261020.csv:phase KIC9775253_inverted_20261020.csv:phase
+[fold 3] 241/325 KIC9692128_20261024.csv:phase KIC9692128_inverted_20261024.csv:phase
+[fold 2] 249/325 KIC9851142_20261020.csv:phase KIC9851142_inverted_20261020.csv:phase
+[fold 1] 245/326 KIC9777089_20261023.csv:phase
+[fold 2] 250/325 KIC9892471_20261020.csv:phase KIC9892471_inverted_20261020.csv:phase
+[fold 3] 242/325 KIC9714550_20261023.csv:phase KIC9714550_inverted_20261024.csv:phase
+[fold 2] 251/325 KIC9899505_20261020.csv:phase
+[fold 1] 246/326 KIC9787239_20261020.csv:phase
+[fold 3] 243/325 KIC9774400_20261023.csv:phase KIC9774400_inverted_20261024.csv:phase
+[fold 2] 252/325 KIC9904059_20261023.csv:phase KIC9904059_inverted_20261024.csv:phase
+[fold 1] 247/326 KIC9824928_20261023.csv:phase
+[fold 3] 244/325 KIC9777062_20261020.csv:phase KIC9777062_inverted_20261020.csv:phase
+[fold 3] 245/325 KIC9785921_20261020.csv:phase KIC9785921_inverted_20261020.csv:phase
+[fold 2] 253/325 KIC9907505_20261020.csv:phase KIC9907505_inverted_20261020.csv:phase
+[fold 1] 248/326 KIC9838060_20261023.csv:phase KIC9838060_inverted_20261024.csv:phase
+[fold 2] 254/325 KIC9955598_20261030.csv:phase KIC9955598_inverted_20261030.csv:phase
+[fold 1] 249/326 KIC9848760_20261020.csv:phase KIC9848760_inverted_20261020.csv:phase
+[fold 3] 246/325 KIC9822284_20261023.csv:phase KIC9822284_inverted_20261024.csv:phase
+[fold 1] 250/326 KIC9851970_20261020.csv:phase
+[fold 2] 255/325 KIC10014875_20261020.csv:phase KIC10014875_inverted_20261020.csv:phase
+[fold 3] 247/325 KIC9837659_20261020.csv:phase KIC9837659_inverted_20261020.csv:phase
+[fold 2] 256/325 KIC10019763_20261020.csv:phase KIC10019763_inverted_20261020.csv:phase
+[fold 1] 251/326 KIC9899483_20261020.csv:phase
+[fold 3] 248/325 KIC9845898_20261023.csv:phase
+[fold 2] 257/325 KIC10031707_20261020.csv:phase KIC10031707_inverted_20261020.csv:phase
+[fold 1] 252/326 KIC9899630_20261023.csv:phase KIC9899630_inverted_20261024.csv:phase
+[fold 3] 249/325 KIC9851943_20261024.csv:phase
+[fold 2] 258/325 KIC10068383_20261023.csv:phase KIC10068383_inverted_20261024.csv:phase
+[fold 3] 250/325 KIC9896438_20261023.csv:phase KIC9896438_inverted_20261024.csv:phase
+[fold 1] 253/326 KIC9906802_20261020.csv:phase KIC9906802_inverted_20261020.csv:phase
+[fold 2] 259/325 KIC10098844_20261023.csv:phase KIC10098844_inverted_20261024.csv:phase
+[fold 3] 251/325 KIC9899607_20261024.csv:phase
+[fold 2] 260/325 KIC10158990_20261024.csv:phase
+[fold 1] 254/326 KIC9941662_20261020.csv:phase KIC9941662_inverted_20261022.csv:phase
+[fold 3] 252/325 KIC9906489_20261020.csv:phase KIC9906489_inverted_20261020.csv:phase
+[fold 2] 261/325 KIC10206675_20261023.csv:phase KIC10206675_inverted_20261024.csv:phase
+[fold 1] 255/326 KIC10002261_20261023.csv:phase KIC10002261_inverted_20261024.csv:phase
+[fold 3] 253/325 KIC9940565_20261023.csv:phase KIC9940565_inverted_20261024.csv:phase
+[fold 2] 262/325 KIC10220837_20261023.csv:phase
+[fold 1] 256/326 KIC10019708_20261023.csv:phase KIC10019708_inverted_20261024.csv:phase
+[fold 3] 254/325 KIC9967884_20261020.csv:phase KIC9967884_inverted_20261020.csv:phase
+[fold 2] 263/325 KIC10227863_20261024.csv:phase KIC10227863_inverted_20261024.csv:phase
+[fold 1] 257/326 KIC10031500_20261024.csv:phase KIC10031500_inverted_20261024.csv:phase
+[fold 3] 255/325 KIC10019399_20261023.csv:phase KIC10019399_inverted_20261024.csv:phase
+[fold 2] 264/325 KIC10264660_20261020.csv:phase
+[fold 1] 258/326 KIC10068030_20261020.csv:phase KIC10068030_inverted_20261020.csv:phase
+[fold 3] 256/325 KIC10028352_20261020.csv:phase KIC10028352_inverted_20261020.csv:phase
+[fold 1] 259/326 KIC10098534_20261020.csv:phase
+[fold 2] 265/325 KIC10275887_20261020.csv:phase
+[fold 3] 257/325 KIC10034146_20261024.csv:phase KIC10034146_inverted_20261024.csv:phase
+[fold 1] 260/326 KIC10139620_20261020.csv:phase KIC10139620_inverted_20261020.csv:phase
+[fold 2] 266/325 KIC10329835_20261023.csv:phase
+[fold 3] 258/325 KIC10091110_20261023.csv:phase KIC10091110_inverted_20261024.csv:phase
+[fold 3] 259/325 KIC10122538_20261030.csv:phase
+[fold 1] 261/326 KIC10205598_20261020.csv:phase KIC10205598_inverted_20261020.csv:phase
+[fold 2] 267/325 KIC10342316_20261024.csv:phase
+[fold 1] 262/326 KIC10219288_20261020.csv:phase KIC10219288_inverted_20261020.csv:phase
+[fold 2] 268/325 KIC10357831_20261023.csv:phase KIC10357831_inverted_20261024.csv:phase
+[fold 3] 260/325 KIC10187017_20261020.csv:phase KIC10187017_inverted_20261022.csv:phase
+[fold 1] 263/326 KIC10227020_20261020.csv:phase KIC10227020_inverted_20261022.csv:phase
+[fold 2] 269/325 KIC10385708_20261020.csv:phase KIC10385708_inverted_20261020.csv:phase
+[fold 1] 264/326 KIC10259029_inverted_20261020.csv:phase
+[fold 3] 261/325 KIC10212441_20261023.csv:phase KIC10212441_inverted_20261024.csv:phase
+[fold 2] 270/325 KIC10418224_20261023.csv:phase KIC10418224_inverted_20261024.csv:phase
+[fold 1] 265/326 KIC10275074_20261020.csv:phase KIC10275074_inverted_20261020.csv:phase
+[fold 2] 271/325 KIC10420301_20261024.csv:phase KIC10420301_inverted_20261024.csv:phase
+[fold 3] 262/325 KIC10226420_20261023.csv:phase
+[fold 1] 266/326 KIC10292540_20261024.csv:phase
+[fold 1] 267/326 KIC10338279_inverted_20261024.csv:phase
+[fold 3] 263/325 KIC10228942_20261020.csv:phase KIC10228942_inverted_20261020.csv:phase
+[fold 2] 272/325 KIC10471345_20261024.csv:phase
+[fold 1] 268/326 KIC10352938_20261023.csv:phase KIC10352938_inverted_20261024.csv:phase
+[fold 2] 273/325 KIC10489206_20261030.csv:phase KIC10489206_inverted_20261030.csv:phase
+[fold 3] 264/325 KIC10272640_20261023.csv:phase KIC10272640_inverted_20261024.csv:phase
+[fold 1] 269/326 KIC10384798_20261023.csv:phase KIC10384798_inverted_20261024.csv:phase
+[fold 2] 274/325 KIC10518725_20261024.csv:phase
+[fold 3] 265/325 KIC10287248_20261023.csv:phase KIC10287248_inverted_20261024.csv:phase
+[fold 1] 270/326 KIC10405482_20261024.csv:phase
+[fold 2] 275/325 KIC10585887_20261020.csv:phase KIC10585887_inverted_20261020.csv:phase
+[fold 3] 266/325 KIC10332789_20261020.csv:phase KIC10332789_inverted_20261020.csv:phase
+[fold 2] 276/325 KIC10614012_20261023.csv:phase KIC10614012_inverted_20261024.csv:phase
+[fold 1] 271/326 KIC10419797_20261020.csv:phase KIC10419797_inverted_20261020.csv:phase
+[fold 3] 267/325 KIC10350571_20261023.csv:phase KIC10350571_inverted_20261024.csv:phase
+[fold 2] 277/325 KIC10621666_20261020.csv:phase
+[fold 1] 272/326 KIC10471243_20261024.csv:phase
+[fold 3] 268/325 KIC10383729_20261024.csv:phase
+[fold 1] 273/326 KIC10485250_20261024.csv:phase KIC10485250_inverted_20261024.csv:phase
+[fold 2] 278/325 KIC10661913_20261024.csv:phase
+[fold 3] 269/325 KIC10397751_20261030.csv:phase KIC10397751_inverted_20261030.csv:phase
+[fold 1] 274/326 KIC10514770_20261020.csv:phase KIC10514770_inverted_20261020.csv:phase
+[fold 2] 279/325 KIC10666592_20261020.csv:phase KIC10666592_inverted_20261022.csv:phase
+[fold 3] 270/325 KIC10419211_20261020.csv:phase KIC10419211_inverted_20261020.csv:phase
+[fold 2] 280/325 KIC10685175_20261023.csv:phase KIC10685175_inverted_20261024.csv:phase
+[fold 1] 275/326 KIC10583225_20261020.csv:phase KIC10583225_inverted_20261020.csv:phase
+[fold 2] 281/325 KIC10751515_20261020.csv:phase
+[fold 3] 271/325 KIC10464078_20261020.csv:phase KIC10464078_inverted_20261020.csv:phase
+[fold 1] 276/326 KIC10593626_20261020.csv:phase KIC10593626_inverted_20261022.csv:phase
+[fold 2] 282/325 KIC10801951_20261024.csv:phase
+[fold 3] 272/325 KIC10480952_20261020.csv:phase KIC10480952_inverted_20261020.csv:phase
+[fold 1] 277/326 KIC10619192_20261020.csv:phase
+[fold 2] 283/325 KIC10849244_20261020.csv:phase
+[fold 1] 278/326 KIC10661778_20261024.csv:phase
+[fold 3] 273/325 KIC10489539_20261023.csv:phase
+[fold 3] 274/325 KIC10555365_20261023.csv:phase KIC10555365_inverted_20261024.csv:phase
+[fold 2] 284/325 KIC10864656_20261020.csv:phase KIC10864656_inverted_20261022.csv:phase
+[fold 1] 279/326 KIC10666242_20261020.csv:phase KIC10666242_inverted_20261020.csv:phase
+[fold 2] 285/325 KIC10905911_20261023.csv:phase
+[fold 3] 275/325 KIC10586208_20261023.csv:phase KIC10586208_inverted_20261024.csv:phase
+[fold 1] 280/326 KIC10684670_20261023.csv:phase
+[fold 2] 286/325 KIC10935310_20261020.csv:phase KIC10935310_inverted_20261020.csv:phase
+[fold 3] 276/325 KIC10616571_20261023.csv:phase KIC10616571_inverted_20261024.csv:phase
+[fold 1] 281/326 KIC10735988_20261020.csv:phase KIC10735988_inverted_20261020.csv:phase
+[fold 2] 287/325 KIC10963065_20261020.csv:phase
+[fold 3] 277/325 KIC10646620_20261023.csv:phase
+[fold 3] 278/325 KIC10664416_20261023.csv:phase KIC10664416_inverted_20261024.csv:phase
+[fold 2] 288/325 KIC10989032_20261020.csv:phase KIC10989032_inverted_20261020.csv:phase
+[fold 1] 282/326 KIC10799735_20261024.csv:phase KIC10799735_inverted_20261024.csv:phase
+[fold 3] 279/325 KIC10668665_20261020.csv:phase KIC10668665_inverted_20261020.csv:phase
+[fold 2] 289/325 KIC11015108_20261030.csv:phase KIC11015108_inverted_20261030.csv:phase
+[fold 1] 283/326 KIC10847907_20261020.csv:phase
+[fold 2] 290/325 KIC11037511_20261023.csv:phase KIC11037511_inverted_20261024.csv:phase
+[fold 3] 280/325 KIC10724569_20261024.csv:phase
+[fold 1] 284/326 KIC10864531_20261023.csv:phase KIC10864531_inverted_20261024.csv:phase
+[fold 2] 291/325 KIC11046458_20261023.csv:phase KIC11046458_inverted_20261024.csv:phase
+[fold 1] 285/326 KIC10904857_20261023.csv:phase KIC10904857_inverted_20261024.csv:phase
+[fold 3] 281/325 KIC10799291_20261020.csv:phase KIC10799291_inverted_20261020.csv:phase
+[fold 2] 292/325 KIC11152159_20261023.csv:phase
+[fold 1] 286/326 KIC10933561_20261023.csv:phase KIC10933561_inverted_20261024.csv:phase
+[fold 2] 293/325 KIC11200405_20261023.csv:phase KIC11200405_inverted_20261024.csv:phase
+[fold 3] 282/325 KIC10843590_20261023.csv:phase KIC10843590_inverted_20261024.csv:phase
+[fold 1] 287/326 KIC10958972_20261020.csv:phase
+[fold 2] 294/325 KIC11244137_20261023.csv:phase KIC11244137_inverted_20261024.csv:phase
+[fold 3] 283/325 KIC10858737_20261020.csv:phase
+[fold 1] 288/326 KIC10975146_20261023.csv:phase KIC10975146_inverted_20261024.csv:phase
+[fold 3] 284/325 KIC10874614_20261020.csv:phase KIC10874614_inverted_20261022.csv:phase
+[fold 2] 295/325 KIC11295085_20261023.csv:phase KIC11295085_inverted_20261024.csv:phase
+[fold 1] 289/326 KIC10992011_20261024.csv:phase
+[fold 2] 296/325 KIC11359879_20261020.csv:phase KIC11359879_inverted_20261022.csv:phase
+[fold 3] 286/325 KIC10937609_20261020.csv:phase KIC10937609_inverted_20261020.csv:phase
+[fold 1] 290/326 KIC11027624_20261020.csv:phase KIC11027624_inverted_20261022.csv:phase
+[fold 3] 287/325 KIC10965963_20261020.csv:phase
+[fold 2] 297/325 KIC11402995_20261030.csv:phase KIC11402995_inverted_20261030.csv:phase
+[fold 1] 291/326 KIC11044770_20261020.csv:phase KIC11044770_inverted_20261020.csv:phase
+[fold 2] 298/325 KIC11442793_20261020.csv:phase KIC11442793_inverted_20261022.csv:phase
+[fold 1] 292/326 KIC11137180_20261023.csv:phase KIC11137180_inverted_20261024.csv:phase
+[fold 3] 288/325 KIC10991989_20261020.csv:phase KIC10991989_inverted_20261020.csv:phase
+[fold 2] 299/325 KIC11455428_inverted_20261030.csv:phase
+[fold 3] 290/325 KIC11038580_20261020.csv:phase KIC11038580_inverted_20261020.csv:phase
+[fold 2] 300/325 KIC11456839_inverted_20261020.csv:phase
+[fold 1] 293/326 KIC11192141_20261023.csv:phase KIC11192141_inverted_20261024.csv:phase
+[fold 3] 291/325 KIC11073351_20261023.csv:phase KIC11073351_inverted_20261024.csv:phase
+[fold 2] 301/325 KIC11495458_20261023.csv:phase
+[fold 1] 294/326 KIC11242721_20261023.csv:phase KIC11242721_inverted_20261024.csv:phase
+[fold 3] 292/325 KIC11154043_20261024.csv:phase KIC11154043_inverted_20261024.csv:phase
+[fold 2] 302/325 KIC11502867_20261023.csv:phase KIC11502867_inverted_20261024.csv:phase
+[fold 1] 295/326 KIC11285136_20261020.csv:phase
+[fold 3] 293/325 KIC11240948_20261023.csv:phase KIC11240948_inverted_20261024.csv:phase
+[fold 2] 303/325 KIC11548140_20261023.csv:phase KIC11548140_inverted_20261024.csv:phase
+[fold 1] 296/326 KIC11337372_20261023.csv:phase KIC11337372_inverted_20261024.csv:phase
+[fold 3] 294/325 KIC11250867_20261020.csv:phase KIC11250867_inverted_20261020.csv:phase
+[fold 2] 304/325 KIC11560037_20261024.csv:phase KIC11560037_inverted_20261024.csv:phase
+[fold 1] 297/326 KIC11401822_20261020.csv:phase
+[fold 3] 295/325 KIC11295426_20261020.csv:phase KIC11295426_inverted_20261022.csv:phase
+[fold 2] 305/325 KIC11599038_20261020.csv:phase KIC11599038_inverted_20261022.csv:phase
+[fold 1] 298/326 KIC11408935_20261020.csv:phase KIC11408935_inverted_20261020.csv:phase
+[fold 3] 296/325 KIC11401755_20261020.csv:phase
+[fold 2] 306/325 KIC11612241_20261023.csv:phase KIC11612241_inverted_20261024.csv:phase
+[fold 1] 299/326 KIC11453592_20261030.csv:phase KIC11453592_inverted_20261030.csv:phase
+[fold 2] 307/325 KIC11621897_20261024.csv:phase
+[fold 3] 297/325 KIC11403530_20261023.csv:phase KIC11403530_inverted_20261024.csv:phase
+[fold 1] 300/326 KIC11455795_20261023.csv:phase KIC11455795_inverted_20261024.csv:phase
+[fold 2] 308/325 KIC11656840_20261020.csv:phase KIC11656840_inverted_20261020.csv:phase
+[fold 3] 298/325 KIC11449918_20261020.csv:phase KIC11449918_inverted_20261020.csv:phase
+[fold 1] 301/326 KIC11465813_20261020.csv:phase KIC11465813_inverted_20261020.csv:phase
+[fold 3] 299/325 KIC11455484_20261020.csv:phase
+[fold 2] 309/325 KIC11706658_20261023.csv:phase KIC11706658_inverted_20261024.csv:phase
+[fold 1] 302/326 KIC11498128_20261023.csv:phase KIC11498128_inverted_20261024.csv:phase
+[fold 3] 300/325 KIC11463950_20261024.csv:phase KIC11463950_inverted_20261024.csv:phase
+[fold 2] 310/325 KIC11718389_20261023.csv:phase KIC11718389_inverted_20261024.csv:phase
+[fold 1] 303/326 KIC11546211_20261023.csv:phase KIC11546211_inverted_20261024.csv:phase
+[fold 3] 301/325 KIC11497958_20261020.csv:phase
+[fold 1] 304/326 KIC11558882_20261020.csv:phase KIC11558882_inverted_20261020.csv:phase
+[fold 2] 311/325 KIC11764462_20261023.csv:phase KIC11764462_inverted_20261024.csv:phase
+[fold 3] 302/325 KIC11519226_20261020.csv:phase KIC11519226_inverted_20261020.csv:phase
+[fold 1] 305/326 KIC11569782_20261030.csv:phase
+[fold 2] 312/325 KIC11804465_20261020.csv:phase KIC11804465_inverted_20261022.csv:phase
+[fold 3] 303/325 KIC11551692_20261020.csv:phase KIC11551692_inverted_20261022.csv:phase
+[fold 1] 306/326 KIC11607176_20261023.csv:phase KIC11607176_inverted_20261024.csv:phase
+[fold 2] 313/325 KIC11853905_20261020.csv:phase KIC11853905_inverted_20261022.csv:phase
+[fold 3] 304/325 KIC11568224_20261020.csv:phase KIC11568224_inverted_20261020.csv:phase
+[fold 2] 314/325 KIC11869052_20261023.csv:phase KIC11869052_inverted_20261024.csv:phase
+[fold 1] 307/326 KIC11618798_20261020.csv:phase KIC11618798_inverted_20261020.csv:phase
+[fold 3] 305/325 KIC11601357_20261023.csv:phase KIC11601357_inverted_20261024.csv:phase
+[fold 2] 315/325 KIC11909839_20261024.csv:phase KIC11909839_inverted_20261024.csv:phase
+[fold 3] 306/325 KIC11616663_20261020.csv:phase KIC11616663_inverted_20261020.csv:phase
+[fold 1] 308/326 KIC11656302_20261023.csv:phase KIC11656302_inverted_20261024.csv:phase
+[fold 2] 316/325 KIC11918793_20261024.csv:phase
+[fold 3] 307/325 KIC11651105_20261024.csv:phase KIC11651105_inverted_20261024.csv:phase
+[fold 1] 309/326 KIC11673674_20261024.csv:phase KIC11673674_inverted_20261024.csv:phase
+[fold 2] 317/325 KIC11963206_20261023.csv:phase
+[fold 3] 308/325 KIC11662440_20261020.csv:phase KIC11662440_inverted_20261020.csv:phase
+[fold 1] 310/326 KIC11709124_20261030.csv:phase KIC11709124_inverted_20261030.csv:phase
+[fold 2] 318/325 KIC11972872_20261020.csv:phase
+[fold 2] 319/325 KIC12019440_20261023.csv:phase
+[fold 1] 311/326 KIC11758544_20261023.csv:phase
+[fold 3] 309/325 KIC11709006_20261020.csv:phase
+[fold 3] 310/325 KIC11756821_20261024.csv:phase KIC11756821_inverted_20261024.csv:phase
+[fold 1] 312/326 KIC11773022_20261020.csv:phase KIC11773022_inverted_20261022.csv:phase
+[fold 3] 311/325 KIC11769890_20261023.csv:phase KIC11769890_inverted_20261024.csv:phase
+[fold 2] 320/325 KIC12023078_20261024.csv:phase KIC12023078_inverted_20261024.csv:phase
+[fold 3] 312/325 KIC11807274_20261030.csv:phase KIC11807274_inverted_20261030.csv:phase
+[fold 1] 313/326 KIC11820830_20261020.csv:phase KIC11820830_inverted_20261020.csv:phase
+[fold 2] 321/325 KIC12068975_20261030.csv:phase KIC12068975_inverted_20261030.csv:phase
+[fold 3] 313/325 KIC11858741_20261020.csv:phase KIC11858741_inverted_20261020.csv:phase
+[fold 1] 314/326 KIC11860395_20261023.csv:phase KIC11860395_inverted_20261024.csv:phase
+[fold 3] 314/325 KIC11904151_20261020.csv:phase
+[fold 2] 322/325 KIC12207117_20261020.csv:phase KIC12207117_inverted_20261020.csv:phase
+[fold 1] 315/326 KIC11905011_20261030.csv:phase KIC11905011_inverted_20261030.csv:phase
+[fold 3] 315/325 KIC11911561_20261023.csv:phase
+[fold 2] 323/325 KIC12316447_20261020.csv:phase KIC12316447_inverted_20261020.csv:phase
+[fold 1] 316/326 KIC11913073_20261020.csv:phase KIC11913073_inverted_20261020.csv:phase
+[fold 2] 324/325 KIC12403119_20261030.csv:phase KIC12403119_inverted_20261030.csv:phase
+[fold 3] 316/325 KIC11922722_20261024.csv:phase KIC11922722_inverted_20261024.csv:phase
+[fold 1] 317/326 KIC11923284_20261023.csv:phase KIC11923284_inverted_20261024.csv:phase
+[fold 3] 317/325 KIC11968463_20261020.csv:phase
+[fold 2] 325/325 KIC12557713_20261024.csv:phase
+[fold 1] 318/326 KIC11968514_20261020.csv:phase
+[fold 3] 318/325 KIC12004971_20261023.csv:phase KIC12004971_inverted_20261024.csv:phase
+[fold 1] 319/326 KIC12009347_20261024.csv:phase KIC12009347_inverted_20261024.csv:phase
+[fold 3] 319/325 KIC12021811_20261024.csv:phase
+[fold 1] 320/326 KIC12021943_20261024.csv:phase KIC12021943_inverted_20261024.csv:phase
+[fold 3] 320/325 KIC12066335_20261030.csv:phase KIC12066335_inverted_20261030.csv:phase
+[fold 1] 321/326 KIC12066569_20261023.csv:phase KIC12066569_inverted_20261024.csv:phase
+[fold 3] 321/325 KIC12110942_20261030.csv:phase
+[fold 1] 322/326 KIC12164751_20261020.csv:phase KIC12164751_inverted_20261020.csv:phase
+[fold 1] 323/326 KIC12257851_20261023.csv:phase KIC12257851_inverted_20261024.csv:phase
+[fold 3] 322/325 KIC12251779_20261020.csv:phase KIC12251779_inverted_20261020.csv:phase
+[fold 3] 323/325 KIC12351927_20261020.csv:phase KIC12351927_inverted_20261020.csv:phase
+[fold 1] 324/326 KIC12356617_20261020.csv:phase KIC12356617_inverted_20261022.csv:phase
+[fold 1] 325/326 KIC12504988_20261023.csv:phase KIC12504988_inverted_20261024.csv:phase
+[fold 3] 324/325 KIC12405333_20261023.csv:phase
+[fold 1] 326/326 KIC12835139_20261020.csv:phase KIC12835139_inverted_20261020.csv:phase
+[fold 3] 325/325 KIC12643589_20261024.csv:phase
+
+Refreshed 1081 CSVs: 0 depth rows changed, 0 sibling-masked rows changed, 0 centroid rows filled, 2901 phase-curve rows filled; 0 failures.
