@@ -10,8 +10,9 @@ its separation, and the neighbour count. Columns go right after ``crowdsap``
 (appended when it is missing) and are recomputed in place when present; every
 other cell is kept byte-for-byte. Empty CSVs are skipped.
 
-Kepler targets are found in the TIC by their ``KIC`` cross-identification.
-Neither query needs MAST's name resolver.
+Kepler targets are found in the TIC by their ``KIC`` cross-identification,
+or, when the TIC lacks it, as the nearest TIC star (within 2") to the position
+of their MAST light-curve products. No query needs MAST's name resolver.
 
 Usage (from the repo root)::
 
@@ -39,6 +40,7 @@ CACHE_COLUMNS = [
 ]
 QUERY_RADIUS_ARCSEC = max(NEIGHBOUR_RADIUS_ARCSEC.values())
 THREADS = 3
+POSITION_MATCH_ARCSEC = 2.0
 
 
 def cache_path(cache_dir: Path, prefix: str, number: int) -> Path:
@@ -53,26 +55,55 @@ def fetch_cone(prefix: str, number: int) -> pd.DataFrame:
 
     if prefix == "TIC":
         target = Catalogs.query_criteria(catalog="Tic", ID=int(number))
-    elif prefix == "KIC":
-        target = Catalogs.query_criteria(catalog="Tic", KIC=str(number))
+    elif prefix in ("KIC", "EPIC"):
+        target = (
+            Catalogs.query_criteria(catalog="Tic", KIC=str(number))
+            if prefix == "KIC"
+            else []
+        )
     else:
         raise ValueError(f"no TIC cross-match for {prefix}")
-    if len(target) == 0:
+    if len(target):
+        target = target.to_pandas()
+        # A KIC can map to a split entry; the one with a Gaia id is the star.
+        target = target.sort_values("GAIA", na_position="last").iloc[0]
+        centre = SkyCoord(float(target["ra"]), float(target["dec"]), unit="deg")
+        target_id = str(target["ID"])
+    elif prefix == "TIC":
         raise LookupError(f"{prefix} {number} not in the TIC")
-    target = target.to_pandas()
-    # A KIC can map to a split entry; the one with a Gaia id is the star.
-    target = target.sort_values("GAIA", na_position="last").iloc[0]
-    centre = SkyCoord(float(target["ra"]), float(target["dec"]), unit="deg")
+    else:
+        # Some KIC stars carry no KIC cross-id in the TIC: take the position
+        # from the MAST light-curve products and the nearest TIC star to it.
+        centre = _product_position(prefix, number)
+        target_id = None
     cone = Catalogs.query_region(centre, radius=QUERY_RADIUS_ARCSEC * u.arcsec, catalog="TIC")
     cone = cone.to_pandas()
+    if target_id is None:
+        nearest = cone.sort_values("dstArcSec").iloc[0]
+        if float(nearest["dstArcSec"]) > POSITION_MATCH_ARCSEC:
+            raise LookupError(f"{prefix} {number}: no TIC star within {POSITION_MATCH_ARCSEC}\"")
+        target_id = str(nearest["ID"])
     for column in CACHE_COLUMNS:
         if column not in cone.columns:
             cone[column] = pd.NA
     cone = cone[CACHE_COLUMNS].copy()
-    cone["is_target"] = cone["ID"].astype(str) == str(target["ID"])
+    cone["is_target"] = cone["ID"].astype(str) == target_id
     if not cone["is_target"].any():
         raise LookupError(f"{prefix} {number}: target missing from its own cone")
     return cone.sort_values("dstArcSec").reset_index(drop=True)
+
+
+def _product_position(prefix: str, number: int):
+    """The target position recorded with its MAST light-curve products."""
+    import lightkurve as lk
+    from astropy.coordinates import SkyCoord
+
+    mission = MISSION_BY_PREFIX[prefix]
+    result = lk.search_lightcurve.__wrapped__(f"{prefix} {number}", mission=mission)
+    if len(result) == 0:
+        raise LookupError(f"{prefix} {number}: no light curves at MAST")
+    table = result.table
+    return SkyCoord(float(table["s_ra"][0]), float(table["s_dec"][0]), unit="deg")
 
 
 def load_or_fetch(cache_dir: Path, prefix: str, number: int) -> pd.DataFrame:
