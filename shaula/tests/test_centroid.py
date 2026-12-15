@@ -149,8 +149,9 @@ def test_backfill_inserts_the_columns_after_log_rho_ratio_and_keeps_cells(tmp_pa
     lc = _FakeLightCurve(time, col, row, {"TELESCOP": "TESS", "CROWDSAP": 0.9})
     assert fill_csv(path, lc) == 1
     header, values = path.read_text().splitlines()
-    assert header.split(",")[4:8] == [
-        "log_rho_ratio", "centroid_shift_sigma", "centroid_offset_arcsec", "crowdsap",
+    assert header.split(",")[4:9] == [
+        "log_rho_ratio", "centroid_shift_sigma", "centroid_offset_arcsec",
+        "centroid_offset_err_arcsec", "crowdsap",
     ]
     assert values.split(",")[4] == "0.123456789012345"
     assert float(values.split(",")[5]) > 10

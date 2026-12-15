@@ -22,6 +22,7 @@ from .sesmes import (
 )
 from .utils.ephemeris import canonical_epoch
 from .utils.centroid import CENTROID_COLUMNS, centroid_features
+from .utils.phase_curve import PHASE_CURVE_COLUMNS, phase_curve_rows
 from .utils.stellar_density import STELLAR_DENSITY_COLUMNS, stellar_density_features
 from .utils.stellar_properties import (
     ORBIT_COLUMNS,
@@ -489,6 +490,9 @@ def _extract_single_candidate_from_arrays(
     feats["planet_radius_rjup"] = np.nan
     for column in ORBIT_COLUMNS + STELLAR_DENSITY_COLUMNS + CENTROID_COLUMNS:
         feats[column] = np.nan
+    # Filled once every candidate is known (extract_features_from_arrays).
+    for column in SECONDARY_LIMIT_COLUMNS + PHASE_CURVE_COLUMNS:
+        feats[column] = np.nan
 
     # Which bar this row was judged against. Rows recovered below the detection
     # threshold are reported but never mask data, so downstream consumers need
@@ -526,6 +530,38 @@ def secondary_features(statistics, period, t0):
         "secondary_depth_snr_capped": (
             float(np.clip(sec_snr, -100.0, 100.0)) if finite else np.nan
         ),
+    }
+
+
+SECONDARY_LIMIT_COLUMNS = ("secondary_depth_upper_3sigma", "secondary_depth_limit_ratio")
+SECONDARY_LIMIT_SIGMA = 3.0
+
+
+def secondary_limit_features(row):
+    """``SECONDARY_LIMIT_COLUMNS`` from a row's phase-0.5 secondary and depth.
+
+    The fold's 1-sigma depth error is 1 / sqrt(sum D) = depth / SNR (depth is
+    sum N / sum D and SNR sum N / sqrt(sum D)), so the 3-sigma upper limit on
+    the secondary is ``secondary_depth + 3 * secondary_depth / secondary_depth_snr``,
+    and the ratio is that over ``depth_mean_per_transit``. A low ratio with
+    no secondary means a stellar companion's occultation was ruled out by a
+    real measurement, not lost in noise. Pure arithmetic on the row, so old
+    CSVs get it without a light curve.
+    """
+    nan = {column: np.nan for column in SECONDARY_LIMIT_COLUMNS}
+    depth = _float_or_nan(row.get("secondary_depth"))
+    snr = _float_or_nan(row.get("secondary_depth_snr"))
+    primary = _float_or_nan(row.get("depth_mean_per_transit"))
+    if not (np.isfinite(depth) and np.isfinite(snr)) or snr == 0:
+        return nan
+    sigma = abs(depth / snr)
+    if not (np.isfinite(sigma) and sigma > 0):
+        return nan
+    upper = depth + SECONDARY_LIMIT_SIGMA * sigma
+    ratio = upper / primary if np.isfinite(primary) and primary > 0 else np.nan
+    return {
+        "secondary_depth_upper_3sigma": float(upper),
+        "secondary_depth_limit_ratio": float(ratio),
     }
 
 
@@ -1926,6 +1962,9 @@ def extract_features_from_arrays(
         rows,
         feature_cadence_days=search_profile.feature_cadence_days,
     )
+    for row, curve in zip(rows, phase_curve_rows(time_values, flux_values, rows)):
+        row.update(secondary_limit_features(row))
+        row.update(curve)
     if label_output_candidates:
         rows = label_candidate_rows(rows, confirmed_rows)
         print(f"Candidate labels: {summarize_labels(rows)}")
