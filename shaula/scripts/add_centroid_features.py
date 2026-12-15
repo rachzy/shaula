@@ -34,6 +34,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from ..data_store import not_unpacked
 from ..utils.centroid import CENTROID_COLUMNS, centroid_features
 from .add_stellar_density import MISSION_BY_PREFIX, default_cache_dir, split_into_folds
 
@@ -106,6 +107,8 @@ def main(argv: list[str] | None = None) -> int:
         help="Light-curve cache; defaults to SHAULA_LIGHTCURVE_CACHE, then lightkurve's",
     )
     args = parser.parse_args(argv)
+    if hint := not_unpacked(args.directory):
+        parser.error(hint)
     if not args.directory.is_dir():
         parser.error(f"{args.directory} is not a directory")
 

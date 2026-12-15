@@ -32,6 +32,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from ..data_store import not_unpacked
 from ..utils.neighbours import NEIGHBOUR_COLUMNS, NEIGHBOUR_RADIUS_ARCSEC, neighbour_features
 from .add_stellar_density import MISSION_BY_PREFIX, star_of
 
@@ -168,6 +169,8 @@ def main(argv: list[str] | None = None) -> int:
 
     by_star: dict[tuple[str, int], list[Path]] = {}
     for directory in args.directories:
+        if hint := not_unpacked(directory):
+            parser.error(hint)
         if not directory.is_dir():
             parser.error(f"{directory} is not a directory")
         for path in sorted(directory.glob("*.csv")):

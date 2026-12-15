@@ -40,6 +40,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from ..data_store import not_unpacked
 from ..paths import lightcurve_cache_dir
 from ..utils.stellar_density import STELLAR_DENSITY_COLUMNS, stellar_density_features
 from ..utils.stellar_properties import (
@@ -236,6 +237,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if hint := not_unpacked(args.directory):
+        parser.error(hint)
     if not args.directory.is_dir():
         parser.error(f"{args.directory} is not a directory")
     workers = max(1, args.workers)
