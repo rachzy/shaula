@@ -103,7 +103,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     stars["gaia_dr2_source_id"] = stars["gaia_dr2_source_id"].astype("Int64")
     if not found.empty:
+        # Int64 before the merge: a float column would round 19-digit ids.
         found["gaia_dr2_source_id"] = found["gaia_dr2_source_id"].astype("Int64")
+        found["gaia_dr3_source_id"] = found["gaia_dr3_source_id"].astype("Int64")
+        found["non_single_star"] = found["non_single_star"].astype("Int64")
         stars = stars.merge(
             found[[c for c in COLUMNS if c in found.columns and c not in ("star", "tic_id")]],
             on="gaia_dr2_source_id",
