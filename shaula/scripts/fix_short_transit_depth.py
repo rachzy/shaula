@@ -52,6 +52,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..data_store import not_unpacked
 from ..extract_feats import (
     DETECTION_STATUS_ACCEPTED,
     TRANSIT_MASK_WIDTH,
@@ -313,6 +314,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if hint := not_unpacked(args.directory):
+        parser.error(hint)
     if not args.directory.is_dir():
         parser.error(f"{args.directory} is not a directory")
     reference_dirs = [

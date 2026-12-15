@@ -53,6 +53,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..data_store import not_unpacked
 from ..extract_feats import (
     SECONDARY_LIMIT_COLUMNS,
     SIBLING_MASKED_COLUMNS,
@@ -267,6 +268,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--centroids", action="store_true")
     parser.add_argument("--centroids-all", action="store_true")
     args = parser.parse_args(argv)
+    if hint := not_unpacked(args.directory):
+        parser.error(hint)
     if not args.directory.is_dir():
         parser.error(f"{args.directory} is not a directory")
     if not (

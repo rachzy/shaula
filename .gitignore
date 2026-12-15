@@ -53,3 +53,7 @@ plans/
 
 # Regenerable experiment outputs (numbers are kept in experiments/*/LOG.md)
 experiments/*/results/
+
+# Feature CSVs live in data/store (DVC); see docs/data.md
+/data/extracted/
+/data/extracted.sync.json

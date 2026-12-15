@@ -6,11 +6,12 @@
 
 ```bash
 uv sync                              # install
-uv run pytest                        # tests: 450 passed, 25 subtests
+uv run pytest                        # tests: 450 passed, 25 subtests (458 with --extra data)
 uv run ruff check <paths>            # lint only the files you touch
 ```
 
 - `uv run ruff check shaula` is configured but **exits non-zero: it currently reports 116 errors**. This is style debt in code that predates packaging (line length, nested `with`, import order, ambiguous Unicode), concentrated in `shaula/detrend_and_period.py`. New code must be clean. Never run `--fix` across the package.
+- **Feature CSVs are not in git.** `data/extracted/` is gitignored; `data/store/` (`features.parquet`, `files.parquet`) holds it and is tracked by DVC on a Cloudflare R2 remote (`.dvc/config`, keys only from `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`). Before any script that reads or writes `data/extracted`: `uv sync --extra data && dvc pull && uv run shaula-data unpack`. After: `shaula-data pack && dvc add data/store && dvc push`, then commit `data/store.dvc`. `pack` refuses unless every file round-trips byte-for-byte; done lists travel with the CSVs. Full workflow, readers' read-only access and the two-writer merge: `docs/data.md`. Rewriting git history to drop the old CSVs is a separate step Henrique has not asked for.
 - Tests live in `shaula/tests/`. Older ones are `unittest.TestCase` classes run under pytest; the `api` tests are plain pytest functions.
 - One third-party `UserWarning` from lightkurve/oktopus fires on any import of the package. It is not a regression.
 - `python -m shaula.scripts.add_eb_checks <dir> --workers N` fills the EB check columns into older feature CSVs via `extract_feats.measure_eb_checks`: it detrends around each row's ephemeris with `detrend_with_bls_mask(..., fixed_ephemeris=True)` (no search, no refit) and gaps the CSV's other accepted rows. Inverted CSVs get the `data/koi` cut and flip first. Existing cells are kept byte-for-byte.
@@ -108,7 +109,7 @@ One row per candidate. Depths are fractional flux deficits (positive = dimming);
 - `data/confirmed/<Star>-confirmed.csv`: literature parameters per host, written by `scripts/get_literature_data.py` from the NASA Exoplanet Archive KOI cumulative table (TAP).
 - `data/koi/KIC<kepid>-koi.csv` and `data/targets/training_targets.csv`: written by `scripts/build_koi_targets.py` from one query of the KOI cumulative table. Each reference table lists every KOI of a star with `disposition` and `fp_flags`; the target list (`target,mission,group,name,reference`) covers every confirmed host plus a seeded sample of stars with an `nt`/`ss` false positive, all as `KIC <kepid>`. Run it with `extract_multiple_stars --targets`, once plainly and once with `--invert` (full search on the flipped light curve, after cutting 3 x T14 around every reference KOI's transit and phase 0.5 so flipped real signals leave no artifacts; outputs `<star>_inverted_<date>.csv`).
 - `data/toi/TIC<tid>-toi.csv` and `data/targets/tess_targets.csv`: written by `scripts/build_toi_targets.py` from one query of the Exoplanet Archive `toi` table, the TESS counterpart of the KOI files. TFOPWG dispositions map to the reference vocabulary: `CP`/`KP` to `CONFIRMED`, `PC`/`APC` to `CANDIDATE`, `FA` to `FALSE POSITIVE` with `fp_flags` `fa`, `FP` to `FALSE POSITIVE` with `fp_flags` `fp`. Targets are `TIC <tid>` with mission `TESS`, in two seeded groups (`confirmed_host`, `toi_fp`). The table does not say which stars have 2-min SPOC data, so some targets may fail to download. `get_literature_data` is still Kepler-only.
-- `data/extracted/`, `data/testing/`: feature CSVs written by the pipeline, compared against confirmed values with `scripts/compare_confirmed_and_extracted.py` (pairs rows by period, including small integer aliases).
+- `data/extracted/` (unpacked from `data/store`, see above), `data/testing/`: feature CSVs written by the pipeline, compared against confirmed values with `scripts/compare_confirmed_and_extracted.py` (pairs rows by period, including small integer aliases).
 - Notebooks (`shaula/lightcurve_analysis.ipynb`, `shaula/tests/unit_graph_test.ipynb`) are exploratory and not run by pytest.
 
 ## Gotchas

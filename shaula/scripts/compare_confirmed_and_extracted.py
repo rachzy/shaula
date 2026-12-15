@@ -20,6 +20,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..data_store import not_unpacked
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 from ..utils.compare_extracted_confirmed import (
@@ -239,6 +241,9 @@ def _format_summary_table(table: pd.DataFrame) -> pd.DataFrame:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
 
+    if hint := not_unpacked(args.extracted_dir):
+        print(hint, file=sys.stderr)
+        return 1
     if not args.extracted_dir.is_dir():
         print(f"Extracted directory not found: {args.extracted_dir}", file=sys.stderr)
         return 1

@@ -22,10 +22,15 @@ dependencies = [
 [project.optional-dependencies]
 tls = ["transitleastsquares>=1.32"]
 parallel = ["threadpoolctl>=3.5"]
+data = [
+    "dvc[s3]>=3.50",
+    "pyarrow>=17",
+]
 
 [project.scripts]
 shaula-extract-lk = "shaula.cli.extract_lk:main"
 shaula-extract-csv = "shaula.cli.extract_csv:main"
+shaula-data = "shaula.data_store:main"
 
 [dependency-groups]
 dev = [

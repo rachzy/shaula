@@ -53,6 +53,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from ..data_store import not_unpacked
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 from . import extract_and_compare
@@ -371,6 +373,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.workers < 1:
         print("--workers must be at least 1", file=sys.stderr)
+        return 2
+    # Skipping stars that already have output only works on an unpacked tree.
+    if hint := not_unpacked(args.out_dir):
+        print(hint, file=sys.stderr)
         return 2
 
     stars = load_targets(args.targets) if args.targets else STARS
