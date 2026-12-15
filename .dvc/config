@@ -1,0 +1,7 @@
+[core]
+    analytics = false
+    remote = r2
+['remote "r2"']
+    url = s3://REPLACE_WITH_BUCKET/shaula
+    endpointurl = https://REPLACE_WITH_ACCOUNT_ID.r2.cloudflarestorage.com
+    region = auto
