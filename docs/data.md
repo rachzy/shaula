@@ -31,6 +31,29 @@ tess_train = pd.read_parquet(
 uv sync --extra data          # pyarrow, dvc[s3] and the shaula-data command
 ```
 
+## Onboarding a new person
+
+1. Henrique creates a bucket-scoped **Account API token** for them in Cloudflare
+   (R2, Manage API tokens): **Object Read** for a reader, **Object Read & Write**
+   for a writer, applied to the `shaula-data` bucket only. One token per person,
+   so one can be revoked without touching the others.
+2. They clone the repo and install: `uv sync --extra data`.
+3. They store the token in their clone only. `--local` writes to
+   `.dvc/config.local`, which git ignores. Without `--local` the keys would land
+   in the committed `.dvc/config`, so never leave it off:
+
+   ```bash
+   uv run dvc remote modify --local r2 access_key_id <Access Key ID>
+   uv run dvc remote modify --local r2 secret_access_key <Secret Access Key>
+   ```
+
+   Setting `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` in the environment
+   works too. It's how cloud sessions get theirs.
+4. `uv run dvc pull` fetches `data/store`. Run `uv run shaula-data unpack` too
+   for the CSV folders.
+
+Keys never go in chat, in an issue, or in any committed file.
+
 ## Readers (read-only)
 
 Readers get an R2 token with **Object Read** only, so they can pull but never
