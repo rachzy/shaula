@@ -1,4 +1,3 @@
-import subprocess
 from pathlib import Path
 
 import pandas as pd
@@ -148,7 +147,7 @@ def test_pack_skips_interrupted_writes(extracted, tmp_path):
     (extracted / ".KIC1_20261020.csv.abc.tmp").write_text("half")
     store = tmp_path / "store"
     data_store.pack(extracted, store)
-    manifest = pd.read_parquet(store / data_store.FILES_FILE)
+    _, manifest = data_store.read_store(store)
     assert not manifest["path"].str.endswith(".tmp").any()
 
 
@@ -158,12 +157,13 @@ def test_not_unpacked_hints_only_for_an_empty_extracted_tree(tmp_path, monkeypat
     monkeypatch.setattr(data_store, "EXTRACTED_DIR", extracted)
     monkeypatch.setattr(data_store, "STORE_DIR", store)
 
-    assert "dvc pull" in data_store.not_unpacked(extracted)
+    assert "check out" in data_store.not_unpacked(extracted)
     assert data_store.not_unpacked(tmp_path / "elsewhere") is None
 
     (extracted / "batch").mkdir(parents=True)
     store.mkdir()
-    (store / data_store.FILES_FILE).write_bytes(b"")
+    (store / data_store.FILES_DIR).mkdir(parents=True)
+    (store / data_store.FILES_DIR / "kepler.parquet").write_bytes(b"")
     assert "shaula-data unpack" in data_store.not_unpacked(extracted / "batch")
 
     (extracted / "KIC1_20261020.csv").write_text("\n")
@@ -171,83 +171,24 @@ def test_not_unpacked_hints_only_for_an_empty_extracted_tree(tmp_path, monkeypat
     assert data_store.not_unpacked(extracted / "new-batch") is None
 
 
-class _FakeDvc:
-    """Stands in for the dvc CLI: records calls, answers config lookups."""
-
-    def __init__(self, local_config=None, pull_rc=0):
-        self.calls = []
-        self.local_config = dict(local_config or {})
-        self.pull_rc = pull_rc
-
-    def __call__(self, *args, capture=False):
-        self.calls.append(args)
-        rc = 0
-        if args[:2] == ("config", "--local"):
-            rc = 0 if args[2].rsplit(".", 1)[1] in self.local_config else 1
-        elif args[:3] == ("remote", "modify", "--local"):
-            self.local_config[args[4]] = args[5]
-        elif args[0] == "pull":
-            rc = self.pull_rc
-        return subprocess.CompletedProcess(args, rc, stdout="", stderr="")
-
-
-@pytest.fixture
-def no_env_keys(monkeypatch):
-    monkeypatch.delenv("AWS_ACCESS_KEY_ID", raising=False)
-    monkeypatch.delenv("AWS_SECRET_ACCESS_KEY", raising=False)
-
-
-def test_has_credentials_from_env_or_local_config(monkeypatch, no_env_keys):
-    fake = _FakeDvc()
-    monkeypatch.setattr(data_store, "_dvc", fake)
-    assert not data_store.has_credentials()
-    assert data_store.has_credentials({"AWS_ACCESS_KEY_ID": "a", "AWS_SECRET_ACCESS_KEY": "b"})
-    fake.local_config = {"access_key_id": "a", "secret_access_key": "b"}
-    assert data_store.has_credentials()
-
-
-def test_setup_stores_keys_only_in_the_local_config(monkeypatch):
-    fake = _FakeDvc()
-    monkeypatch.setattr(data_store, "_dvc", fake)
-    data_store.setup(" key-id ", "secret\n")
-    assert fake.calls == [
-        ("remote", "modify", "--local", "r2", "access_key_id", "key-id"),
-        ("remote", "modify", "--local", "r2", "secret_access_key", "secret"),
-    ]
-    with pytest.raises(data_store.SetupError):
-        data_store.setup("key-id", "  ")
-
-
-def test_pull_is_keyless_by_default(extracted, tmp_path, monkeypatch, no_env_keys):
-    monkeypatch.setattr(data_store, "REPO_ROOT", tmp_path)
-    store = tmp_path / "data" / "store"
+def test_pack_writes_one_features_file_per_batch(extracted, tmp_path):
+    store = tmp_path / "store"
     data_store.pack(extracted, store)
-    out = tmp_path / "data" / "extracted"
+    features_dir = store / data_store.FEATURES_DIR
+    assert sorted(p.name for p in features_dir.iterdir()) == ["kepler.parquet", "tess-a.parquet"]
+    # The same columns everywhere, so pandas reads the folder as one table.
+    assert len(pd.read_parquet(features_dir)) == 7
 
-    fake = _FakeDvc(pull_rc=1)
-    monkeypatch.setattr(data_store, "_dvc", fake)
-    with pytest.raises(data_store.SetupError, match="public URL"):
-        data_store.pull(out, store)
-    assert not out.exists()
-
-    fake.pull_rc = 0
-    data_store.pull(out, store)
-    assert ("pull", "-r", "public", "data/store.dvc") in fake.calls
-    assert _tree(out) == _tree(extracted)
-
-
-def test_pull_through_r2_needs_keys(extracted, tmp_path, monkeypatch, no_env_keys):
-    monkeypatch.setattr(data_store, "REPO_ROOT", tmp_path)
-    store = tmp_path / "data" / "store"
+    # Re-packing an unchanged batch leaves its file byte-for-byte the same.
+    before = (features_dir / "kepler.parquet").read_bytes()
+    (extracted / "tess-a" / "TIC5_20261113.csv").write_text("period_days\n4.0\n")
     data_store.pack(extracted, store)
-    out = tmp_path / "data" / "extracted"
+    assert (features_dir / "kepler.parquet").read_bytes() == before
 
-    fake = _FakeDvc()
-    monkeypatch.setattr(data_store, "_dvc", fake)
-    with pytest.raises(data_store.SetupError, match="shaula-data setup"):
-        data_store.pull(out, store, remote="r2")
-    assert not any(call[0] == "pull" for call in fake.calls)
-
-    fake.local_config = {"access_key_id": "a", "secret_access_key": "b"}
-    data_store.pull(out, store, remote="r2")
-    assert ("pull", "-r", "r2", "data/store.dvc") in fake.calls
+    # A batch whose folder is gone loses its file.
+    for path in sorted((extracted / "tess-a").glob("*"), reverse=True):
+        path.unlink()
+    (extracted / "tess-a").rmdir()
+    data_store.pack(extracted, store)
+    assert [p.name for p in features_dir.iterdir()] == ["kepler.parquet"]
+    assert [p.name for p in (store / data_store.FILES_DIR).iterdir()] == ["kepler.parquet"]

@@ -2,48 +2,43 @@
 
 The per-star feature CSVs under ``data/extracted`` are the pipeline's working
 format: the backfill scripts edit them in place and keep their done lists
-(``.short_transit_depth_done`` and friends) beside them. Git stopped tracking
-that tree; ``data/store`` replaces it and is tracked with DVC instead:
+(``.short_transit_depth_done`` and friends) beside them. Git does not track
+that tree; it tracks ``data/store`` instead, which is much smaller:
 
-``features.parquet``
-    One row per candidate from every feature CSV, with ``batch`` (the
-    subfolder, ``kepler`` for the loose files at the top), ``star``,
+``features/<batch>.parquet``
+    One row per candidate from every feature CSV of a batch (the subfolder,
+    ``kepler`` for the loose files at the top), with ``batch``, ``star``,
     ``inverted``, ``run_date``, ``source_file`` and ``row`` in front of the
-    union of feature columns. This is the table to read.
-``files.parquet``
+    union of feature columns. Every batch file has the same columns, so
+    ``pd.read_parquet("data/store/features")`` reads the whole table.
+``files/<batch>.parquet``
     One row per file under ``data/extracted`` (feature CSVs, empty
     no-detection CSVs, done lists, relabel logs), with what ``unpack`` needs to
     write it back byte-for-byte: each CSV's column order and pandas dtypes,
     and the raw bytes of anything that is not a feature CSV.
 
 A feature CSV that pandas would not write back identically (an integer column
-that a later backfill made float, say) is still in ``features.parquet`` and
+that a later backfill made float, say) is still in the features table and
 also keeps its raw bytes. ``pack`` checks the round trip of every file before
 it writes, so ``unpack`` after ``pack`` always restores the tree exactly.
 
 Usage::
 
-    shaula-data pull              # dvc pull + unpack: the CSV folders on disk
-    shaula-data setup             # writers, once per clone: store your R2 keys
-    shaula-data unpack            # data/store -> data/extracted
+    shaula-data unpack            # data/store -> data/extracted (the CSVs)
     shaula-data status            # what differs between the two
-    shaula-data pack              # data/extracted -> data/store
+    shaula-data pack              # data/extracted -> data/store, then commit it
 """
 
 from __future__ import annotations
 
 import argparse
-import getpass
 import hashlib
-import importlib.util
 import io
 import json
 import os
 import re
-import subprocess
 import sys
 import tempfile
-from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -54,8 +49,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 EXTRACTED_DIR = REPO_ROOT / "data" / "extracted"
 STORE_DIR = REPO_ROOT / "data" / "store"
 
-FEATURES_FILE = "features.parquet"
-FILES_FILE = "files.parquet"
+# One file per batch in each folder, so a backfill of one batch rewrites only
+# its own files (git history grows by that much, not by the whole table), and
+# two people packing different batches never touch the same file.
+FEATURES_DIR = "features"
+FILES_DIR = "files"
 
 # The batch name of the CSVs directly under data/extracted (the Kepler runs).
 TOP_LEVEL_BATCH = "kepler"
@@ -63,7 +61,7 @@ TOP_LEVEL_BATCH = "kepler"
 FEATURE_CSV = re.compile(r"^(?P<star>[A-Z]+\d+)(?P<inverted>_inverted)?_(?P<date>\d{8})\.csv$")
 META_COLUMNS = ["batch", "star", "inverted", "run_date", "source_file", "row"]
 
-KIND_FEATURES = "features"  # parsed into features.parquet
+KIND_FEATURES = "features"  # parsed into the features table
 KIND_EMPTY = "empty"  # a feature CSV with no rows (no detection), kept raw
 KIND_RAW = "raw"  # anything else (done lists, relabel logs), kept raw
 
@@ -267,22 +265,39 @@ def not_unpacked(directory: Path) -> str | None:
         return None
     if extracted.is_dir() and any(p.is_file() for p in extracted.rglob("*")):
         return None
-    if not (STORE_DIR / FILES_FILE).is_file():
-        return f"{extracted} is empty: run `dvc pull`, then `shaula-data unpack`"
-    return f"{extracted} is empty: run `shaula-data unpack` first"
+    if not any((STORE_DIR / FILES_DIR).glob("*.parquet")):
+        return f"{extracted} is empty and so is {STORE_DIR}: check out the repository's data"
+    return f"{extracted} is empty: run `uv run shaula-data unpack` first"
 
 
 def read_store(store: Path = STORE_DIR) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Read ``(features, files)`` from a store directory."""
-    features = pd.read_parquet(store / FEATURES_FILE)
-    manifest = pd.read_parquet(store / FILES_FILE)
+    features = read_features(store)
+    paths = sorted((store / FILES_DIR).glob("*.parquet"))
+    if not paths:
+        raise FileNotFoundError(f"no store under {store}")
+    manifest = pd.concat([pd.read_parquet(p) for p in paths], ignore_index=True)
     return features, manifest
 
 
 def read_features(store: Path = STORE_DIR, batches: list[str] | None = None) -> pd.DataFrame:
-    """The candidate rows of the store, optionally only some batches."""
-    filters = [("batch", "in", list(batches))] if batches else None
-    return pd.read_parquet(store / FEATURES_FILE, filters=filters)
+    """The candidate rows of the store, optionally only some batches.
+
+    Every batch file has the same columns, so plain
+    ``pd.read_parquet("data/store/features")`` reads them all as well.
+    """
+    paths = sorted((store / FEATURES_DIR).glob("*.parquet"))
+    if batches is not None:
+        wanted = {batch_file_name(b) for b in batches}
+        paths = [p for p in paths if p.name in wanted]
+    if not paths:
+        raise FileNotFoundError(f"no features for {batches} under {store / FEATURES_DIR}")
+    return pd.concat([pd.read_parquet(p) for p in paths], ignore_index=True)
+
+
+def batch_file_name(batch: str) -> str:
+    """The features file of a batch: ``kepler.parquet``, ``tess-train-20261110.parquet``."""
+    return batch.replace("/", "__") + ".parquet"
 
 
 def pack(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR) -> dict[str, int]:
@@ -299,8 +314,8 @@ def pack(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR) -> dict[str, 
         raise RuntimeError(f"round trip failed for {len(broken)} file(s), e.g. {broken[:3]}")
 
     store.mkdir(parents=True, exist_ok=True)
-    _write_parquet(features, store / FEATURES_FILE)
-    _write_parquet(manifest, store / FILES_FILE)
+    _write_by_batch(features, store / FEATURES_DIR)
+    _write_by_batch(manifest, store / FILES_DIR)
     _write_sync(extracted, originals)
     counts = manifest["kind"].value_counts().to_dict()
     counts["rows"] = len(features)
@@ -309,6 +324,19 @@ def pack(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR) -> dict[str, 
         ((manifest["kind"] == KIND_FEATURES) & manifest["raw"].notna()).sum()
     )
     return counts
+
+
+def _write_by_batch(frame: pd.DataFrame, directory: Path) -> None:
+    """One ``<batch>.parquet`` per batch; drop files of batches that are gone."""
+    directory.mkdir(parents=True, exist_ok=True)
+    written = set()
+    for batch, rows in frame.groupby("batch", sort=True):
+        name = batch_file_name(batch)
+        _write_parquet(rows.reset_index(drop=True), directory / name)
+        written.add(name)
+    for stale in directory.glob("*.parquet"):
+        if stale.name not in written:
+            stale.unlink()
 
 
 def _write_parquet(frame: pd.DataFrame, path: Path) -> None:
@@ -412,84 +440,6 @@ def unpack(
     }
 
 
-# Reads go through the bucket's public URL (no keys); writes need the keyed
-# S3 remote. `.dvc/config` makes `public` the default, so writers push with
-# `dvc push -r r2`.
-DVC_REMOTE = "r2"
-PUBLIC_REMOTE = "public"
-CREDENTIAL_KEYS = ("access_key_id", "secret_access_key")
-
-
-class SetupError(RuntimeError):
-    """Something the user has to fix before pulling: tools, repo or keys."""
-
-
-def _dvc(*args: str, capture: bool = False) -> subprocess.CompletedProcess:
-    """Run DVC from this environment, in the repository."""
-    if importlib.util.find_spec("dvc") is None:
-        raise SetupError(
-            "DVC is not installed here: run `uv sync`, or `pip install 'shaula[data]'`"
-        )
-    if not (REPO_ROOT / ".dvc").is_dir():
-        raise SetupError(f"{REPO_ROOT} is not a clone of the shaula repository (no .dvc folder)")
-    return subprocess.run(
-        [sys.executable, "-m", "dvc", *args],
-        cwd=REPO_ROOT,
-        capture_output=capture,
-        text=True,
-        check=False,
-    )
-
-
-def has_credentials(environ: Mapping[str, str] | None = None) -> bool:
-    """Whether DVC will find R2 keys: in the environment or in .dvc/config.local."""
-    environ = os.environ if environ is None else environ
-    if environ.get("AWS_ACCESS_KEY_ID") and environ.get("AWS_SECRET_ACCESS_KEY"):
-        return True
-    return all(
-        _dvc("config", "--local", f"remote.{DVC_REMOTE}.{key}", capture=True).returncode == 0
-        for key in CREDENTIAL_KEYS
-    )
-
-
-def setup(access_key_id: str, secret_access_key: str) -> None:
-    """Store R2 keys in .dvc/config.local, which git ignores, never in .dvc/config."""
-    for key, value in zip(CREDENTIAL_KEYS, (access_key_id, secret_access_key)):
-        value = value.strip()
-        if not value:
-            raise SetupError(f"{key} is empty")
-        # The value goes through argv, never a shell. --local is what keeps it
-        # out of the committed config.
-        result = _dvc("remote", "modify", "--local", DVC_REMOTE, key, value, capture=True)
-        if result.returncode != 0:
-            raise SetupError(f"dvc could not store {key}: {result.stderr.strip()}")
-
-
-def pull(
-    extracted: Path = EXTRACTED_DIR,
-    store: Path = STORE_DIR,
-    force: bool = False,
-    remote: str = PUBLIC_REMOTE,
-):
-    """``dvc pull`` the store this commit points to, then unpack it into CSVs.
-
-    The default remote is the bucket's public URL and needs no keys; pass
-    ``remote="r2"`` to pull with keys through the S3 API instead.
-    """
-    if remote == DVC_REMOTE and not has_credentials():
-        raise SetupError("no R2 keys found: run `uv run shaula-data setup` first")
-    target = str((store.parent / f"{store.name}.dvc").relative_to(REPO_ROOT))
-    if _dvc("pull", "-r", remote, target).returncode:
-        hint = (
-            "a 403 or 'access denied' means the keys are wrong or not scoped to the bucket: "
-            "run `uv run shaula-data setup` again"
-            if remote == DVC_REMOTE
-            else "check your connection; the public URL is in .dvc/config"
-        )
-        raise SetupError(f"dvc pull failed (see above): {hint}")
-    return unpack(extracted, store, force=force)
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="shaula-data", description=__doc__.split("\n\n")[0])
     parser.add_argument("--extracted", type=Path, default=EXTRACTED_DIR)
@@ -501,40 +451,20 @@ def main(argv: list[str] | None = None) -> int:
         "--force", action="store_true", help="take the store's version of conflicting files"
     )
     sub.add_parser("status", help="compare data/extracted with data/store")
-    sub.add_parser("setup", help="writers: store your R2 keys for this clone (asks for them)")
-    pull_parser = sub.add_parser("pull", help="dvc pull, then unpack into data/extracted")
-    pull_parser.add_argument(
-        "--force", action="store_true", help="take the store's version of conflicting files"
-    )
-    pull_parser.add_argument(
-        "--remote",
-        default=PUBLIC_REMOTE,
-        help=f"DVC remote to pull from (default {PUBLIC_REMOTE}: no keys; {DVC_REMOTE}: keys)",
-    )
     args = parser.parse_args(argv)
 
     try:
         return _run(args)
-    except (SetupError, FileExistsError) as error:
+    except FileExistsError as error:
         print(error, file=sys.stderr)
         return 1
 
 
 def _run(args: argparse.Namespace) -> int:
-    if args.command == "setup":
-        print("Paste the R2 token's keys (Cloudflare R2 > Manage API tokens).")
-        print("They are saved in .dvc/config.local, which git ignores.")
-        access_key_id = input("Access Key ID: ")
-        secret_access_key = getpass.getpass("Secret Access Key (hidden): ")
-        setup(access_key_id, secret_access_key)
-        print("saved. Push with: dvc push -r r2")
-    elif args.command == "pull":
-        counts = pull(args.extracted, args.store, force=args.force, remote=args.remote)
-        print(f"unpacked {args.store} -> {args.extracted}: {counts}")
-    elif args.command == "pack":
+    if args.command == "pack":
         counts = pack(args.extracted, args.store)
         print(f"packed {args.extracted} -> {args.store}: {counts}")
-        print("next: dvc add data/store && dvc push && git add data/store.dvc")
+        print("next: git add data/store && git commit")
     elif args.command == "unpack":
         counts = unpack(args.extracted, args.store, force=args.force)
         print(f"unpacked {args.store} -> {args.extracted}: {counts}")
