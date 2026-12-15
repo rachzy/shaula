@@ -25,11 +25,28 @@ tess_train = pd.read_parquet(
 # or: from shaula.data_store import read_features; read_features(batches=[...])
 ```
 
-## Install
+## Getting the data (anyone)
 
 ```bash
-uv sync --extra data          # pyarrow, dvc[s3] and the shaula-data command
+git clone https://github.com/rachzy/shaula && cd shaula
+uv sync                       # includes pyarrow, DVC and the shaula-data command
+uv run shaula-data setup      # once per clone: paste your R2 key (the secret is hidden)
+uv run shaula-data pull       # downloads from R2 and writes the CSVs to data/extracted
 ```
+
+`setup` stores the keys in `.dvc/config.local`, which git ignores, through
+`dvc remote modify --local`. They never reach the committed `.dvc/config`.
+If `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` are already in the environment,
+as in cloud sessions, skip `setup`.
+
+`pull` checks for keys first, runs `dvc pull` for the store this commit points
+to, then unpacks it. Run it again after every `git pull` that changes
+`data/store.dvc`. Your own unpacked edits are kept, and a file changed on both
+sides stops the unpack (`pull --force` takes the store's version). On a 403 the
+key is wrong or not scoped to the bucket: run `setup` again.
+
+pip users (`pip install "shaula[data]"`) get the same tools, but only a clone
+has the `.dvc` folder that `pull` needs.
 
 ## Onboarding a new person
 
@@ -37,40 +54,18 @@ uv sync --extra data          # pyarrow, dvc[s3] and the shaula-data command
    (R2, Manage API tokens): **Object Read** for a reader, **Object Read & Write**
    for a writer, applied to the `shaula-data` bucket only. One token per person,
    so one can be revoked without touching the others.
-2. They clone the repo and install: `uv sync --extra data`.
-3. They store the token in their clone only. `--local` writes to
-   `.dvc/config.local`, which git ignores. Without `--local` the keys would land
-   in the committed `.dvc/config`, so never leave it off:
-
-   ```bash
-   uv run dvc remote modify --local r2 access_key_id <Access Key ID>
-   uv run dvc remote modify --local r2 secret_access_key <Secret Access Key>
-   ```
-
-   Setting `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` in the environment
-   works too. It's how cloud sessions get theirs.
-4. `uv run dvc pull` fetches `data/store`. Run `uv run shaula-data unpack` too
-   for the CSV folders.
+2. He sends them the token's Access Key ID and Secret Access Key through a
+   private channel, such as a password manager share.
+3. They follow "Getting the data" above.
 
 Keys never go in chat, in an issue, or in any committed file.
 
 ## Readers (read-only)
 
 Readers get an R2 token with **Object Read** only, so they can pull but never
-push. Give DVC the token through environment variables, or once per clone in
-`.dvc/config.local`, which git ignores:
-
-```bash
-export AWS_ACCESS_KEY_ID=...        # read-only token
-export AWS_SECRET_ACCESS_KEY=...
-# or: dvc remote modify --local r2 access_key_id ...
-#     dvc remote modify --local r2 secret_access_key ...
-
-git pull
-dvc pull                      # fetches data/store for this commit
-```
-
-Readers who want the CSV folders too run `shaula-data unpack`.
+push. After a `git pull`, `uv run shaula-data pull` brings their copy up to date.
+Readers who only want the table can skip the CSVs and read
+`data/store/features.parquet`, which `dvc pull` alone fetches.
 
 ## Writers (Henrique, cloud sessions)
 
@@ -78,8 +73,8 @@ Writers use the **Object Read & Write** token, in the same environment
 variables. In a cloud session they are set in the environment's settings.
 
 ```bash
-git pull && dvc pull
-shaula-data unpack            # data/store -> data/extracted
+git pull
+uv run shaula-data pull       # dvc pull + unpack into data/extracted
 # ... run extract_multiple_stars, refresh_features, add_neighbour_depth, ...
 shaula-data status            # what changed since the store
 shaula-data pack              # data/extracted -> data/store (checks the round trip)
@@ -134,8 +129,8 @@ if any of them has local changes. Keep a copy first:
 
 ```bash
 mv data/extracted data/extracted.local
-git pull && uv sync --extra data && dvc pull
-shaula-data unpack
+git pull && uv sync
+uv run shaula-data pull
 shaula-data --extracted data/extracted.local status   # what the copy has that the store lacks
 ```
 
