@@ -1,0 +1,2 @@
+target,period_days,t0,duration_days,duration_hours,depth_mean_per_transit,planet_to_star_radius_ratio,impact_parameter,inclination,scaled_semi_major_axis,eccentricity,planet_radius_rjup,stellar_radius,max_ses,max_mes,disposition,fp_flags,catalog
+TOI-4507.01,104.6162557,2458413.850483,0.3888247875,9.3317949,0.0061114633395,,,,,,1.4116832456062094,,,,CONFIRMED,,toi

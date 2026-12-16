@@ -1,0 +1,64 @@
+target,mission,group,name,reference
+TIC 299220166,TESS,confirmed_host,TOI-4457.01,data/blind/tess-blind-20261215/toi/TIC299220166-toi.csv
+TIC 300710077,TESS,confirmed_host,"TOI-789.01, TOI-789.03, TOI-789.02",data/blind/tess-blind-20261215/toi/TIC300710077-toi.csv
+TIC 300812741,TESS,confirmed_host,"TOI-2322.02, TOI-2322.01",data/blind/tess-blind-20261215/toi/TIC300812741-toi.csv
+TIC 301031110,TESS,confirmed_host,TOI-7499.01,data/blind/tess-blind-20261215/toi/TIC301031110-toi.csv
+TIC 301258470,TESS,confirmed_host,TOI-7487.01,data/blind/tess-blind-20261215/toi/TIC301258470-toi.csv
+TIC 306362738,TESS,confirmed_host,TOI-479.01,data/blind/tess-blind-20261215/toi/TIC306362738-toi.csv
+TIC 307210830,TESS,confirmed_host,"TOI-175.03, TOI-175.01, TOI-175.02",data/blind/tess-blind-20261215/toi/TIC307210830-toi.csv
+TIC 307733361,TESS,confirmed_host,TOI-5071.01,data/blind/tess-blind-20261215/toi/TIC307733361-toi.csv
+TIC 307809773,TESS,confirmed_host,"TOI-4599.01, TOI-4599.02",data/blind/tess-blind-20261215/toi/TIC307809773-toi.csv
+TIC 308098254,TESS,confirmed_host,TOI-1906.01,data/blind/tess-blind-20261215/toi/TIC308098254-toi.csv
+TIC 309792357,TESS,confirmed_host,TOI-199.01,data/blind/tess-blind-20261215/toi/TIC309792357-toi.csv
+TIC 317520667,TESS,confirmed_host,TOI-7058.01,data/blind/tess-blind-20261215/toi/TIC317520667-toi.csv
+TIC 321857016,TESS,confirmed_host,TOI-1420.01,data/blind/tess-blind-20261215/toi/TIC321857016-toi.csv
+TIC 325670253,TESS,confirmed_host,TOI-7057.01,data/blind/tess-blind-20261215/toi/TIC325670253-toi.csv
+TIC 327369524,TESS,confirmed_host,TOI-6016.01,data/blind/tess-blind-20261215/toi/TIC327369524-toi.csv
+TIC 328081248,TESS,confirmed_host,TOI-5799.01,data/blind/tess-blind-20261215/toi/TIC328081248-toi.csv
+TIC 329148988,TESS,confirmed_host,"TOI-2285.02, TOI-2285.01",data/blind/tess-blind-20261215/toi/TIC329148988-toi.csv
+TIC 332064670,TESS,confirmed_host,TOI-1773.01,data/blind/tess-blind-20261215/toi/TIC332064670-toi.csv
+TIC 332534326,TESS,confirmed_host,TOI-2714.01,data/blind/tess-blind-20261215/toi/TIC332534326-toi.csv
+TIC 333736132,TESS,confirmed_host,TOI-6669.01,data/blind/tess-blind-20261215/toi/TIC333736132-toi.csv
+TIC 336732544,TESS,confirmed_host,TOI-7486.01,data/blind/tess-blind-20261215/toi/TIC336732544-toi.csv
+TIC 339522221,TESS,confirmed_host,TOI-1917.01,data/blind/tess-blind-20261215/toi/TIC339522221-toi.csv
+TIC 346626688,TESS,confirmed_host,TOI-3666.01,data/blind/tess-blind-20261215/toi/TIC346626688-toi.csv
+TIC 347332255,TESS,confirmed_host,"TOI-1835.01, TOI-1835.02",data/blind/tess-blind-20261215/toi/TIC347332255-toi.csv
+TIC 348755728,TESS,confirmed_host,TOI-1883.01,data/blind/tess-blind-20261215/toi/TIC348755728-toi.csv
+TIC 349576261,TESS,confirmed_host,TOI-4562.01,data/blind/tess-blind-20261215/toi/TIC349576261-toi.csv
+TIC 349986198,TESS,confirmed_host,TOI-5165.01,data/blind/tess-blind-20261215/toi/TIC349986198-toi.csv
+TIC 353459965,TESS,confirmed_host,TOI-6049.01,data/blind/tess-blind-20261215/toi/TIC353459965-toi.csv
+TIC 233684822,TESS,toi_fp,TOI-1253.01,data/blind/tess-blind-20261215/toi/TIC233684822-toi.csv
+TIC 236775063,TESS,toi_fp,TOI-4052.01,data/blind/tess-blind-20261215/toi/TIC236775063-toi.csv
+TIC 241102583,TESS,toi_fp,TOI-5296.01,data/blind/tess-blind-20261215/toi/TIC241102583-toi.csv
+TIC 249067445,TESS,toi_fp,TOI-957.01,data/blind/tess-blind-20261215/toi/TIC249067445-toi.csv
+TIC 249862365,TESS,toi_fp,TOI-1562.01,data/blind/tess-blind-20261215/toi/TIC249862365-toi.csv
+TIC 253132689,TESS,toi_fp,TOI-1971.01,data/blind/tess-blind-20261215/toi/TIC253132689-toi.csv
+TIC 255918903,TESS,toi_fp,TOI-4292.01,data/blind/tess-blind-20261215/toi/TIC255918903-toi.csv
+TIC 256349966,TESS,toi_fp,TOI-6343.01,data/blind/tess-blind-20261215/toi/TIC256349966-toi.csv
+TIC 259502942,TESS,toi_fp,TOI-6367.01,data/blind/tess-blind-20261215/toi/TIC259502942-toi.csv
+TIC 259701242,TESS,toi_fp,TOI-401.01,data/blind/tess-blind-20261215/toi/TIC259701242-toi.csv
+TIC 260298958,TESS,toi_fp,TOI-2205.01,data/blind/tess-blind-20261215/toi/TIC260298958-toi.csv
+TIC 260849386,TESS,toi_fp,TOI-2400.01,data/blind/tess-blind-20261215/toi/TIC260849386-toi.csv
+TIC 261258875,TESS,toi_fp,TOI-927.01,data/blind/tess-blind-20261215/toi/TIC261258875-toi.csv
+TIC 262781201,TESS,toi_fp,TOI-6096.01,data/blind/tess-blind-20261215/toi/TIC262781201-toi.csv
+TIC 266688542,TESS,toi_fp,TOI-1324.01,data/blind/tess-blind-20261215/toi/TIC266688542-toi.csv
+TIC 267867517,TESS,toi_fp,TOI-3608.01,data/blind/tess-blind-20261215/toi/TIC267867517-toi.csv
+TIC 268372005,TESS,toi_fp,TOI-4715.01,data/blind/tess-blind-20261215/toi/TIC268372005-toi.csv
+TIC 269424395,TESS,toi_fp,TOI-2042.01,data/blind/tess-blind-20261215/toi/TIC269424395-toi.csv
+TIC 269450900,TESS,toi_fp,TOI-1127.01,data/blind/tess-blind-20261215/toi/TIC269450900-toi.csv
+TIC 271042173,TESS,toi_fp,TOI-3557.01,data/blind/tess-blind-20261215/toi/TIC271042173-toi.csv
+TIC 271581073,TESS,toi_fp,TOI-1101.01,data/blind/tess-blind-20261215/toi/TIC271581073-toi.csv
+TIC 271596418,TESS,toi_fp,TOI-868.01,data/blind/tess-blind-20261215/toi/TIC271596418-toi.csv
+TIC 275248683,TESS,toi_fp,TOI-717.01,data/blind/tess-blind-20261215/toi/TIC275248683-toi.csv
+TIC 277014266,TESS,toi_fp,TOI-1308.01,data/blind/tess-blind-20261215/toi/TIC277014266-toi.csv
+TIC 277987172,TESS,toi_fp,TOI-5887.01,data/blind/tess-blind-20261215/toi/TIC277987172-toi.csv
+TIC 279212407,TESS,toi_fp,TOI-2117.01,data/blind/tess-blind-20261215/toi/TIC279212407-toi.csv
+TIC 279982557,TESS,toi_fp,TOI-2097.01,data/blind/tess-blind-20261215/toi/TIC279982557-toi.csv
+TIC 279989567,TESS,toi_fp,TOI-2744.01,data/blind/tess-blind-20261215/toi/TIC279989567-toi.csv
+TIC 279999655,TESS,toi_fp,TOI-959.01,data/blind/tess-blind-20261215/toi/TIC279999655-toi.csv
+TIC 280212554,TESS,toi_fp,TOI-2743.01,data/blind/tess-blind-20261215/toi/TIC280212554-toi.csv
+TIC 284254253,TESS,toi_fp,TOI-3466.01,data/blind/tess-blind-20261215/toi/TIC284254253-toi.csv
+TIC 284528889,TESS,toi_fp,TOI-3999.01,data/blind/tess-blind-20261215/toi/TIC284528889-toi.csv
+TIC 284564230,TESS,toi_fp,TOI-2162.01,data/blind/tess-blind-20261215/toi/TIC284564230-toi.csv
+TIC 286561122,TESS,toi_fp,TOI-1658.01,data/blind/tess-blind-20261215/toi/TIC286561122-toi.csv
+TIC 287329267,TESS,toi_fp,TOI-595.01,data/blind/tess-blind-20261215/toi/TIC287329267-toi.csv
