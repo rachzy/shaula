@@ -29,6 +29,7 @@ data = [
 [project.scripts]
 shaula-extract-lk = "shaula.cli.extract_lk:main"
 shaula-extract-csv = "shaula.cli.extract_csv:main"
+shaula-extract-epw = "shaula.cli.extract_epw:main"
 shaula-data = "shaula.data_store:main"
 
 [dependency-groups]
