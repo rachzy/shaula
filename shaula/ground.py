@@ -165,16 +165,17 @@ def detrend_night(night: Night, ephemeris: Ephemeris) -> np.ndarray:
 
 
 def night_quality(night: Night, ephemeris: Ephemeris) -> dict:
-    """Coverage, baseline counts, scatter and expected SNR of one night.
+    """Coverage, baseline counts, noise and expected SNR of one night.
 
     ``coverage`` is the share of 21 instants across T14 that have a cadence
     within one median cadence. Expected SNR is the catalogue depth over the
-    out-of-transit scatter (1.4826 x MAD), times the square root of the points
-    in the central 80% of the transit. ``role`` is ``qualifying`` (coverage
-    >= 0.9, 5+ points either side, expected SNR >= 7.1), ``noise`` (the same
-    coverage and baseline, expected SNR < 3) or ``other``.
+    night's depth error from ``night_transit_statistics`` (detrended,
+    red-noise scaled): what the night could show, never what it shows.
+    ``role`` is ``qualifying`` (coverage >= 0.9, 5+ points either side,
+    expected SNR >= 7.1), ``noise`` (the same coverage and baseline, expected
+    SNR < 3) or ``other``.
     """
-    time, flux = night.time, night.flux
+    time = night.time
     duration = ephemeris.duration_days
     result = {
         "night": night.identifier,
@@ -186,6 +187,8 @@ def night_quality(night: Night, ephemeris: Ephemeris) -> dict:
         "n_post": 0,
         "n_in": 0,
         "scatter": float("nan"),
+        "beta": float("nan"),
+        "depth_error": float("nan"),
         "expected_snr": 0.0,
         "role": "other",
     }
@@ -195,19 +198,20 @@ def night_quality(night: Night, ephemeris: Ephemeris) -> dict:
     offset = _phase_offset(time, ephemeris)
     grid = np.linspace(-duration / 2.0, duration / 2.0, COVERAGE_GRID_POINTS)
     covered = [np.any(np.abs(offset - instant) < cadence) for instant in grid]
-    in_transit = np.abs(offset) < 0.4 * duration
-    oot = _out_of_transit(offset, duration)
-    baseline = flux[oot] if np.sum(oot) > 5 else flux
-    scatter = 1.4826 * float(np.median(np.abs(baseline - np.median(baseline))))
-    n_in = int(np.sum(in_transit))
-    expected = ephemeris.depth / scatter * math.sqrt(n_in) if scatter > 0 and n_in else 0.0
+    stats = night_transit_statistics(night, ephemeris)
+    error = stats["error"]
+    expected = (
+        ephemeris.depth / error if np.isfinite(error) and np.isfinite(ephemeris.depth) else 0.0
+    )
     result.update(
         cadence_min=cadence * 1440.0,
         coverage=float(np.mean(covered)),
         n_pre=int(np.sum(offset < -duration / 2.0)),
         n_post=int(np.sum(offset > duration / 2.0)),
-        n_in=n_in,
-        scatter=scatter,
+        n_in=int(np.sum(np.abs(offset) < 0.4 * duration)),
+        scatter=stats["scatter"],
+        beta=stats["beta"],
+        depth_error=error,
         expected_snr=float(expected),
     )
     full = (
