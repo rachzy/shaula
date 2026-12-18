@@ -192,3 +192,26 @@ def test_pack_writes_one_features_file_per_batch(extracted, tmp_path):
     data_store.pack(extracted, store)
     assert [p.name for p in features_dir.iterdir()] == ["kepler.parquet"]
     assert [p.name for p in (store / data_store.FILES_DIR).iterdir()] == ["kepler.parquet"]
+
+
+def test_pack_refuses_held_out_stars(extracted, tmp_path):
+    store = tmp_path / "store"
+    with pytest.raises(data_store.HoldoutStarError, match=r"tess-a/TIC9_20261110\.csv"):
+        data_store.pack(extracted, store, holdout=frozenset({"TIC9"}))
+    assert not store.exists()
+
+
+def test_pack_checks_the_holdout_list_only_for_the_training_store(extracted, tmp_path, monkeypatch):
+    monkeypatch.setattr(data_store, "holdout_stars", lambda: frozenset({"TIC9"}))
+    monkeypatch.setattr(data_store, "STORE_DIR", tmp_path / "store")
+    data_store.pack(extracted, tmp_path / "blind-store")  # a blind set's own store takes them
+    with pytest.raises(data_store.HoldoutStarError):
+        data_store.pack(extracted, tmp_path / "store")
+
+
+def test_pack_cli_reports_held_out_stars(extracted, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(data_store, "holdout_stars", lambda: frozenset({"KIC1"}))
+    monkeypatch.setattr(data_store, "STORE_DIR", tmp_path / "store")
+    argv = ["--extracted", str(extracted), "--store", str(tmp_path / "store"), "pack"]
+    assert data_store.main(argv) == 1
+    assert "held-out stars" in capsys.readouterr().err
