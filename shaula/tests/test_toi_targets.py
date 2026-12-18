@@ -188,6 +188,33 @@ def test_sampling_is_seeded_and_limited(tmp_path):
     ).empty
 
 
+def test_held_out_stars_are_never_selected(tmp_path):
+    targets = build_targets(
+        TOI_TABLE,
+        host_limit=None,
+        fp_limit=None,
+        min_planets=1,
+        seed=0,
+        toi_dir=tmp_path,
+        exclude=frozenset({200, 300}),
+    )
+    assert list(targets["target"]) == ["TIC 100", "TIC 400"]
+    assert not (tmp_path / "TIC200-toi.csv").exists()
+
+
+def test_main_skips_the_holdout_list(tmp_path):
+    holdout = tmp_path / "holdout.csv"
+    holdout.write_text("star,holdout_set\nTIC100,blind\n")
+    out = tmp_path / "t.csv"
+    code = build_targets_main(
+        ["--host-limit", "-1", "--fp-limit", "-1", "--toi-dir", str(tmp_path / "toi"),
+         "--out", str(out), "--holdout", str(holdout)],
+        fetch=lambda: TOI_TABLE,
+    )
+    assert code == 0
+    assert "TIC 100" not in set(pd.read_csv(out)["target"])
+
+
 def test_main_writes_a_target_list_the_batch_can_read(tmp_path):
     out = tmp_path / "targets" / "tess_targets.csv"
     code = build_targets_main(

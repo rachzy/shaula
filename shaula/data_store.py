@@ -45,6 +45,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .holdout import HoldoutStarError, holdout_stars, star_key
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXTRACTED_DIR = REPO_ROOT / "data" / "extracted"
 STORE_DIR = REPO_ROOT / "data" / "store"
@@ -300,11 +302,39 @@ def batch_file_name(batch: str) -> str:
     return batch.replace("/", "__") + ".parquet"
 
 
-def pack(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR) -> dict[str, int]:
-    """Write ``store`` from the files under ``extracted``; return counts by kind."""
+def _held_out_files(files: list[_ParsedFile], holdout: frozenset[str]) -> list[str]:
+    held = []
+    for parsed in files:
+        match = FEATURE_CSV.match(Path(parsed.path).name)
+        if match and star_key(match["star"]) in holdout:
+            held.append(parsed.path)
+    return held
+
+
+def pack(
+    extracted: Path = EXTRACTED_DIR,
+    store: Path = STORE_DIR,
+    holdout: frozenset[str] | None = None,
+) -> dict[str, int]:
+    """Write ``store`` from the files under ``extracted``; return counts by kind.
+
+    Refuses (``HoldoutStarError``) when a feature CSV belongs to a held-out
+    star. ``holdout`` defaults to ``data/targets/holdout_stars.csv`` for the
+    training store ``data/store`` and to none for any other store, such as a
+    blind set's own.
+    """
     files = _scan(extracted)
     if not files:
         raise FileNotFoundError(f"no files under {extracted}")
+    if holdout is None:
+        holdout = holdout_stars() if store.resolve() == STORE_DIR.resolve() else frozenset()
+    held = _held_out_files(files, holdout)
+    if held:
+        raise HoldoutStarError(
+            f"{len(held)} file(s) under {extracted} belong to held-out stars "
+            f"(data/targets/holdout_stars.csv), e.g. {held[:3]}: blind test stars must "
+            "never enter data/store. Move them out and pack again."
+        )
     features, manifest = _store_frames(files)
     originals = {f.path: (f.raw if f.raw is not None else _write_csv(f.frame)) for f in files}
 
@@ -455,7 +485,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         return _run(args)
-    except FileExistsError as error:
+    except (FileExistsError, HoldoutStarError) as error:
         print(error, file=sys.stderr)
         return 1
 

@@ -30,7 +30,9 @@ Two groups of stars are selected:
 - ``confirmed_host``: stars with at least ``--min-planets`` ``CP``/``KP`` TOIs.
 - ``toi_fp``: stars with at least one ``FA`` or ``FP`` TOI and no planet.
 
-Both are seeded random samples when a limit is given. Targets are written as
+Both are seeded random samples when a limit is given. Stars in
+``data/targets/holdout_stars.csv`` (sealed blind test sets, ``shaula.holdout``)
+are never selected; ``--holdout`` points at another list. Targets are written as
 ``TIC <tid>``, which MAST resolves without a name lookup. The TOI table does
 not say which stars have 2-minute SPOC light curves, so some targets may have
 none; the extraction reports those and moves on.
@@ -51,6 +53,7 @@ from urllib.parse import urlencode
 import numpy as np
 import pandas as pd
 
+from ..holdout import HOLDOUT_PATH, holdout_tids
 from .build_koi_targets import TARGET_COLUMNS, portable_path
 from .get_literature_data import (
     CONFIRMED_COLUMNS,
@@ -188,16 +191,21 @@ def build_targets(
     min_planets: int,
     seed: int,
     toi_dir: Path,
+    exclude: frozenset[int] = frozenset(),
 ) -> pd.DataFrame:
-    """Write one reference CSV per selected star and return the target list."""
+    """Write one reference CSV per selected star and return the target list.
+
+    ``exclude`` holds TIC ids that must never be selected (held-out stars);
+    they are removed before sampling.
+    """
     toi_dir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
+    hosts = [tid for tid in planet_host_tids(toi, min_planets) if tid not in exclude]
+    false = [tid for tid in false_positive_tids(toi) if tid not in exclude]
     selected = [
-        (tid, GROUP_CONFIRMED_HOST)
-        for tid in _sample(planet_host_tids(toi, min_planets), host_limit, rng)
+        (tid, GROUP_CONFIRMED_HOST) for tid in _sample(hosts, host_limit, rng)
     ] + [
-        (tid, GROUP_TOI_FALSE_POSITIVE)
-        for tid in _sample(false_positive_tids(toi), fp_limit, rng)
+        (tid, GROUP_TOI_FALSE_POSITIVE) for tid in _sample(false, fp_limit, rng)
     ]
 
     tids = toi["tid"].astype(int)
@@ -245,6 +253,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=0, help="Sampling seed (default: 0)")
     parser.add_argument("--toi-dir", type=Path, default=DEFAULT_TOI_DIR)
     parser.add_argument("--out", type=Path, default=DEFAULT_TARGETS_PATH)
+    parser.add_argument(
+        "--holdout",
+        type=Path,
+        default=HOLDOUT_PATH,
+        help="Stars never to select (default: data/targets/holdout_stars.csv)",
+    )
     return parser.parse_args(argv)
 
 
@@ -267,6 +281,7 @@ def main(
         min_planets=args.min_planets,
         seed=args.seed,
         toi_dir=args.toi_dir,
+        exclude=holdout_tids(args.holdout),
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     targets.to_csv(args.out, index=False)

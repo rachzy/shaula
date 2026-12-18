@@ -67,6 +67,15 @@ difference-based fix such as `fix_short_transit_depth` is never applied twice.
 The scripts that read or write `data/extracted` stop with a hint when that tree
 is empty but a store exists: a batch run into it would redo every star.
 
+### Held-out stars
+
+`pack` refuses, and changes nothing, when `data/extracted` holds a feature CSV
+of a star listed in `data/targets/holdout_stars.csv`: those stars belong to a
+sealed blind test set and must never be in training data. Move their CSVs out
+and pack again. A blind set keeps its own store on its own branch (for example
+`data/blind/tess-blind-20261215/store` on `blind/tess-blind-20261215`), packed
+with `--extracted` and `--store`; the check only applies to `data/store`.
+
 ### Two people at once
 
 Writers on different batches change different files, so their commits merge
