@@ -6,12 +6,13 @@
 
 ```bash
 uv sync                              # install (default groups include pyarrow for data/store)
-uv run pytest                        # tests: 459 passed, 25 subtests
+uv run pytest                        # tests: 468 passed, 25 subtests
 uv run ruff check <paths>            # lint only the files you touch
 ```
 
 - `uv run ruff check shaula` is configured but **exits non-zero: it currently reports 116 errors**. This is style debt in code that predates packaging (line length, nested `with`, import order, ambiguous Unicode), concentrated in `shaula/detrend_and_period.py`. New code must be clean. Never run `--fix` across the package.
 - **Feature CSVs are not in git.** `data/extracted/` is gitignored; git tracks `data/store/` instead (`features/<batch>.parquet` and `files/<batch>.parquet`, 4.8 MB, one pair per batch folder). Before any script that reads or writes `data/extracted`: `uv run shaula-data unpack`. After: `uv run shaula-data pack`, then `git add data/store` and commit. `pack` refuses unless every file round-trips byte-for-byte; done lists travel with the CSVs. Same-batch merge conflicts and the full workflow: `docs/data.md`. Rewriting git history to drop the old CSVs is a separate step Henrique has not asked for.
+- **Held-out stars.** `data/targets/holdout_stars.csv` lists stars sealed in a blind test set (450 TESS stars of Fang's `tess-blind-20261215`, data on branch `blind/tess-blind-20261215` only). They must never reach training: `build_toi_targets` never samples them and `shaula-data pack` refuses to write them into `data/store` (`shaula/holdout.py`). Never merge a `blind/*` branch into `main`. Hand-written target lists are not checked until `pack`.
 - Tests live in `shaula/tests/`. Older ones are `unittest.TestCase` classes run under pytest; the `api` tests are plain pytest functions.
 - One third-party `UserWarning` from lightkurve/oktopus fires on any import of the package. It is not a regression.
 - `python -m shaula.scripts.add_eb_checks <dir> --workers N` fills the EB check columns into older feature CSVs via `extract_feats.measure_eb_checks`: it detrends around each row's ephemeris with `detrend_with_bls_mask(..., fixed_ephemeris=True)` (no search, no refit) and gaps the CSV's other accepted rows. Inverted CSVs get the `data/koi` cut and flip first. Existing cells are kept byte-for-byte.
