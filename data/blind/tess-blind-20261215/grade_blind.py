@@ -9,6 +9,10 @@ from pathlib import Path
 import pandas as pd
 
 pred = pd.read_csv(sys.argv[1])
+# Stars with a TOI that has no period cannot be matched; dropped before scoring (rule set 2026-12-15).
+excl = Path(__file__).with_name("excluded_stars.csv")
+if excl.exists():
+    pred = pred[~pred["star_id"].astype(str).isin(set(pd.read_csv(excl).star_id))].reset_index(drop=True)
 out = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(".")
 flag = pred["prediction"].astype(str).str.upper().eq("POTENTIAL")
 lab = pred["candidate_label"].astype(str)
