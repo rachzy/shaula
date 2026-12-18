@@ -196,3 +196,27 @@ def test_cli_writes_target_noise_and_index(tmp_path):
     assert (out / "noise" / "toy_b-3_20261218.csv").exists()
     index = pd.read_csv(out / "index.csv", dtype=str)
     assert index.loc[index["kind"] == "target", "nights"].iloc[0] == "1 2"
+
+
+@pytest.mark.parametrize("half_night", [0.09, 0.07])
+def test_depth_holds_on_short_nights(tmp_path, half_night):
+    """A 2.4 h transit on 3.4 h nights keeps its depth (it read 0.07 of it
+    when measured on 29.4-minute bins), and odd/even and stability use the
+    nights' own depths."""
+    nights = [
+        ground.read_epw_night(
+            _write_night(
+                tmp_path,
+                "toy_b",
+                str(i),
+                _night_rows(epoch, seed=20 + i, start=-half_night, end=half_night),
+            )
+        )
+        for i, epoch in enumerate((0, 7, 30, 101, 102, 150))
+    ]
+    row = ground.extract_at_ephemeris(nights, EPHEMERIS, ground.star_from_priors(5700, 4.44, 1.0))
+    assert row["depth_mean_per_transit"] == pytest.approx(DEPTH, rel=0.05)
+    assert row["depth_stability"] < 0.2
+    assert row["odd_even_depth_ratio"] == pytest.approx(1.0, abs=0.1)
+    assert np.isfinite(row["acf_lag_1h"])
+    assert all(np.isnan(row[f"acf_lag_{h}h"]) for h in (3, 6, 12, 24))

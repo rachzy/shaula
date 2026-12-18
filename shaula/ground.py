@@ -314,7 +314,90 @@ def night_transit_statistics(night: Night, ephemeris: Ephemeris) -> dict:
     return result
 
 
-def ground_detection_statistics(nights, ephemeris: Ephemeris) -> dict:
+def night_depth(night: Night, ephemeris: Ephemeris) -> float:
+    """Transit depth of one detrended night at native cadence.
+
+    The pipeline's own rule (``per_trans_stat.per_transit_stats_simple``):
+    out-of-transit median minus the median of the central half of the
+    transit. The baseline is the night's points beyond 0.6 T14, as in the
+    night fit. NaN without 3 points in each.
+
+    The feature-cadence measurement is not used on ground rows: a 4-hour
+    night binned to 29.4 minutes keeps too few out-of-transit bins, so
+    ``per_transit_stats_simple`` falls back to a baseline that includes the
+    transit (a 2.4 h transit read 0.53 of its depth on 3.6 h nights, 0.07 on
+    3.4 h nights).
+    """
+    flux = detrend_night(night, ephemeris)
+    offset = _phase_offset(night.time, ephemeris)
+    duration = ephemeris.duration_days
+    oot = _out_of_transit(offset, duration)
+    central = np.abs(offset) < duration / 4.0
+    if np.sum(oot) < 3 or np.sum(central) < 3:
+        return float("nan")
+    return float(np.median(flux[oot]) - np.median(flux[central]))
+
+
+def ground_depth_features(nights, ephemeris: Ephemeris) -> dict:
+    """Depth columns from each night's own depth (``night_depth``).
+
+    ``depth_mean_per_transit`` and ``depth_std_per_transit`` are the mean and
+    std over nights, ``depth_stability`` their ratio (0 for one night, as in
+    ``folded_binned_metrics``), and ``odd_even_depth_ratio`` the mean depth of
+    odd epochs over even ones (NaN unless both have a night).
+    """
+    depths, parity = [], []
+    for night in nights:
+        depth = night_depth(night, ephemeris)
+        if not np.isfinite(depth) or not night.time.size:
+            continue
+        epoch = np.round((np.median(night.time) - ephemeris.t0) / ephemeris.period)
+        depths.append(depth)
+        parity.append(int(epoch) % 2)
+    nan = float("nan")
+    if not depths:
+        return {
+            "depth_mean_per_transit": nan,
+            "depth_std_per_transit": nan,
+            "depth_stability": nan,
+            "odd_even_depth_ratio": nan,
+        }
+    depths, parity = np.asarray(depths), np.asarray(parity)
+    mean = float(np.mean(depths))
+    stability = float(np.std(depths) / mean) if mean != 0 else nan
+    if depths.size == 1:
+        stability = 0.0
+    odd, even = depths[parity == 1], depths[parity == 0]
+    ratio = (
+        float(np.mean(odd) / np.mean(even))
+        if odd.size and even.size and np.mean(even) != 0
+        else nan
+    )
+    return {
+        "depth_mean_per_transit": mean,
+        "depth_std_per_transit": float(np.std(depths)),
+        "depth_stability": stability,
+        "odd_even_depth_ratio": ratio,
+    }
+
+
+ACF_LAG_HOURS = (1, 3, 6, 12, 24)
+
+
+def ground_acf_mask(nights) -> dict:
+    """NaN for every ``acf_lag_<h>h`` column longer than half a night.
+
+    The ACF is taken over the stitched series by sample index, so a lag pairs
+    points from different nights, days apart, wherever it crosses a night's
+    end; past half the median night span most pairs do. On 3.8-hour nights
+    only ``acf_lag_1h`` is kept.
+    """
+    spans = [np.ptp(night.time) * 24.0 for night in nights if night.time.size]
+    span = float(np.median(spans)) if spans else 0.0
+    return {f"acf_lag_{hours}h": float("nan") for hours in ACF_LAG_HOURS if hours > span / 2.0}
+
+
+def ground_detection_statistics(nights, ephemeris: Ephemeris, depth_override=None) -> dict:
     """SES, MES, CDPP and SNR columns for ground nights at a known ephemeris.
 
     The pipeline's noise model (``cdpp.duration_matched_statistics``) needs
@@ -324,7 +407,9 @@ def ground_detection_statistics(nights, ephemeris: Ephemeris) -> dict:
     inverse-variance combination, sum(d / e^2) / sqrt(sum(1 / e^2)), the same
     sum N / sqrt(sum D) form as ``compute_SES_MES`` with no phase scan
     (``max_mes`` = ``MES``). CDPP at 3, 6 and 12 h is the median red-noise-
-    scaled point scatter averaged down to that window, in ppm. Training rows
+    scaled point scatter averaged down to that window, in ppm. ``snr_global``
+    is ``depth_override`` (the row's depth), else the mean night depth, over
+    that noise at T14. Training rows
     made from other light curves for a ground model must be measured with this
     same function.
     """
@@ -359,7 +444,7 @@ def ground_detection_statistics(nights, ephemeris: Ephemeris) -> dict:
         columns[f"cdpp_{hours}h"] = float(np.median(noise_per_point / np.sqrt(points)) * 1e6)
     t14_points = ephemeris.duration_days / cadence
     cdpp_t14 = float(np.median(noise_per_point / np.sqrt(t14_points)))
-    mean_depth = float(np.mean(depth))
+    mean_depth = float(np.mean(depth)) if depth_override is None else float(depth_override)
     columns.update(
         SES_mean=float(np.mean(ses)),
         SES_std=float(np.std(ses)),
@@ -380,9 +465,11 @@ def extract_at_ephemeris(nights, ephemeris: Ephemeris, star=None) -> dict:
     (``stitch_nights``), then measured with the TESS profile at the given
     period, epoch and T14, so shape and depth features come from 29.4-minute
     bins like TESS rows. The detection statistics are replaced by
-    ``ground_detection_statistics``. Columns a few hours per night cannot
-    support (secondary eclipse, odd/even, phase curve, long ACF lags) are
-    NaN; centroid and crowding columns are always NaN. ``star``
+    ``ground_detection_statistics`` and the depth columns by
+    ``ground_depth_features`` (each night's depth at native cadence). Columns
+    a few hours per night cannot support (secondary eclipse, odd/even
+    significance, phase curve, ACF lags as long as a night) are NaN; centroid
+    and crowding columns are always NaN. ``star``
     (``star_from_priors``) fills radius, orbit and stellar-density columns.
     """
     nights = list(nights)
@@ -401,7 +488,13 @@ def extract_at_ephemeris(nights, ephemeris: Ephemeris, star=None) -> dict:
         fixed_ephemeris=True,
     )
     row = dict(feats)
-    row.update(ground_detection_statistics(nights, ephemeris))
+    row.update(ground_depth_features(nights, ephemeris))
+    row.update(ground_acf_mask(nights))
+    row.update(
+        ground_detection_statistics(
+            nights, ephemeris, depth_override=row["depth_mean_per_transit"]
+        )
+    )
     row.update(secondary_limit_features(row))
     row.update(phase_curve_rows(time, flux, [row])[0])
     if star is not None:
