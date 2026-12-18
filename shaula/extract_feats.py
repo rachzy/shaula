@@ -199,6 +199,7 @@ def _extract_single_candidate_from_arrays(
     gap_mask=None,
     dealias=True,
     search_profile=None,
+    fixed_ephemeris=False,
 ):
     """Search and measure one candidate on the supplied light curve.
 
@@ -206,6 +207,11 @@ def _extract_single_candidate_from_arrays(
     full series is still passed to the noise model alongside the mask, rather
     than sliced down to the surviving cadences, so the removed windows do not
     read as data gaps and fragment its segments.
+
+    ``fixed_ephemeris=True`` measures ``candidate_hint`` exactly as given: the
+    detrend does no search or refit (``detrend_with_bls_mask``) and the MES
+    duration audit is skipped, so the row's period, epoch and T14 are the
+    hint's. For light curves whose ephemeris is already known (``ground``).
     """
     start_time = time.time()
     print("Starting feature extraction from arrays...")
@@ -239,6 +245,7 @@ def _extract_single_candidate_from_arrays(
         candidate_hint=candidate_hint,
         exclude_mask=gap_arr,
         dealias=dealias,
+        fixed_ephemeris=fixed_ephemeris,
         min_transit_events=search_profile.min_transit_events,
         period_baseline=search_profile.period_baseline,
     )
@@ -289,7 +296,7 @@ def _extract_single_candidate_from_arrays(
             "statistics at the native cadence"
         )
 
-    audited = _mes_optimal_duration(
+    audited = duration_days if fixed_ephemeris else _mes_optimal_duration(
         stat_time,
         stat_flux,
         period,
