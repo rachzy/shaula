@@ -458,6 +458,8 @@
   "toi/TIC97735908-toi.csv": "c6f1ececb328ddfdfd6aa21676256aada006dc3076d3b25f5a79ee7c7ef52c80",
   "toi/TIC97921547-toi.csv": "58a5b4001bd67e6665d5242e7e7b23f224f3efec5b9235b6085a432cc79ed27e",
   "toi/TIC9828416-toi.csv": "6dfb6220c8cac444d21668260085ff7ec2db4c0cab5aae90bfb412677303462b",
-  "toi_snapshot_20261215.csv": "9dafdab5de53e8e426cb86056b17e684031195781c405fca52b8bdcd6ef0a91e"
+  "toi_snapshot_20261215.csv": "9dafdab5de53e8e426cb86056b17e684031195781c405fca52b8bdcd6ef0a91e",
+  "grade_blind.py": "a729cee84e5d3c1b4849d60ecea61b1d4ccd66985abd8c7aab630bc800a7f488",
+  "excluded_stars.csv": "1fb11f328029e0fe22a04da419769ecefbaff1497f879ba7b1c2bf475143a332"
  }
 }
