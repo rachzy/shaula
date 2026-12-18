@@ -15,7 +15,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .ephemeris import align_catalog_epoch
+from .ephemeris import (
+    _mission_from_target,
+    align_catalog_epoch,
+    harmonic_epoch_residual,
+    mission_time,
+)
 from .target_names import host_star_name
 
 # Columns where a large mismatch is often expected (different conventions / units).
@@ -36,6 +41,14 @@ PERIOD_MATCH_TOLERANCE = 0.02
 # planet as missed and the alias as an unrelated false positive.
 ALIAS_MAX_NUMERATOR = 5
 ALIAS_MAX_DENOMINATOR = 5
+# A row "lines up" with the reference when its epoch falls within this many
+# reference transit durations of a time both would transit (see
+# ``ephemeris.harmonic_epoch_residual``), and never tighter than the floor.
+# On the TESS training rows (Shaula main b097c01) 95.7% of direct period
+# matches passed against a 5% chance rate, and 50% of alias matches against
+# 10%: a period match alone at a ratio like 3P/5 is close to a coin toss.
+EPOCH_MATCH_TOLERANCE_DURATIONS = 1.0
+EPOCH_MATCH_MIN_TOLERANCE_HOURS = 1.0
 
 # ``detection_status`` values that represent something the pipeline actually
 # reported as a transit (see ``extract_feats.DETECTION_STATUS_*``). Rows carrying
@@ -123,6 +136,31 @@ def _ratio_label(ratio: Fraction) -> str:
     return f"{numerator}P/{denominator}"
 
 
+def parse_ratio_label(label: str) -> Fraction | None:
+    """Inverse of :func:`_ratio_label`: ``direct``, ``2P``, ``P/3``, ``3P/5``.
+
+    A plain number (the measured ratio ``relabel_unmatched`` writes) is read
+    as the nearest ratio with numerator and denominator up to 5.
+    """
+    text = str(label).strip()
+    if text == "direct":
+        return Fraction(1)
+    try:
+        value = float(text)
+    except ValueError:
+        value = float("nan")
+    if np.isfinite(value) and value > 0:
+        return Fraction(value).limit_denominator(ALIAS_MAX_DENOMINATOR)
+    numerator, _, denominator = text.partition("/")
+    if not numerator.endswith("P"):
+        return None
+    numerator = numerator[:-1] or "1"
+    denominator = denominator or "1"
+    if not (numerator.isdigit() and denominator.isdigit()) or int(denominator) == 0:
+        return None
+    return Fraction(int(numerator), int(denominator))
+
+
 def _period_column(rows: pd.DataFrame) -> np.ndarray:
     if "period_days" not in rows.columns:
         return np.full(len(rows), np.nan)
@@ -137,11 +175,70 @@ def _row_label(rows: pd.DataFrame, index: int, fallback: str) -> str:
     return fallback
 
 
+def _float_column(rows: pd.DataFrame, column: str) -> np.ndarray:
+    if column not in rows.columns:
+        return np.full(len(rows), np.nan)
+    return pd.to_numeric(rows[column], errors="coerce").to_numpy(dtype=float)
+
+
+def _reference_mission(reference: pd.Series) -> str | None:
+    """Mission whose time base a reference row's epoch converts to."""
+    catalog = reference.get("catalog")
+    if isinstance(catalog, str) and catalog.strip().lower() == "toi":
+        return "tess"
+    if isinstance(catalog, str) and catalog.strip().lower() == "koi":
+        return "kepler"
+    target = reference.get("target")
+    return _mission_from_target(target) if isinstance(target, str) else None
+
+
+def epoch_check(
+    epoch: float,
+    duration_days: float,
+    reference_epoch: float,
+    reference_period: float,
+    reference_duration_days: float,
+    ratio: Fraction,
+    mission: str | None,
+) -> tuple[float, bool | None]:
+    """Residual in hours to a shared transit, and whether it is within tolerance.
+
+    The tolerance is the reference T14 (the extracted one when the reference
+    has none), floored at ``EPOCH_MATCH_MIN_TOLERANCE_HOURS``.
+    """
+    if not (np.isfinite(epoch) and np.isfinite(reference_epoch)):
+        return float("nan"), None
+    if mission is None and (abs(epoch) > 1_000_000.0) != (
+        abs(reference_epoch) > 1_000_000.0
+    ):
+        # One is a full Julian date, the other reduced by an unknown offset.
+        return float("nan"), None
+    residual_days = harmonic_epoch_residual(
+        mission_time(epoch, mission),
+        mission_time(reference_epoch, mission),
+        reference_period,
+        ratio.denominator,
+    )
+    if not np.isfinite(residual_days):
+        return float("nan"), None
+    duration = reference_duration_days
+    if not (np.isfinite(duration) and duration > 0):
+        duration = duration_days
+    if not (np.isfinite(duration) and duration > 0):
+        duration = 0.0
+    tolerance_days = max(
+        EPOCH_MATCH_TOLERANCE_DURATIONS * duration,
+        EPOCH_MATCH_MIN_TOLERANCE_HOURS / 24.0,
+    )
+    return 24.0 * residual_days, bool(abs(residual_days) <= tolerance_days)
+
+
 def match_candidate_rows(
     extracted_rows: pd.DataFrame,
     confirmed_rows: pd.DataFrame,
     *,
     tolerance: float = PERIOD_MATCH_TOLERANCE,
+    mission: str | None = None,
 ) -> list[dict]:
     """Pair extracted and confirmed candidates by orbital period.
 
@@ -155,10 +252,27 @@ def match_candidate_rows(
     ``direct`` (same period), ``alias`` (a small integer ratio of it),
     ``missed`` (confirmed planet with no extracted counterpart) or ``extra``
     (extracted candidate matching nothing, i.e. a likely false positive).
+
+    A pairing also records whether the two ephemerides share transits:
+    ``epoch_residual_hours`` is the signed distance from the extracted epoch
+    to the nearest time both would transit, and ``epoch_consistent`` is
+    ``True`` within max(reference T14, 1 h), ``False`` beyond it and ``None``
+    when either epoch is missing. A pairing shown inconsistent yields to every
+    other pairing of either row. ``mission`` names the time base the
+    extracted epochs are in (``Kepler``/``K2`` BKJD, ``TESS`` BTJD); without it
+    each reference row's ``catalog`` or target name decides.
     """
     extracted_periods = _period_column(extracted_rows)
     confirmed_periods = _period_column(confirmed_rows)
     ratios = _alias_ratios()
+    extracted_epochs = _float_column(extracted_rows, "t0")
+    extracted_durations = _float_column(extracted_rows, "duration_days")
+    confirmed_epochs = _float_column(confirmed_rows, "t0")
+    confirmed_durations = _float_column(confirmed_rows, "duration_days")
+    confirmed_missions = [
+        mission or _reference_mission(confirmed_rows.iloc[index])
+        for index in range(len(confirmed_rows))
+    ]
 
     pairings = []
     for extracted_index, extracted_period in enumerate(extracted_periods):
@@ -174,22 +288,45 @@ def match_candidate_rows(
                     continue
                 # Ratios are ordered simplest-first and are spaced far wider
                 # than the tolerance, so the first hit is the only hit.
+                residual_hours, consistent = epoch_check(
+                    extracted_epochs[extracted_index],
+                    extracted_durations[extracted_index],
+                    confirmed_epochs[confirmed_index],
+                    confirmed_period,
+                    confirmed_durations[confirmed_index],
+                    ratio,
+                    confirmed_missions[confirmed_index],
+                )
                 pairings.append(
                     (
+                        # A pairing whose transits are shown not to line up
+                        # yields to any other claim on either row.
+                        1 if consistent is False else 0,
                         0 if ratio == 1 else 1,
                         relative,
                         extracted_index,
                         confirmed_index,
                         ratio,
+                        residual_hours,
+                        consistent,
                     )
                 )
                 break
-    pairings.sort()
+    pairings.sort(key=lambda pairing: pairing[:5])
 
     matches: list[dict] = []
     claimed_extracted: set[int] = set()
     claimed_confirmed: set[int] = set()
-    for _priority, relative, extracted_index, confirmed_index, ratio in pairings:
+    for (
+        _epoch_rank,
+        _priority,
+        relative,
+        extracted_index,
+        confirmed_index,
+        ratio,
+        residual_hours,
+        consistent,
+    ) in pairings:
         if extracted_index in claimed_extracted or confirmed_index in claimed_confirmed:
             continue
         claimed_extracted.add(extracted_index)
@@ -207,6 +344,8 @@ def match_candidate_rows(
                 ),
                 "extracted_period": float(extracted_periods[extracted_index]),
                 "confirmed_period": float(confirmed_periods[confirmed_index]),
+                "epoch_residual_hours": residual_hours,
+                "epoch_consistent": consistent,
             }
         )
 

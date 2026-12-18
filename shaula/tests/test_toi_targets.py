@@ -59,7 +59,8 @@ def _reference(tid):
 
 
 def _label(period, tid):
-    rows = [{"period_days": period, "t0": 1.0, "duration_days": 0.1}]
+    # On a transit of every TOI above (pl_tranmid 2459000.5 is BTJD 2000.5).
+    rows = [{"period_days": period, "t0": 2000.5, "duration_days": 0.1}]
     return label_candidate_rows(rows, _reference(tid))[0]
 
 

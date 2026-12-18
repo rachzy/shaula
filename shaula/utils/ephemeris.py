@@ -51,7 +51,8 @@ def _mission_from_target(target: str | None) -> str | None:
     if target is None:
         return None
     name = str(target).strip().casefold()
-    if name.startswith(("kepler", "koi", "kic")):
+    # ``K00959.01`` is how the KOI table names a Kepler object of interest.
+    if name.startswith(("kepler", "koi", "kic", "k0")):
         return "kepler"
     if name.startswith(("k2", "epic")):
         return "k2"
@@ -95,3 +96,41 @@ def align_catalog_epoch(
 
     delta = epoch_phase_offset(catalog_epoch, data_epoch, period)
     return float(data_epoch + delta)
+
+
+def mission_time(epoch: float, mission: str | None) -> float:
+    """Express ``epoch`` in the mission's reduced time base (BKJD or BTJD).
+
+    A full Julian date is reduced by the mission's offset; a value that is
+    already reduced, or a mission without a known offset, is returned as is.
+    """
+    epoch = float(epoch)
+    offset = MISSION_TIME_OFFSETS.get(str(mission).casefold()) if mission else None
+    if offset is not None and abs(epoch) > 1_000_000.0:
+        return epoch - offset
+    return epoch
+
+
+def harmonic_epoch_residual(
+    epoch: float,
+    reference_epoch: float,
+    reference_period: float,
+    ratio_denominator: int = 1,
+) -> float:
+    """Days from ``epoch`` to the nearest time both signals transit.
+
+    A signal at ``n/m`` times the reference period (``n``, ``m`` coprime)
+    shares transits with the reference only if its epoch falls on a multiple
+    of ``P_ref / m`` from the reference epoch, whatever ``n`` is. Both epochs
+    must be in the same time base (see :func:`mission_time`). Signed, NaN for
+    missing inputs.
+    """
+    reference_period = float(reference_period)
+    if not (
+        np.isfinite(reference_period)
+        and reference_period > 0
+        and int(ratio_denominator) >= 1
+    ):
+        return float("nan")
+    spacing = reference_period / int(ratio_denominator)
+    return epoch_phase_offset(epoch, reference_epoch, spacing)

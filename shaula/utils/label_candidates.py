@@ -9,8 +9,10 @@ the recovered features are any good.
 
 from __future__ import annotations
 
+from fractions import Fraction
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from .compare_extracted_confirmed import (
@@ -27,6 +29,23 @@ LABEL_COLUMNS = (
     "matched_target",
     "matched_period_ratio",
     "fp_source",
+    "epoch_residual_hours",
+    "epoch_check",
+)
+
+# ``epoch_check`` values: the row's epoch does or does not fall on a transit
+# it shares with the reference it matched (``match_candidate_rows``); empty
+# when either epoch is missing or the row matched nothing.
+EPOCH_CHECK_PASS = "pass"
+EPOCH_CHECK_FAIL = "fail"
+
+# Period ratios a CONFIRMED label accepts without an epoch check: the ones the
+# search itself tries (``extract_feats.HARMONIC_TRIAL_FACTORS``). The matcher
+# pairs every n/m up to 5/5, 24 windows each 4% wide, so a spurious row on a
+# planet host lands in one by chance about a third of the time; at 3P/5 or
+# 5P/3 only a shared transit makes it the planet (Fang, 2026-12-18).
+UNCHECKED_CONFIRMED_RATIOS = frozenset(
+    {Fraction(1), Fraction(2), Fraction(3), Fraction(1, 2), Fraction(1, 3)}
 )
 
 # Reference tables may carry every KOI of a star, not only its planets. A
@@ -84,6 +103,7 @@ def label_candidate_rows(
     confirmed_rows=None,
     *,
     tolerance: float = PERIOD_MATCH_TOLERANCE,
+    mission: str | None = None,
 ) -> list[dict]:
     """Stamp ``candidate_label`` on every row, in the caller's original order.
 
@@ -111,6 +131,16 @@ def label_candidate_rows(
     which ratio it was, so callers that want strict period agreement can filter
     on ``direct``. Each confirmed planet is claimed at most once, so a second
     row landing on an already-claimed planet is labelled ``FALSE-POSITIVE``.
+
+    A period match is not enough for ``CONFIRMED``: the row's ``t0`` must also
+    fall on a transit it shares with the planet (``epoch_check`` ``pass``,
+    residual in ``epoch_residual_hours``). A row that matches the period but
+    not the transit times is ``UNKNOWN``, not ``FALSE-POSITIVE``, since a stale
+    catalogue ephemeris or TTVs fail the check too. Without an epoch on either
+    side the check is skipped, and only the ratios in
+    ``UNCHECKED_CONFIRMED_RATIOS`` stay ``CONFIRMED``. ``mission`` names the
+    rows' time base; see :func:`match_candidate_rows`. False-positive labels
+    are not affected by the check.
     """
     labelled = [dict(row) for row in rows]
     if not labelled:
@@ -124,13 +154,17 @@ def label_candidate_rows(
         row["matched_target"] = ""
         row["matched_period_ratio"] = ""
         row["fp_source"] = "" if confirmed is None else FP_SOURCE_UNMATCHED
+        row["epoch_residual_hours"] = np.nan
+        row["epoch_check"] = ""
     if confirmed is None:
         return labelled
 
     # Built without reordering, so match_candidate_rows' positional indices
     # address the same rows the caller handed in.
     extracted = pd.DataFrame(labelled)
-    for match in match_candidate_rows(extracted, confirmed, tolerance=tolerance):
+    for match in match_candidate_rows(
+        extracted, confirmed, tolerance=tolerance, mission=mission
+    ):
         if match["kind"] not in ("direct", "alias"):
             continue
         row = labelled[match["extracted_index"]]
@@ -138,11 +172,37 @@ def label_candidate_rows(
         label, fp_source = _reference_label(
             reference, direct=match["kind"] == "direct"
         )
+        consistent = match["epoch_consistent"]
+        label = epoch_checked_label(
+            label, consistent, Fraction(match["ratio"]).limit_denominator(10)
+        )
+        row["epoch_residual_hours"] = match["epoch_residual_hours"]
+        row["epoch_check"] = epoch_check_value(consistent)
         row["candidate_label"] = label
         row["matched_target"] = match["target"] or ""
         row["matched_period_ratio"] = match["ratio_label"]
         row["fp_source"] = fp_source
     return labelled
+
+
+def epoch_checked_label(label: str, consistent: bool | None, ratio: Fraction) -> str:
+    """``CONFIRMED`` only when the epochs line up, or cannot be compared at a
+    ratio in ``UNCHECKED_CONFIRMED_RATIOS``; ``UNKNOWN`` otherwise. Other
+    labels pass through."""
+    if label != CANDIDATE_LABEL_CONFIRMED:
+        return label
+    if consistent is False:
+        return CANDIDATE_LABEL_UNKNOWN
+    if consistent is None and ratio not in UNCHECKED_CONFIRMED_RATIOS:
+        return CANDIDATE_LABEL_UNKNOWN
+    return label
+
+
+def epoch_check_value(consistent: bool | None) -> str:
+    """The ``epoch_check`` cell for a pairing's ``epoch_consistent``."""
+    if consistent is None:
+        return ""
+    return EPOCH_CHECK_PASS if consistent else EPOCH_CHECK_FAIL
 
 
 def _reference_label(reference, *, direct: bool = False) -> tuple[str, str]:
