@@ -1,2 +1,8 @@
 2026-12-19T03:06:27 fold3 start, 46 stars, 4 workers
 2026-12-19T04:01:12 normal attempt 1: ok 29, skipped 0, failed 17 ['TIC 10827386', 'TIC 114103136', 'TIC 141227133', 'TIC 148497855', 'TIC 159160230', 'TIC 281837575', 'TIC 288185138', 'TIC 350332997', 'TIC 357536526', 'TIC 366804698', 'TIC 369455629', 'TIC 385105624', 'TIC 393633044', 'TIC 403288821', 'TIC 452006073', 'TIC 89759617', 'TIC 95129101']
+2026-12-19T05:04:07 fold3 start, 46 stars, 4 workers
+2026-12-19T05:33:52 normal attempt 1: ok 15, skipped 29, failed 2 ['TIC 281837575', 'TIC 95129101']
+2026-12-19T05:49:00 normal attempt 2: ok 2, skipped 44, failed 0 []
+2026-12-19T06:46:34 inverted attempt 1: ok 45, skipped 0, failed 1 ['TIC 159160230']
+2026-12-19T06:47:18 inverted attempt 2: ok 1, skipped 45, failed 0 []
+2026-12-19T06:47:18 fold3 done
