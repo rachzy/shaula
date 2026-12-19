@@ -1,0 +1,5 @@
+2026-12-19T06:47:21 fold4 start, 44 stars, 4 workers
+2026-12-19T08:03:12 normal attempt 1: ok 39, skipped 0, failed 5 ['TIC 332660150', 'TIC 333674399', 'TIC 353475866', 'TIC 368435330', 'TIC 428679607']
+2026-12-19T08:21:04 normal attempt 2: ok 5, skipped 39, failed 0 []
+2026-12-19T09:19:17 inverted attempt 1: ok 44, skipped 0, failed 0 []
+2026-12-19T09:19:17 fold4 done
