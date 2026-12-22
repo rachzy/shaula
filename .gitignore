@@ -57,3 +57,10 @@ experiments/*/results/
 # Feature CSVs live in data/store as Parquet; see docs/data.md
 /data/extracted/
 /data/extracted.sync.json
+
+# Per-star catalogues are unpacked from data/store/references/
+/data/toi/TIC[0-9]*-toi.csv
+/data/neighbours/TIC[0-9]*-tic.csv
+/data/neighbours/KIC[0-9]*-tic.csv
+/data/toi.sync.json
+/data/neighbours.sync.json

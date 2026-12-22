@@ -1,0 +1,11 @@
+target,mission,group,name,reference
+TIC 232540264,TESS,confirmed_host,HD 135694,data/toi/TIC232540264-toi.csv
+TIC 10837041,TESS,confirmed_host,TOI-2411,data/toi/TIC10837041-toi.csv
+TIC 349488688,TESS,confirmed_host,HD 152843,data/toi/TIC349488688-toi.csv
+TIC 188768068,TESS,confirmed_host,HD 158259,data/toi/TIC188768068-toi.csv
+TIC 407126408,TESS,confirmed_host,TOI-913,data/toi/TIC407126408-toi.csv
+TIC 7422496,TESS,confirmed_host,HD 35843,data/toi/TIC7422496-toi.csv
+TIC 259168516,TESS,confirmed_host,TOI-1680,data/toi/TIC259168516-toi.csv
+TIC 422756130,TESS,confirmed_host,TOI-1695,data/toi/TIC422756130-toi.csv
+TIC 237222864,TESS,confirmed_host,HIP 97166,data/toi/TIC237222864-toi.csv
+TIC 219041246,TESS,confirmed_host,TOI-5713,data/toi/TIC219041246-toi.csv

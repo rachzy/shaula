@@ -215,3 +215,111 @@ def test_pack_cli_reports_held_out_stars(extracted, tmp_path, monkeypatch, capsy
     argv = ["--extracted", str(extracted), "--store", str(tmp_path / "store"), "pack"]
     assert data_store.main(argv) == 1
     assert "held-out stars" in capsys.readouterr().err
+
+
+@pytest.fixture
+def references(tmp_path):
+    files = {
+        "toi/TIC5-toi.csv": b"target,period_days\nTOI-5.01,1.000\nTOI-5.02,2.1\n",
+        "neighbours/KIC1-tic.csv": b"ID,GAIA,ra\n1,9123456789123456789,1.2345678901234567\n",
+        "neighbours/TIC5-tic.csv": b"ID,GAIA,ra\n5,,0.000\n",
+    }
+    for name, data in files.items():
+        p = tmp_path / name
+        p.parent.mkdir(exist_ok=True)
+        p.write_bytes(data)
+    (tmp_path / "toi/archive_planets.csv").write_text("shared\n")
+    (tmp_path / "toi/tess_fp_subtypes.csv").write_text("shared\n")
+    return files
+
+
+def test_reference_tables_round_trip(extracted, tmp_path, references):
+    store = tmp_path / "store"
+    data_store.pack(extracted, store, reference_root=tmp_path)
+    tables = store / "references"
+    assert set(p.name for p in tables.iterdir()) == {"toi.parquet", "neighbours.parquet"}
+    toi = pd.read_parquet(tables / "toi.parquet")
+    assert toi["star"].tolist() == ["TIC5", "TIC5"]
+    assert toi["period_days"].tolist() == ["1.000", "2.1"]
+    out = tmp_path / "fresh"
+    data_store.unpack(out / "extracted", store, reference_root=out)
+    for name, data in references.items():
+        assert (out / name).read_bytes() == data
+    assert not (out / "toi/archive_planets.csv").exists()
+    assert not (out / "toi/tess_fp_subtypes.csv").exists()
+    assert not any(data_store.status(out / "extracted", store, out).values())
+    # A custom --extracted path alone stays feature-only.
+    data_store.unpack(tmp_path / "custom", store)
+    assert _tree(tmp_path / "custom") == _tree(extracted)
+
+
+def test_reference_status_and_incomplete_pack(extracted, tmp_path, references):
+    store = tmp_path / "store"
+    data_store.pack(extracted, store, reference_root=tmp_path)
+    before = _tree(store)
+    (tmp_path / "toi/TIC5-toi.csv").unlink()
+    (tmp_path / "neighbours/TIC5-tic.csv").write_text("local\n")
+    (tmp_path / "toi/TIC6-toi.csv").write_text("new\n")
+    assert data_store.status(extracted, store, tmp_path) == {
+        "missing": ["toi/TIC5-toi.csv"],
+        "changed": ["neighbours/TIC5-tic.csv"],
+        "new": ["toi/TIC6-toi.csv"],
+    }
+    with pytest.raises(ValueError, match="missing"):
+        data_store.pack(extracted, store, reference_root=tmp_path)
+    assert _tree(store) == before
+
+
+def test_reference_conflict_precedes_all_writes(extracted, tmp_path, references):
+    store = tmp_path / "store"
+    data_store.pack(extracted, store, reference_root=tmp_path)
+    out = tmp_path / "copy"
+    data_store.unpack(out / "extracted", store, reference_root=out)
+    name = "neighbours/TIC5-tic.csv"
+    (out / name).write_bytes(b"edited")
+    data_store.unpack(out / "extracted", store, reference_root=out)
+    assert (out / name).read_bytes() == b"edited"
+    (tmp_path / name).write_bytes(references[name].replace(b"0.000", b"1.000"))
+    (extracted / "new.log").write_text("new")
+    data_store.pack(extracted, store, reference_root=tmp_path)
+    before = _tree(out)
+    with pytest.raises(FileExistsError):
+        data_store.unpack(out / "extracted", store, reference_root=out)
+    assert _tree(out) == before
+    data_store.unpack(out / "extracted", store, reference_root=out, force=True)
+    assert (out / name).read_bytes() == (tmp_path / name).read_bytes()
+
+
+def test_reference_pack_guards(extracted, tmp_path, references):
+    store = tmp_path / "store"
+    with pytest.raises(data_store.HoldoutStarError, match="TIC5-toi"):
+        data_store.pack(extracted, store, holdout=frozenset({"TIC5"}), reference_root=tmp_path)
+    assert not store.exists()
+    name = "toi/TIC5-toi.csv"
+    (tmp_path / name).write_bytes(references[name].replace(b"\n", b"\r\n"))
+    with pytest.raises(ValueError, match="round trip"):
+        data_store.pack(extracted, store, reference_root=tmp_path)
+    assert not store.exists()
+
+
+def test_new_holdout_can_remove_synced_references(extracted, tmp_path, references):
+    store = tmp_path / "store"
+    data_store.pack(extracted, store, reference_root=tmp_path)
+    for name in references:
+        if "TIC5-" in name:
+            (tmp_path / name).unlink()
+    data_store.pack(extracted, store, holdout=frozenset({"TIC5"}), reference_root=tmp_path)
+    assert not (store / "references/toi.parquet").exists()
+    assert pd.read_parquet(store / "references/neighbours.parquet").star.tolist() == ["KIC1"]
+    (tmp_path / "neighbours/KIC1-tic.csv").unlink()
+    data_store.pack(extracted, store, reference_root=tmp_path, prune_references=True)
+    assert not (store / "references/neighbours.parquet").exists()
+
+
+def test_prune_requires_synced_copy(extracted, tmp_path, references):
+    store = tmp_path / "store"
+    data_store.pack(extracted, store, reference_root=tmp_path)
+    before = _tree(store)
+    with pytest.raises(FileExistsError, match="out of sync"):
+        data_store.pack(extracted, store, reference_root=tmp_path / "empty", prune_references=True)
+    assert _tree(store) == before

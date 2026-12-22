@@ -51,6 +51,7 @@ from ..utils.label_candidates import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EPOCH_COLUMNS = ("epoch_residual_hours", "epoch_check")
+ARCHIVE_REASON = "archive_planet"  # add_archive_planets.REASON
 # Star-name prefix of a CSV -> (reference folder, mission of the row epochs).
 REFERENCE_SOURCES = {
     "TIC": ("toi", "TESS"),
@@ -102,7 +103,13 @@ def check_csv(path: Path, data_root: Path) -> Counter:
         if reference is not None and "target" in reference.columns
         else {}
     )
+    reason_at = header.index("relabel_reason") if "relabel_reason" in header else None
     for row in rows[1:]:
+        if reason_at is not None and reason_at < len(row) and row[reason_at] == ARCHIVE_REASON:
+            # Matched to an archive planet by add_archive_planets, not to the
+            # reference table: its epoch columns were written there.
+            tally["archive_planet"] += 1
+            continue
         row[at["epoch_residual_hours"]] = ""
         row[at["epoch_check"]] = ""
         target = row[at["matched_target"]]
