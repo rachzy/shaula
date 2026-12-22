@@ -1,0 +1,3 @@
+file,row,period_days,candidate_label_original,candidate_label,matched_target,epoch_residual_hours
+data/extracted/tess-gate3-topup-20261221/TIC284441182_20261221.csv,2,18.08809825517893,FALSE-POSITIVE,CONFIRMED,TOI-1470 c,-0.17688679404636787
+data/extracted/tess-gate3-topup-20261221/TIC305048087_20261221.csv,0,1.7448619783404187,FALSE-POSITIVE,CONFIRMED,TOI-237 c,0.052927342683304346
