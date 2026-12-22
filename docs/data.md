@@ -1,9 +1,8 @@
-# Extracted feature data: Parquet in git
+# Features and per-star catalogues in Parquet
 
 The feature CSVs the pipeline writes (`data/extracted/`, one file per star and
 run, plus batch subfolders such as `tess-train-20261110/`) are not in git.
-`data/store/` holds the same data as Parquet, about 4.8 MB against 21 MB of
-CSVs, and git tracks it like any other file. `shaula-data unpack` turns it
+`data/store/` holds the same data as Parquet, and git tracks it like any other file. `shaula-data unpack` turns it
 back into the CSV folders, and `shaula-data pack` turns the folders back into
 Parquet.
 
@@ -13,8 +12,10 @@ Parquet.
 |---|---|
 | `features/<batch>.parquet` | One row per candidate from every feature CSV of that batch. The first columns are `batch` (the subfolder name, or `kepler` for the CSVs directly under `data/extracted`), `star` (`KIC10002261`, `TIC100504381`), `inverted`, `run_date` (`YYYYMMDD` from the file name), `source_file` (path under `data/extracted`) and `row` (position in that file). Then the union of every feature column: numbers as `float64`, text as strings. Every batch file has the same columns; a column a batch never had is null there. |
 | `files/<batch>.parquet` | One row per file under `data/extracted`. It holds what `unpack` needs to write each file back byte-for-byte: `kind` (`features`, `empty` for a no-detection CSV, `raw` for the done lists and relabel logs), each CSV's column order and pandas dtypes, and the raw bytes of anything that is not a plain feature CSV. |
+| `references/toi.parquet` | TOI signals from `data/toi/TIC<id>-toi.csv`. |
+| `references/neighbours.parquet` | TIC cones from `data/neighbours/{TIC,KIC}<id>-tic.csv`. |
 
-There is one file per batch, so packing after a backfill of one batch changes
+The feature and file tables have one file per batch, so packing after a backfill of one batch changes
 only that batch's two files, and git history grows by their size (0.1 to 2.4
 MB), not by the whole table. Two people working on different batches never
 change the same file.
@@ -27,6 +28,46 @@ import pandas as pd
 rows = pd.read_parquet("data/store/features")                      # every batch
 train = pd.read_parquet("data/store/features/tess-train-20261110.parquet")
 # or: from shaula.data_store import read_features; read_features(batches=[...])
+```
+
+## Per-star references
+
+The default commands include both catalogues. Run `uv run shaula-data unpack` after
+checkout and before using target lists, labelling or neighbour enrichment. The
+scripts use the same CSV paths as before. The shared `archive_planets.csv` and
+`tess_fp_subtypes.csv` stay in git. Each catalogue has its own sync record beside
+its directory, and packing skips unchanged reference tables.
+
+Read either Parquet file directly. Each row contains the host key `star`, the
+zero-based CSV `row` and the original fields as text. This preserves exact
+decimal spellings, empty fields and large Gaia IDs. Cast numeric columns as needed.
+
+```python
+import pandas as pd
+
+toi = pd.read_parquet("data/store/references/toi.parquet")
+periods = pd.to_numeric(toi["period_days"])
+```
+
+`status` prefixes reference paths with `toi/` or `neighbours/`. If a stored
+reference is missing locally, `pack` normally stops. Run `unpack` to restore it.
+To remove references deliberately, check `status` first, then run
+`uv run shaula-data pack --prune-references`. This drops all missing, previously
+synced references. For a newly held-out star, remove its local per-star files
+and training outputs before packing. Its synced references are pruned automatically.
+The shared `unpack --force` flag resolves conflicts in all three directories in
+favour of the store. Back up any local edits you want to keep first.
+
+Reference
+files must have consistent headers within each table, at least one data row
+and byte-exact CSV round trips. No change to the feature schema is required.
+
+Custom `--store` or `--extracted` paths operate on features alone unless you also
+specify the parent of the two reference directories. For example, to restore
+all three directories outside the working tree, run
+
+```bash
+uv run shaula-data --extracted /tmp/check/extracted --reference-root /tmp/check unpack
 ```
 
 ## Getting the data

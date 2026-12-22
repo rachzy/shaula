@@ -1,4 +1,4 @@
-"""Pack ``data/extracted`` into Parquet files and unpack them back.
+"""Pack and restore feature and per-star reference CSVs with Parquet.
 
 The per-star feature CSVs under ``data/extracted`` are the pipeline's working
 format: the backfill scripts edit them in place and keep their done lists
@@ -16,6 +16,9 @@ that tree; it tracks ``data/store`` instead, which is much smaller:
     no-detection CSVs, done lists, relabel logs), with what ``unpack`` needs to
     write it back byte-for-byte: each CSV's column order and pandas dtypes,
     and the raw bytes of anything that is not a feature CSV.
+``references/{toi,neighbours}.parquet``
+    Per-star catalogues, with separate columns for the star, row and CSV fields.
+    Custom stores and extraction paths opt in with ``--reference-root``.
 
 A feature CSV that pandas would not write back identically (an integer column
 that a later backfill made float, say) is still in the features table and
@@ -32,6 +35,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import io
 import json
@@ -45,6 +49,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import reference_store
 from .holdout import HoldoutStarError, holdout_stars, star_key
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -266,6 +271,10 @@ def not_unpacked(directory: Path) -> str | None:
     if directory != extracted and extracted not in directory.parents:
         return None
     if extracted.is_dir() and any(p.is_file() for p in extracted.rglob("*")):
+        for kind in reference_store.PATTERNS:
+            table = STORE_DIR / "references" / f"{kind}.parquet"
+            if table.exists() and not _sync_path(extracted.parent / kind).exists():
+                return f"{kind} references not unpacked: run `uv run shaula-data unpack` first"
         return None
     if not any((STORE_DIR / FILES_DIR).glob("*.parquet")):
         return f"{extracted} is empty and so is {STORE_DIR}: check out the repository's data"
@@ -311,10 +320,24 @@ def _held_out_files(files: list[_ParsedFile], holdout: frozenset[str]) -> list[s
     return held
 
 
+def _references(extracted: Path, store: Path, root: Path | None):
+    # A custom extraction (e.g. a blind batch) must never touch training references.
+    if root is None:
+        if extracted.resolve() != EXTRACTED_DIR.resolve() or store.resolve() != STORE_DIR.resolve():
+            return
+        root = extracted.parent
+    for kind in reference_store.PATTERNS:
+        path = store / "references" / f"{kind}.parquet"
+        expected = reference_store.decode(kind, pd.read_parquet(path)) if path.exists() else {}
+        yield root / kind, path, expected
+
+
 def pack(
     extracted: Path = EXTRACTED_DIR,
     store: Path = STORE_DIR,
     holdout: frozenset[str] | None = None,
+    reference_root: Path | None = None,
+    prune_references: bool = False,
 ) -> dict[str, int]:
     """Write ``store`` from the files under ``extracted``; return counts by kind.
 
@@ -343,11 +366,39 @@ def pack(
     if broken:
         raise RuntimeError(f"round trip failed for {len(broken)} file(s), e.g. {broken[:3]}")
 
+    references = []
+    for directory, path, previous in _references(extracted, store, reference_root):
+        local = reference_store.scan(directory)
+        missing = previous.keys() - local.keys()
+        if not prune_references and any(
+            star_key(name.split("-")[0]) not in holdout for name in missing
+        ):
+            raise ValueError(f"{len(missing)} missing files in {directory}; run shaula-data unpack")
+        base = _read_sync(directory)
+        for name, data in previous.items():
+            if local.get(name) != data and base.get(name) != _digest(data):
+                raise FileExistsError(f"{directory / name} is out of sync; run shaula-data unpack")
+        frame = None
+        if local:
+            frame = reference_store.encode(local, holdout)
+            if reference_store.decode(directory.name, frame) != local:
+                raise ValueError(f"reference CSV round trip failed in {directory}")
+        if previous or local:
+            references.append((directory, path, local, None if previous == local else frame))
+
     store.mkdir(parents=True, exist_ok=True)
     _write_by_batch(features, store / FEATURES_DIR)
     _write_by_batch(manifest, store / FILES_DIR)
     _write_sync(extracted, originals)
     counts = manifest["kind"].value_counts().to_dict()
+    for directory, path, local, frame in references:
+        counts[directory.name] = len(local)
+        if not local:
+            path.unlink()
+        elif frame is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            _write_parquet(frame, path)
+        _write_sync(directory, local)
     counts["rows"] = len(features)
     # Feature CSVs pandas would not write back identically keep their bytes.
     counts["verbatim_features"] = int(
@@ -381,7 +432,9 @@ def _write_parquet(frame: pd.DataFrame, path: Path) -> None:
         raise
 
 
-def status(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR) -> dict[str, list[str]]:
+def status(
+    extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR, reference_root: Path | None = None
+) -> dict[str, list[str]]:
     """Files only in the store (``missing``), only on disk (``new``) or different."""
     features, manifest = read_store(store)
     expected = _rendered(features, manifest)
@@ -392,15 +445,21 @@ def status(extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR) -> dict[str
             for p in extracted.rglob("*")
             if p.is_file() and not p.name.endswith(".tmp")
         }
-    return {
-        "missing": sorted(set(expected) - set(on_disk)),
-        "new": sorted(set(on_disk) - set(expected)),
-        "changed": sorted(
-            path
-            for path in set(expected) & set(on_disk)
-            if on_disk[path].read_bytes() != expected[path]
-        ),
-    }
+    result = {"missing": [], "new": [], "changed": []}
+
+    def compare(expected, local, prefix=""):
+        result["missing"].extend(prefix + name for name in expected.keys() - local.keys())
+        result["new"].extend(prefix + name for name in local.keys() - expected.keys())
+        result["changed"].extend(
+            prefix + name
+            for name in expected.keys() & local.keys()
+            if local[name] != expected[name]
+        )
+
+    compare(expected, {name: path.read_bytes() for name, path in on_disk.items()})
+    for directory, _, previous in _references(extracted, store, reference_root):
+        compare(previous, reference_store.scan(directory), directory.name + "/")
+    return {key: sorted(names) for key, names in result.items()}
 
 
 def _sync_path(extracted: Path) -> Path:
@@ -424,7 +483,10 @@ def _write_sync(extracted: Path, files: dict[str, bytes]) -> None:
 
 
 def unpack(
-    extracted: Path = EXTRACTED_DIR, store: Path = STORE_DIR, force: bool = False
+    extracted: Path = EXTRACTED_DIR,
+    store: Path = STORE_DIR,
+    force: bool = False,
+    reference_root: Path | None = None,
 ) -> dict[str, int]:
     """Bring ``extracted`` up to date with ``store``, keeping unpacked local work.
 
@@ -436,6 +498,28 @@ def unpack(
     """
     features, manifest = read_store(store)
     expected = _rendered(features, manifest)
+    trees = [(extracted, expected)]
+    trees.extend(
+        (directory, files)
+        for directory, _, files in _references(extracted, store, reference_root)
+        if files
+    )
+    # Check conflicts in every tree before touching the first file.
+    plans = [(root, files, _plan_unpack(root, files, force)) for root, files in trees]
+    counts = {"files": 0, "written": 0, "kept_local": 0}
+    for root, files, (writes, kept) in plans:
+        for relpath in writes:
+            target = root / relpath
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(files[relpath])
+        _write_sync(root, files)
+        counts["files"] += len(files)
+        counts["written"] += len(writes)
+        counts["kept_local"] += kept
+    return counts
+
+
+def _plan_unpack(extracted: Path, expected: dict[str, bytes], force: bool) -> tuple[list[str], int]:
     base = _read_sync(extracted)
     to_write, kept, conflicts = [], [], []
     for relpath, data in expected.items():
@@ -458,48 +542,54 @@ def unpack(
             f"e.g. {conflicts[:3]}; pack them on a store that has the other change, "
             "or unpack --force to take the store's version"
         )
-    for relpath in to_write + (conflicts if force else []):
-        target = extracted / relpath
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(expected[relpath])
-    _write_sync(extracted, expected)
-    return {
-        "files": len(expected),
-        "written": len(to_write) + (len(conflicts) if force else 0),
-        "kept_local": len(kept),
-    }
+    return to_write + conflicts, len(kept)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="shaula-data", description=__doc__.split("\n\n")[0])
     parser.add_argument("--extracted", type=Path, default=EXTRACTED_DIR)
     parser.add_argument("--store", type=Path, default=STORE_DIR)
+    parser.add_argument(
+        "--reference-root", type=Path, help="parent of toi/ and neighbours/ for custom stores"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("pack", help="data/extracted -> data/store")
-    unpack_parser = sub.add_parser("unpack", help="data/store -> data/extracted")
+    pack_parser = sub.add_parser("pack", help="pack features and per-star references")
+    pack_parser.add_argument(
+        "--prune-references",
+        action="store_true",
+        help="drop previously synced reference CSVs missing locally from the store",
+    )
+    unpack_parser = sub.add_parser("unpack", help="restore feature and reference CSVs")
     unpack_parser.add_argument(
         "--force", action="store_true", help="take the store's version of conflicting files"
     )
-    sub.add_parser("status", help="compare data/extracted with data/store")
+    sub.add_parser("status", help="compare working files with the store")
     args = parser.parse_args(argv)
 
     try:
         return _run(args)
-    except (FileExistsError, HoldoutStarError) as error:
+    except (FileExistsError, HoldoutStarError, ValueError, csv.Error) as error:
         print(error, file=sys.stderr)
         return 1
 
 
 def _run(args: argparse.Namespace) -> int:
     if args.command == "pack":
-        counts = pack(args.extracted, args.store)
+        counts = pack(
+            args.extracted,
+            args.store,
+            reference_root=args.reference_root,
+            prune_references=args.prune_references,
+        )
         print(f"packed {args.extracted} -> {args.store}: {counts}")
         print("next: git add data/store && git commit")
     elif args.command == "unpack":
-        counts = unpack(args.extracted, args.store, force=args.force)
+        counts = unpack(
+            args.extracted, args.store, force=args.force, reference_root=args.reference_root
+        )
         print(f"unpacked {args.store} -> {args.extracted}: {counts}")
     else:
-        result = status(args.extracted, args.store)
+        result = status(args.extracted, args.store, args.reference_root)
         for key, paths in result.items():
             print(f"{key}: {len(paths)}")
             for path in paths[:20]:
