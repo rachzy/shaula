@@ -53,7 +53,7 @@ from urllib.parse import urlencode
 import numpy as np
 import pandas as pd
 
-from ..holdout import HOLDOUT_PATH, holdout_tids
+from ..holdout import HOLDOUT_PATH, HoldoutGuard
 from .build_koi_targets import TARGET_COLUMNS, portable_path
 from .get_literature_data import (
     CONFIRMED_COLUMNS,
@@ -192,6 +192,7 @@ def build_targets(
     seed: int,
     toi_dir: Path,
     exclude: frozenset[int] = frozenset(),
+    holdout_path: Path = HOLDOUT_PATH,
 ) -> pd.DataFrame:
     """Write one reference CSV per selected star and return the target list.
 
@@ -200,6 +201,8 @@ def build_targets(
     """
     toi_dir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
+    guard = HoldoutGuard(holdout_path)
+    exclude = exclude.union(int(s[3:]) for s in guard.blocked if s.startswith("TIC"))
     hosts = [tid for tid in planet_host_tids(toi, min_planets) if tid not in exclude]
     false = [tid for tid in false_positive_tids(toi) if tid not in exclude]
     selected = [
@@ -208,6 +211,7 @@ def build_targets(
         (tid, GROUP_TOI_FALSE_POSITIVE) for tid in _sample(false, fp_limit, rng)
     ]
 
+    guard.check(tic_target(tid) for tid, _ in selected)
     tids = toi["tid"].astype(int)
     targets = []
     for tid, group in selected:
@@ -281,7 +285,7 @@ def main(
         min_planets=args.min_planets,
         seed=args.seed,
         toi_dir=args.toi_dir,
-        exclude=holdout_tids(args.holdout),
+        holdout_path=args.holdout,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     targets.to_csv(args.out, index=False)

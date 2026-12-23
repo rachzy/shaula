@@ -110,12 +110,21 @@ is empty but a store exists: a batch run into it would redo every star.
 
 ### Held-out stars
 
-`pack` refuses, and changes nothing, when `data/extracted` holds a feature CSV
-of a star listed in `data/targets/holdout_stars.csv`: those stars belong to a
-sealed blind test set and must never be in training data. Move their CSVs out
-and pack again. A blind set keeps its own store on its own branch (for example
-`data/blind/tess-blind-20261215/store` on `blind/tess-blind-20261215`), packed
-with `--extracted` and `--store`; the check only applies to `data/store`.
+The TOI and KOI builders exclude held-out aliases before sampling. An explicit
+KOI host that conflicts with a holdout fails before any references are written.
+Training `pack` refuses both feature files and references matching a holdout,
+including empty and inverted searches. Existing conflicts need a data review
+before the next training pack. See the [physical-star audit](cross_id_audit.md).
+
+The guard expands `data/targets/holdout_stars.csv` through the versioned
+`data/stars/cross_ids.csv` offline. When an ID is unresolved, it warns and
+still enforces exact matches. Run `uv run python -m shaula.scripts.audit_cross_ids
+--refresh` after changing the store or holdouts to rebuild the table and report.
+Without `--refresh` the audit uses the existing table without catalogue queries.
+
+A blind set keeps its own store on its own branch (for example
+`data/blind/tess-blind-20261215/store` on `blind/tess-blind-20261215`).
+Use `--extracted` and `--store` for those isolated stores.
 
 ### Two people at once
 

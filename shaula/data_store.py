@@ -50,7 +50,7 @@ import numpy as np
 import pandas as pd
 
 from . import reference_store
-from .holdout import HoldoutStarError, holdout_stars, star_key
+from .holdout import HOLDOUT_PATH, HoldoutGuard, HoldoutStarError, star_key
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXTRACTED_DIR = REPO_ROOT / "data" / "extracted"
@@ -311,15 +311,6 @@ def batch_file_name(batch: str) -> str:
     return batch.replace("/", "__") + ".parquet"
 
 
-def _held_out_files(files: list[_ParsedFile], holdout: frozenset[str]) -> list[str]:
-    held = []
-    for parsed in files:
-        match = FEATURE_CSV.match(Path(parsed.path).name)
-        if match and star_key(match["star"]) in holdout:
-            held.append(parsed.path)
-    return held
-
-
 def _references(extracted: Path, store: Path, root: Path | None):
     # A custom extraction (e.g. a blind batch) must never touch training references.
     if root is None:
@@ -349,15 +340,21 @@ def pack(
     files = _scan(extracted)
     if not files:
         raise FileNotFoundError(f"no files under {extracted}")
-    if holdout is None:
-        holdout = holdout_stars() if store.resolve() == STORE_DIR.resolve() else frozenset()
-    held = _held_out_files(files, holdout)
-    if held:
-        raise HoldoutStarError(
-            f"{len(held)} file(s) under {extracted} belong to held-out stars "
-            f"(data/targets/holdout_stars.csv), e.g. {held[:3]}: blind test stars must "
-            "never enter data/store. Move them out and pack again."
-        )
+    training = store.resolve() == STORE_DIR.resolve()
+    guard = None
+    if training or holdout:
+        guard = HoldoutGuard(HOLDOUT_PATH if training else None, holdout or ())
+    holdout = frozenset(guard.blocked) if guard else frozenset()
+    if guard:
+        paths = {}
+        for parsed in files:
+            if match := FEATURE_CSV.match(Path(parsed.path).name):
+                paths[star_key(match["star"])] = parsed.path
+        try:
+            guard.check(paths)
+        except HoldoutStarError as exc:
+            example = min(paths[s] for s in paths.keys() & holdout)
+            raise HoldoutStarError(f"{exc}. Example file: {example}") from exc
     features, manifest = _store_frames(files)
     originals = {f.path: (f.raw if f.raw is not None else _write_csv(f.frame)) for f in files}
 
@@ -369,6 +366,12 @@ def pack(
     references = []
     for directory, path, previous in _references(extracted, store, reference_root):
         local = reference_store.scan(directory)
+        if guard:
+            try:
+                guard.check(name.split("-")[0] for name in local)
+            except HoldoutStarError as exc:
+                example = next(n for n in local if star_key(n.split("-")[0]) in holdout)
+                raise HoldoutStarError(f"{exc}. Example reference: {example}") from exc
         missing = previous.keys() - local.keys()
         if not prune_references and any(
             star_key(name.split("-")[0]) not in holdout for name in missing

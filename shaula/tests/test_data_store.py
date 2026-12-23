@@ -202,7 +202,9 @@ def test_pack_refuses_held_out_stars(extracted, tmp_path):
 
 
 def test_pack_checks_the_holdout_list_only_for_the_training_store(extracted, tmp_path, monkeypatch):
-    monkeypatch.setattr(data_store, "holdout_stars", lambda: frozenset({"TIC9"}))
+    path = tmp_path / "held.csv"
+    path.write_text("star,holdout_set\nTIC9,test\n")
+    monkeypatch.setattr(data_store, "HOLDOUT_PATH", path)
     monkeypatch.setattr(data_store, "STORE_DIR", tmp_path / "store")
     data_store.pack(extracted, tmp_path / "blind-store")  # a blind set's own store takes them
     with pytest.raises(data_store.HoldoutStarError):
@@ -210,7 +212,9 @@ def test_pack_checks_the_holdout_list_only_for_the_training_store(extracted, tmp
 
 
 def test_pack_cli_reports_held_out_stars(extracted, tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(data_store, "holdout_stars", lambda: frozenset({"KIC1"}))
+    path = tmp_path / "held.csv"
+    path.write_text("star,holdout_set\nKIC1,test\n")
+    monkeypatch.setattr(data_store, "HOLDOUT_PATH", path)
     monkeypatch.setattr(data_store, "STORE_DIR", tmp_path / "store")
     argv = ["--extracted", str(extracted), "--store", str(tmp_path / "store"), "pack"]
     assert data_store.main(argv) == 1
