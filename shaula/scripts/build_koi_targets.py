@@ -39,6 +39,7 @@ from urllib.parse import urlencode
 import numpy as np
 import pandas as pd
 
+from ..holdout import HOLDOUT_PATH, HoldoutGuard
 from ..utils.target_names import host_star_name
 from .get_literature_data import (
     KOI_SELECT_COLUMNS,
@@ -124,24 +125,29 @@ def build_targets(
     seed: int,
     koi_dir: Path,
     include_hosts: bool = True,
+    holdout_path: Path = HOLDOUT_PATH,
 ) -> pd.DataFrame:
     """Write one reference CSV per selected star and return the target list."""
     koi_dir.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
 
+    guard = HoldoutGuard(holdout_path)
     host_ids = host_kepids(koi, hosts) if include_hosts else {}
     for name, kepid in sorted(host_ids.items(), key=lambda item: item[1]):
         rows.append(
             {"kepid": kepid, "group": GROUP_CONFIRMED_HOST, "name": name}
         )
 
-    candidates = [k for k in false_positive_kepids(koi) if k not in set(host_ids.values())]
+    excluded = set(host_ids.values())
+    excluded.update(int(s[3:]) for s in guard.blocked if s.startswith("KIC"))
+    candidates = [k for k in false_positive_kepids(koi) if k not in excluded]
     if fp_limit is not None and fp_limit < len(candidates):
         rng = np.random.default_rng(seed)
         candidates = sorted(rng.choice(candidates, size=fp_limit, replace=False).tolist())
     for kepid in candidates:
         rows.append({"kepid": kepid, "group": GROUP_KOI_FALSE_POSITIVE, "name": ""})
 
+    guard.check(kic_target(row["kepid"]) for row in rows)
     targets = []
     for row in rows:
         kepid = int(row["kepid"])

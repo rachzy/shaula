@@ -110,12 +110,31 @@ is empty but a store exists: a batch run into it would redo every star.
 
 ### Held-out stars
 
-`pack` refuses, and changes nothing, when `data/extracted` holds a feature CSV
-of a star listed in `data/targets/holdout_stars.csv`: those stars belong to a
-sealed blind test set and must never be in training data. Move their CSVs out
-and pack again. A blind set keeps its own store on its own branch (for example
-`data/blind/tess-blind-20261215/store` on `blind/tess-blind-20261215`), packed
-with `--extracted` and `--store`; the check only applies to `data/store`.
+The TOI and KOI builders exclude held-out aliases before sampling. An explicit
+KOI host that conflicts with a holdout fails before any references are written.
+On 2026-12-23 Henrique decided to retain 15 existing overlaps in training.
+Fang excludes these physical stars from blind and Gate 5 grading. The decision
+does not change either sampler. Fang keeps the 22 stars with multiple
+feature-bearing IDs grouped by physical star across folds.
+
+Training `pack` checks features, empty and inverted searches, and references.
+Only an exact holdout ID, store ID and holdout set in
+[`holdout_seen_overlaps.csv`](../data/targets/holdout_seen_overlaps.csv) is
+exempt for an existing store star. Other aliases and additional holdout sets
+remain blocked. A missing extraction or obsolete relationship triggers a
+stale-exception warning. The list was generated from the
+[physical-star audit](cross_id_audit.md) and is reviewed separately.
+Refreshing the audit never adds exceptions.
+
+The guard expands `data/targets/holdout_stars.csv` through the versioned
+`data/stars/cross_ids.csv` offline. When an ID is unresolved, it warns and
+still enforces exact matches. Run `uv run python -m shaula.scripts.audit_cross_ids
+--refresh` after changing the store or holdouts to rebuild the table and report.
+Without `--refresh` the audit uses the existing table without catalogue queries.
+
+A blind set keeps its own store on its own branch (for example
+`data/blind/tess-blind-20261215/store` on `blind/tess-blind-20261215`).
+Use `--extracted` and `--store` for those isolated stores.
 
 ### Two people at once
 
