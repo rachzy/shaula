@@ -194,7 +194,7 @@ def load_templates(smoke, guard):
     return draws, counts.tolist()
 
 
-def add_depth(sample):
+def add_depth(sample, *, allow_missing=False):
     refs = pd.read_parquet(
         "data/store/references/toi.parquet", filters=[("star", "in", list(sample.star.unique()))]
     )
@@ -210,7 +210,7 @@ def add_depth(sample):
     result["expected_depth"] = result.catalog_depth.where(
         result.catalog_depth.gt(0), result.depth_mean_per_transit
     )
-    if not result.expected_depth.gt(0).all():
+    if not allow_missing and not result.expected_depth.gt(0).all():
         raise ValueError("Missing pilot depth")
     return result
 

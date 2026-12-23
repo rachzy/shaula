@@ -65,7 +65,9 @@ FILES_DIR = "files"
 # The batch name of the CSVs directly under data/extracted (the Kepler runs).
 TOP_LEVEL_BATCH = "kepler"
 
-FEATURE_CSV = re.compile(r"^(?P<star>[A-Z]+\d+)(?P<inverted>_inverted)?_(?P<date>\d{8})\.csv$")
+FEATURE_CSV = re.compile(
+    r"^(?P<star>[A-Z]+\d+)(?:(?P<inverted>_inverted)|(?P<ground>_ground))?_(?P<date>\d{8})\.csv$"
+)
 META_COLUMNS = ["batch", "star", "inverted", "run_date", "source_file", "row"]
 
 KIND_FEATURES = "features"  # parsed into the features table
@@ -342,8 +344,13 @@ def pack(
         raise FileNotFoundError(f"no files under {extracted}")
     training = store.resolve() == STORE_DIR.resolve()
     guard = None
-    if training or holdout:
-        guard = HoldoutGuard(HOLDOUT_PATH if training else None, holdout or ())
+    ground_batch = any(
+        match["ground"] for f in files if (match := FEATURE_CSV.match(Path(f.path).name))
+    )
+    if ground_batch and training:
+        raise ValueError("Simulated ground rows require a separate store")
+    if training or holdout or ground_batch:
+        guard = HoldoutGuard(HOLDOUT_PATH if training or ground_batch else None, holdout or ())
     holdout = frozenset()
     if guard:
         paths = {}

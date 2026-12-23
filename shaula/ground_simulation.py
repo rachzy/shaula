@@ -117,9 +117,10 @@ def inject(t, y, centre, draw, rng):
     return night, dict(white_sigma=white, red_sigma=red, **params)
 
 
-def simulate(time, flux, eph, star, draws, rng):
-    epochs = observed_epochs(time, eph)
-    rng.shuffle(epochs)
+def simulate(time, flux, eph, star, draws, rng, *, epochs=None):
+    if epochs is None:
+        epochs = observed_epochs(time, eph)
+        rng.shuffle(epochs)
     quality = []
     good = []
     noise = []
