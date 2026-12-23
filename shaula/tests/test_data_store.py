@@ -327,3 +327,58 @@ def test_prune_requires_synced_copy(extracted, tmp_path, references):
     with pytest.raises(FileExistsError, match="out of sync"):
         data_store.pack(extracted, store, reference_root=tmp_path / "empty", prune_references=True)
     assert _tree(store) == before
+
+
+@pytest.fixture
+def overlap_store(tmp_path, monkeypatch):
+    from shaula import holdout
+
+    held = tmp_path / "held.csv"
+    held.write_text("star,holdout_set\nTIC1,blind\n")
+    cross = tmp_path / "cross.csv"
+    cross.write_text("star,tic_id,kic_id,epic_id,source\nTIC1,1,2,3,test\n")
+    exceptions = tmp_path / "seen.csv"
+    exceptions.write_text(
+        "holdout_star,store_star,holdout_set,decision,decided\n"
+        "TIC1,KIC2,blind,keep in training; exclude from grading,2026-12-23\n"
+    )
+    store = tmp_path / "store"
+    monkeypatch.setattr(holdout, "CROSS_IDS", cross)
+    monkeypatch.setattr(holdout, "SEEN_OVERLAPS", exceptions)
+    monkeypatch.setattr(data_store, "STORE_DIR", store)
+    monkeypatch.setattr(data_store, "HOLDOUT_PATH", held)
+    folder = tmp_path / "extracted"
+    folder.mkdir()
+    (folder / "KIC2_20261223.csv").write_text(FILES["KIC1_20261020.csv"])
+    return folder, store
+
+
+def test_pack_accepts_listed_pair_and_its_reference(overlap_store, tmp_path):
+    folder, store = overlap_store
+    (tmp_path / "neighbours").mkdir()
+    (tmp_path / "neighbours/KIC2-tic.csv").write_text("ID\n1\n")
+    data_store.pack(folder, store, reference_root=tmp_path)
+    assert not any(data_store.status(folder, store, reference_root=tmp_path).values())
+
+
+@pytest.mark.parametrize("star", ["TIC1", "EPIC3"])
+def test_pack_still_rejects_other_ids_of_same_star(overlap_store, star):
+    folder, store = overlap_store
+    (folder / f"{star}_inverted_20261223.csv").touch()
+    with pytest.raises(data_store.HoldoutStarError, match=star):
+        data_store.pack(folder, store)
+    assert not store.exists()
+
+
+def test_pack_still_rejects_second_holdout_for_listed_alias(overlap_store):
+    folder, store = overlap_store
+    data_store.HOLDOUT_PATH.write_text("star,holdout_set\nTIC1,blind\nEPIC3,other\n")
+    with pytest.raises(data_store.HoldoutStarError, match=r"KIC2.*EPIC3.*other"):
+        data_store.pack(folder, store)
+
+
+def test_pack_warns_when_listed_pair_disappears(overlap_store):
+    folder, store = overlap_store
+    data_store.HOLDOUT_PATH.write_text("star,holdout_set\n")
+    with pytest.warns(UserWarning, match=r"Stale.*TIC1.*KIC2"):
+        data_store.pack(folder, store)

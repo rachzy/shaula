@@ -82,4 +82,8 @@ Group folds by connected components of `data/stars/cross_ids.csv`. Each row join
 
 EPIC coverage is limited to the NASA Exoplanet Archive K2 targets table. Match by 2MASS ID or, when absent, a unique K2 target within two arcseconds. Blank fields indicate no known alias. Unresolved stars still match their exact ID and emit a warning. Counts are lower bounds.
 
-This report does not remove any star. Packing the training store will fail while it contains known overlaps. A custom blind store stays separate.
+## Decision on 2026-12-23
+
+Henrique retained the 15 existing overlaps in training. Fang excludes the corresponding physical stars from blind and Gate 5 grading. Only the exact holdout ID, store ID and set combinations in [the exception list](../data/targets/holdout_seen_overlaps.csv) may pass training pack. Both samplers still exclude every alias. Regenerating this audit never grants new exceptions.
+
+The 22 physical stars with multiple feature-bearing IDs remain unchanged. Fang groups their aliases in the same fold.

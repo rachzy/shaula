@@ -253,3 +253,16 @@ def test_toi_guard_filters_kic_alias(tmp_path):
     )
     assert "TIC 123233041" not in set(targets.target)
     assert not (tmp_path / "TIC123233041-toi.csv").exists()
+
+
+def test_toi_sampler_excludes_seen_overlap(tmp_path):
+    targets = build_targets(
+        TOI_TABLE.replace({"tid": {100: 123233041}}),
+        host_limit=None,
+        fp_limit=None,
+        min_planets=1,
+        seed=0,
+        toi_dir=tmp_path,
+    )
+    assert "TIC 123233041" not in set(targets.target)
+    assert not (tmp_path / "TIC123233041-toi.csv").exists()

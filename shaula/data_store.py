@@ -344,12 +344,15 @@ def pack(
     guard = None
     if training or holdout:
         guard = HoldoutGuard(HOLDOUT_PATH if training else None, holdout or ())
-    holdout = frozenset(guard.blocked) if guard else frozenset()
+    holdout = frozenset()
     if guard:
         paths = {}
         for parsed in files:
             if match := FEATURE_CSV.match(Path(parsed.path).name):
                 paths[star_key(match["star"])] = parsed.path
+        if training:
+            guard.allow_seen_for_pack(paths)
+        holdout = frozenset(guard.blocked)
         try:
             guard.check(paths)
         except HoldoutStarError as exc:

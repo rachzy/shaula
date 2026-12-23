@@ -338,9 +338,9 @@ def test_koi_guard_checks_hosts_and_filters_before_sampling(tmp_path):
     from shaula.holdout import HoldoutStarError
 
     path = tmp_path / "held.csv"
-    path.write_text("star,holdout_set\nTIC123233041,gate4\n")
+    path.write_text("star,holdout_set\nTIC123233041,tess-blind-20261222\n")
     args = dict(fp_limit=None, seed=7, koi_dir=tmp_path, holdout_path=path)
-    with pytest.raises(HoldoutStarError, match=r"KIC6922244.*TIC123233041.*gate4"):
+    with pytest.raises(HoldoutStarError, match=r"KIC6922244.*TIC123233041.*tess-blind-20261222"):
         build_targets(KOI.replace({"kepid": {100: 6922244}}), hosts=["Kepler-99"], **args)
     targets = build_targets(KOI.replace({"kepid": {200: 6922244}}), hosts=[], **args)
     assert "KIC 6922244" not in set(targets.target)

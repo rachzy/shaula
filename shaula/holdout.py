@@ -11,6 +11,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 HOLDOUT_PATH = REPO_ROOT / "data/targets/holdout_stars.csv"
+SEEN_OVERLAPS = HOLDOUT_PATH.with_name("holdout_seen_overlaps.csv")
 CROSS_IDS = REPO_ROOT / "data/stars/cross_ids.csv"
 
 
@@ -71,8 +72,28 @@ class HoldoutGuard:
                 )
         for star, name in entries:
             for key in self.groups.get(star, (star,)):
-                self.blocked[key].add(f"{star} ({name})")
+                self.blocked[key].add((star, name))
         self.warn_unresolved(s for s, _ in entries)
+
+    def allow_seen_for_pack(self, store_stars: Iterable[str]) -> None:
+        """Remove only approved edges from this pack's guard, never whole alias groups."""
+        present = set(store_stars)
+        stale = []
+        with SEEN_OVERLAPS.open(newline="") as f:
+            for row in csv.DictReader(f):
+                held = star_key(row["holdout_star"])
+                stored = star_key(row["store_star"])
+                entry = (held, row["holdout_set"])
+                if row["decision"] != "keep in training; exclude from grading":
+                    raise ValueError(f"Unknown holdout decision for {held} and {stored}")
+                if stored not in present or entry not in self.blocked.get(stored, ()):
+                    stale.append(f"{held} ({entry[1]}) / {stored}")
+                    continue
+                self.blocked[stored].remove(entry)
+                if not self.blocked[stored]:
+                    del self.blocked[stored]
+        if stale:
+            warnings.warn("Stale holdout exceptions: " + ", ".join(stale), stacklevel=2)
 
     def warn_unresolved(self, stars: Iterable[str]) -> None:
         missing = sorted({s for s in stars if s not in self.groups})
@@ -88,7 +109,9 @@ class HoldoutGuard:
         conflicts = sorted(keys.intersection(self.blocked))
         if conflicts:
             detail = "; ".join(
-                f"{s} matches {', '.join(sorted(self.blocked[s]))}" for s in conflicts
+                f"{key} matches {star} ({name})"
+                for key in conflicts
+                for star, name in sorted(self.blocked[key])
             )
             raise HoldoutStarError(f"held-out stars: {detail}")
         self.warn_unresolved(keys)

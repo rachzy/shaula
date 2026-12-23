@@ -112,9 +112,19 @@ is empty but a store exists: a batch run into it would redo every star.
 
 The TOI and KOI builders exclude held-out aliases before sampling. An explicit
 KOI host that conflicts with a holdout fails before any references are written.
-Training `pack` refuses both feature files and references matching a holdout,
-including empty and inverted searches. Existing conflicts need a data review
-before the next training pack. See the [physical-star audit](cross_id_audit.md).
+On 2026-12-23 Henrique decided to retain 15 existing overlaps in training.
+Fang excludes these physical stars from blind and Gate 5 grading. The decision
+does not change either sampler. Fang keeps the 22 stars with multiple
+feature-bearing IDs grouped by physical star across folds.
+
+Training `pack` checks features, empty and inverted searches, and references.
+Only an exact holdout ID, store ID and holdout set in
+[`holdout_seen_overlaps.csv`](../data/targets/holdout_seen_overlaps.csv) is
+exempt for an existing store star. Other aliases and additional holdout sets
+remain blocked. A missing extraction or obsolete relationship triggers a
+stale-exception warning. The list was generated from the
+[physical-star audit](cross_id_audit.md) and is reviewed separately.
+Refreshing the audit never adds exceptions.
 
 The guard expands `data/targets/holdout_stars.csv` through the versioned
 `data/stars/cross_ids.csv` offline. When an ID is unresolved, it warns and
