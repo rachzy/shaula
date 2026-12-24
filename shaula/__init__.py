@@ -15,12 +15,17 @@ from .api import (  # noqa: E402  (version must be defined before api imports it
     StellarParameters,
     TargetNotFound,
     extract,
+    extract_from_fits,
     resolve,
+    validate_fits,
 )
+from .fits_input import FitsError, FitsInfo
 
 __all__ = [
     "STAGES",
     "ExtractionResult",
+    "FitsError",
+    "FitsInfo",
     "ProgressCallback",
     "ProgressEvent",
     "ResolvedTarget",
@@ -28,5 +33,7 @@ __all__ = [
     "TargetNotFound",
     "__version__",
     "extract",
+    "extract_from_fits",
     "resolve",
+    "validate_fits",
 ]
