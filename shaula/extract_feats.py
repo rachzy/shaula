@@ -134,6 +134,11 @@ EVENT_DEPTH_MAX_RATIO = 2.0
 # others fall in gaps), so the data cannot separate them; the shortest wins.
 # Dropping one flat event out of 20 already moves MES by more than this.
 EVENT_DEPTH_TIE = 0.98
+# Shortest period a trial may reach, below the 0.5 d floor of the search. The
+# search finds a planet of 0.2 to 0.5 d at a multiple (TOI-6255.01, 0.238 d, at
+# 3P, 4P and 5P), and every skipped dip is there to be seen. Lowering the floor
+# of the grid instead would cap the searched T14 at 0.9 x the floor.
+EVENT_DEPTH_MIN_PERIOD_DAYS = 0.2
 # Ratios treated as the same signal by the dedup. Stops at 3 deliberately:
 # Kepler-90i/d sit 3.4% from 4:1 and would collide if 4 were included.
 HARMONIC_DEDUP_RATIOS = (2, 3)
@@ -1387,7 +1392,7 @@ def _event_depth_trials(
             if a == b or np.gcd(a, b) != 1:
                 continue
             trial_period = float(period) * a / b
-            if trial_period < MIN_SEARCH_PERIOD_DAYS:
+            if trial_period < EVENT_DEPTH_MIN_PERIOD_DAYS:
                 continue
             # The incumbent's transits split into ``a`` interleaved trains; the
             # trial can start on any of them.

@@ -158,6 +158,29 @@ def test_a_tie_between_periods_goes_to_the_shorter():
     ] == pytest.approx(9.0)
 
 
+@pytest.mark.parametrize("multiple", [2, 3, 4, 5])
+def test_a_multiple_of_an_ultra_short_period_steps_below_the_search_floor(multiple):
+    """TOI-6255.01: 0.238 d, accepted at 3, 4 and 5 times that."""
+    period, duration = 0.238, 0.03
+    time = np.arange(0.0, 25.0, 2.0 / 1440.0)
+    phase = np.mod(time - 0.1 + 0.5 * period, period) - 0.5 * period
+    mask = np.abs(phase) < duration / 2.0
+    flux = 1.0 + np.random.default_rng(5).normal(0.0, 1e-3, time.size)
+    flux[mask] -= 1e-3
+    statistics = compute_SES_MES(
+        time, flux, period, 0.1, duration, cadence_hours=2.0 / 60.0, transit_mask=mask
+    )["statistics"]
+    trials = _event_depth_trials(statistics, period * multiple, 0.1, duration, 2)
+    assert _choose(trials)[1] == pytest.approx(period)
+
+
+def test_a_right_period_does_not_step_below_the_search_floor():
+    planet = (0.8, 0.3, DEPTH)
+    time = np.arange(0.0, 25.0, CADENCE)
+    statistics = _statistics(time, _series([planet], time), [planet])
+    assert _event_depth_trials(statistics, 0.8, 0.3, DURATION, 2) == []
+
+
 def test_only_the_tess_profile_compares_event_depths():
     planet = (6.0, 1.5, DEPTH)
     time = np.arange(0.0, 60.0, CADENCE)
