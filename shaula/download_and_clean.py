@@ -232,9 +232,14 @@ def download_and_clean_lightcurve(
     else:
         lc = search_result.download(download_dir=download_dir_arg)
 
-    lc = lc.remove_nans().normalize().remove_outliers(sigma_upper=sigma_upper, sigma_lower=inf)
+    lc = clean_lightcurve(lc, sigma_upper)
     print(f"Downloaded {len(lc.time)} data points.")
     if savePath:
         save_lightkurve(lc, target, savePath)
 
     return lc
+
+
+def clean_lightcurve(lc, sigma_upper=5.0):
+    """Normalize and clip upward excursions, retaining transit dips."""
+    return lc.remove_nans().normalize().remove_outliers(sigma_upper=sigma_upper, sigma_lower=inf)

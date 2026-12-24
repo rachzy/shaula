@@ -140,6 +140,10 @@ def extract(
         cache_dir=cache_dir,
     )
 
+    return _extract_curve(lc, target, mission, use_tls, mask_eclipses, progress)
+
+
+def _extract_curve(lc, target, mission, use_tls, mask_eclipses, progress):
     _emit(progress, "detrending", "Detrending and searching for periods")
     rows = extract_features_from_lightcurve(
         lc,
@@ -380,3 +384,19 @@ def resolve(
     if ra_deg is None or dec_deg is None:
         raise ValueError("ra_deg and dec_deg must be given together.")
     return _resolve_position(ra_deg, dec_deg, mission)
+
+
+def validate_fits(path: Path | str, *, progress: Callable[[int], None] | None = None):
+    """Return file metadata, reporting the number of completed checks."""
+    from .fits_input import read_curve
+
+    return read_curve(path, progress)[0]
+
+
+def extract_from_fits(path: Path | str, *, progress: ProgressCallback | None = None):
+    """Search exactly one local light curve with the default mission settings."""
+    from .fits_input import read_curve
+
+    _emit(progress, "reading", "Reading uploaded light curve")
+    info, lc = read_curve(path)
+    return _extract_curve(lc, info.target.designation, info.mission, False, False, progress)
