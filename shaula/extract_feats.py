@@ -114,6 +114,26 @@ HARMONIC_TRIAL_FACTORS = (2.0, 3.0, 0.5, 1.0 / 3.0)
 # Comfortably inside the ~1.41 moat above, comfortably outside percent-level
 # wobble, so adoption cannot oscillate. The measured Kepler-90b case is 1.57.
 HARMONIC_ADOPT_MARGIN = 1.15
+# Period ratios compared on event depths (``_event_depth_trials``): every a/b
+# up to this integer. MES cannot settle these. A fraction such as 4/5 was never
+# tried, and a multiple that skips real dips in noisy data costs little MES
+# (TOI-2796.01 at 3P: 33.0 against 34.7, with skipped dips at full depth).
+EVENT_DEPTH_MAX_INTEGER = 5
+# Significance the shared events, the dips a trial adds, and the missing depth
+# of the events a trial drops each need.
+EVENT_DEPTH_MIN_SIGMA = 4.0
+# Events a trial drops must be shallower than this fraction of the shared
+# depth, and the ones it adds deeper than the second fraction. An eclipsing
+# binary found at P/2 with a secondary of half the depth passes neither. Added
+# events much deeper than the shared ones are another signal: TOI-5168.01 went
+# to 9.04 d for one 7,557 ppm artefact among 1,400 ppm transits.
+EVENT_DEPTH_FLAT_RATIO = 0.3
+EVENT_DEPTH_REAL_RATIO = 0.5
+EVENT_DEPTH_MAX_RATIO = 2.0
+# Trials whose MES agrees this closely fold the same observed events (the
+# others fall in gaps), so the data cannot separate them; the shortest wins.
+# Dropping one flat event out of 20 already moves MES by more than this.
+EVENT_DEPTH_TIE = 0.98
 # Ratios treated as the same signal by the dedup. Stops at 3 deliberately:
 # Kepler-90i/d sit 3.4% from 4:1 and would collide if 4 were included.
 HARMONIC_DEDUP_RATIOS = (2, 3)
@@ -1299,6 +1319,124 @@ def _harmonic_trials(
             yield best
 
 
+def _group_depth(statistics, indices):
+    """Inverse-variance box depth of a set of events, and its uncertainty."""
+    denominator = float(np.sum(statistics["D"][indices]))
+    if not (np.isfinite(denominator) and denominator > 0):
+        return np.nan, np.nan
+    return (
+        float(np.sum(statistics["N"][indices])) / denominator,
+        1.0 / np.sqrt(denominator),
+    )
+
+
+def _carried_by_one_event(statistics, indices, min_rest_mes):
+    """True when the strongest event does not belong with the others."""
+    if indices.size < 2:
+        return True
+    ses = statistics["N"][indices] / np.sqrt(statistics["D"][indices])
+    strongest = int(np.argmax(ses))
+    rest, rest_error = _group_depth(statistics, np.delete(indices, strongest))
+    if not np.isfinite(rest) or rest < min_rest_mes * rest_error:
+        return True
+    depth, error = _group_depth(statistics, indices[[strongest]])
+    limit = EVENT_DEPTH_MAX_RATIO * rest
+    spread = np.hypot(error, EVENT_DEPTH_MAX_RATIO * rest_error)
+    return depth - limit > EVENT_DEPTH_MIN_SIGMA * spread
+
+
+def _choose_trial(trials):
+    """The highest-MES trial, or the shortest period among those tied with it."""
+    best = max(trial[0] for trial in trials)
+    return min(
+        (trial for trial in trials if trial[0] >= EVENT_DEPTH_TIE * best),
+        key=lambda trial: trial[1],
+    )
+
+
+def _event_depth_trials(
+    statistics, period, epoch, duration_days, min_events, min_rest_mes=4.0
+):
+    """Small-integer ratios of ``period`` that the event depths prefer.
+
+    A trial period and the incumbent share some events; each may predict others
+    of its own. The trial wins when the events only the incumbent predicts are
+    flat and the events only the trial predicts dip like the shared ones, with
+    at least one such event observed on either side. The comparison needs no
+    margin in MES and no limit on the period beyond ``min_events`` observed
+    events: TOI-7471.01 was kept at a period with flat events because every
+    longer one is beyond half the observed time. A trial must also keep ``min_rest_mes`` without its
+    strongest event, and that event must be about as deep as the rest. Returns
+    a list of ``(max_mes, period, epoch, n_events)``.
+
+    Two planets near a resonance are not confused: the events one of them does
+    not predict are the other's real transits, or drift off its flat stretches.
+    """
+    folded = fold_statistics(statistics, period, epoch, duration_days)
+    offset = folded["best_phase_offset"]
+    if not np.isfinite(offset):
+        return []
+    epoch = float(epoch) + float(offset)
+    own = fold_statistics(statistics, period, epoch, duration_days)
+    own_times, own_indices = own["event_times"], own["event_indices"]
+    reference_time = float(statistics["time"][0])
+    sigma = EVENT_DEPTH_MIN_SIGMA
+    trials = []
+    for a in range(1, EVENT_DEPTH_MAX_INTEGER + 1):
+        for b in range(1, EVENT_DEPTH_MAX_INTEGER + 1):
+            if a == b or np.gcd(a, b) != 1:
+                continue
+            trial_period = float(period) * a / b
+            if trial_period < MIN_SEARCH_PERIOD_DAYS:
+                continue
+            # The incumbent's transits split into ``a`` interleaved trains; the
+            # trial can start on any of them.
+            for step in range(a):
+                trial_epoch = canonical_epoch(
+                    epoch + step * float(period), trial_period, reference_time
+                )
+                trial = fold_statistics(
+                    statistics, trial_period, trial_epoch, duration_days
+                )
+                times, indices = trial["event_times"], trial["event_indices"]
+                if indices.size < min_events or own_times.size == 0:
+                    continue
+                near = 0.5 * float(duration_days)
+                apart = np.abs(own_times[:, None] - times[None, :])
+                dropped = own_indices[apart.min(axis=1) > near]
+                added = indices[apart.min(axis=0) > near]
+                shared = indices[apart.min(axis=0) <= near]
+                if shared.size == 0 or dropped.size + added.size == 0:
+                    continue
+                depth, error = _group_depth(statistics, shared)
+                if not (np.isfinite(depth) and depth >= sigma * error):
+                    continue
+                if dropped.size:
+                    flat, flat_error = _group_depth(statistics, dropped)
+                    if not (
+                        flat <= EVENT_DEPTH_FLAT_RATIO * depth
+                        and depth - flat >= sigma * np.hypot(error, flat_error)
+                    ):
+                        continue
+                if added.size:
+                    dip, dip_error = _group_depth(statistics, added)
+                    if not (
+                        EVENT_DEPTH_REAL_RATIO * depth
+                        <= dip
+                        <= EVENT_DEPTH_MAX_RATIO * depth
+                        and dip >= sigma * dip_error
+                    ):
+                        continue
+                if _carried_by_one_event(statistics, indices, min_rest_mes):
+                    continue
+                score = float(trial["max_mes"])
+                if np.isfinite(score):
+                    trials.append(
+                        (score, trial_period, trial_epoch, int(indices.size))
+                    )
+    return trials
+
+
 def _reconcile_accepted_harmonic(
     time_values,
     flux_values,
@@ -1355,11 +1493,24 @@ def _reconcile_accepted_harmonic(
             statistics, period, epoch, duration_days, span_days, min_events
         )
     )
+    trials = [t for t in trials if t[0] >= HARMONIC_ADOPT_MARGIN * incumbent]
+    if search_profile.settle_period_on_event_depths:
+        # The event depths outrank the MES margin where they can decide.
+        settled = _event_depth_trials(
+            statistics,
+            period,
+            epoch,
+            duration_days,
+            min_events,
+            search_profile.min_mes_without_strongest_event or 0.0,
+        )
+        if settled:
+            trials = [_choose_trial(settled)]
     if not trials:
         return accepted, accepted_info, "kept"
 
     score, trial_period, trial_epoch, _events = max(trials, key=lambda t: t[0])
-    if score < HARMONIC_ADOPT_MARGIN * incumbent or score < MES_DETECTION_THRESHOLD:
+    if score < MES_DETECTION_THRESHOLD:
         return accepted, accepted_info, "kept"
 
     if _period_already_accepted({"period_days": trial_period}, accepted_rows):
