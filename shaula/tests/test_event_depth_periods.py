@@ -181,6 +181,18 @@ def test_a_right_period_does_not_step_below_the_search_floor():
     assert _event_depth_trials(statistics, 0.8, 0.3, DURATION, 2) == []
 
 
+def test_a_near_miss_at_a_wrong_period_is_accepted_at_the_right_one():
+    """TOI-6833.01: MES 7.07 at 2/5 of the period, 9.0 at the period itself."""
+    planet = (8.0, 1.5, 5e-4)
+    time = np.arange(0.0, 60.0, CADENCE)
+    flux = _series([planet], time)
+    statistics = _statistics(time, flux, [planet])
+    alias = fold_statistics(statistics, 4.0, 1.5, DURATION)["max_mes"]
+    assert 6.0 <= alias < 7.1
+    period = _accepted_period(time, flux, statistics, 4.0, 1.5, TESS_PROFILE)
+    assert period == pytest.approx(8.0)
+
+
 def test_only_the_tess_profile_compares_event_depths():
     planet = (6.0, 1.5, DEPTH)
     time = np.arange(0.0, 60.0, CADENCE)

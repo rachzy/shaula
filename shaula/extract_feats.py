@@ -1455,12 +1455,16 @@ def _reconcile_accepted_harmonic(
     use_tls=False,
     mask_eclipses=False,
     search_profile=None,
+    depths_only=False,
 ):
     """Adopt the harmonic of an accepted candidate with the best MES.
 
     Runs before the candidate is masked, because the damage a harmonic does is
     done by its mask: a P/2 alias predicts a window over every real transit, so
     once it is applied the planet cannot be recovered by any later iteration.
+
+    ``depths_only`` leaves the MES comparison out, for a candidate that has not
+    passed the gate: only its event depths may move it.
 
     Returns ``(features, info, verdict)`` with verdict in ``kept``, ``adopted``
     or ``duplicate``.
@@ -1498,7 +1502,11 @@ def _reconcile_accepted_harmonic(
             statistics, period, epoch, duration_days, span_days, min_events
         )
     )
-    trials = [t for t in trials if t[0] >= HARMONIC_ADOPT_MARGIN * incumbent]
+    trials = [
+        t
+        for t in trials
+        if not depths_only and t[0] >= HARMONIC_ADOPT_MARGIN * incumbent
+    ]
     if search_profile.settle_period_on_event_depths:
         # The event depths outrank the MES margin where they can decide.
         settled = _event_depth_trials(
@@ -2003,6 +2011,30 @@ def extract_features_from_arrays(
                 accepted = measured_features
                 accepted_info = measured_info
                 break
+            # A wrong period dilutes MES, so a planet can miss the gate there
+            # and pass at its own: TOI-6833.01 read 7.07 at 2/5 of its period.
+            if (
+                search_profile.settle_period_on_event_depths
+                and float(measured_features.get("max_mes", np.nan))
+                >= RECOVERY_MES_THRESHOLD
+            ):
+                settled_features, settled_info, verdict = _reconcile_accepted_harmonic(
+                    time_values,
+                    flux_values,
+                    measured_features,
+                    measured_info,
+                    gapped,
+                    accepted_rows,
+                    verbose=verbose,
+                    refine_duration=refine_duration,
+                    use_tls=use_tls,
+                    mask_eclipses=mask_eclipses,
+                    search_profile=search_profile,
+                    depths_only=True,
+                )
+                if verdict == "adopted":
+                    accepted, accepted_info = settled_features, settled_info
+                    break
             rejected_ephemerides.append(measured_features)
             # The statistics object is only useful while its candidate is live,
             # and it is large; keeping one per reject would grow without bound.
