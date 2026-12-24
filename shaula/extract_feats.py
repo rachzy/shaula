@@ -130,6 +130,10 @@ EVENT_DEPTH_MIN_SIGMA = 4.0
 EVENT_DEPTH_FLAT_RATIO = 0.3
 EVENT_DEPTH_REAL_RATIO = 0.5
 EVENT_DEPTH_MAX_RATIO = 2.0
+# Where the noise allows a finer comparison, added events must match the shared
+# depth to within this factor or EVENT_DEPTH_MIN_SIGMA: a binary's shallower
+# secondary is measurably not another transit of the primary.
+EVENT_DEPTH_SAME_RATIO = 1.25
 # Trials whose MES agrees this closely fold the same observed events (the
 # others fall in gaps), so the data cannot separate them; the shortest wins.
 # Dropping one flat event out of 20 already moves MES by more than this.
@@ -1350,6 +1354,48 @@ def _carried_by_one_event(statistics, indices, min_rest_mes):
     return depth - limit > EVENT_DEPTH_MIN_SIGMA * spread
 
 
+def _any_flat_event(statistics, indices, depth):
+    """True when an event measurably lacks a dip of ``depth``.
+
+    Judged one by one: a second planet's dips on half of a trial's events
+    would otherwise hide that the other half are flat.
+    """
+    depths = statistics["N"][indices] / statistics["D"][indices]
+    errors = 1.0 / np.sqrt(statistics["D"][indices])
+    return bool(
+        np.any(
+            (depths < EVENT_DEPTH_REAL_RATIO * depth)
+            & (depth - depths >= EVENT_DEPTH_MIN_SIGMA * errors)
+        )
+    )
+
+
+def _mostly_displaced(statistics, times, duration_days, depth):
+    """True when half of ``times`` have a dip like ``depth`` within one T14.
+
+    Transits moved by timing variations are late or early, not missing. Half,
+    because noise puts such a dip near a few of many truly flat events.
+    """
+    series_time = statistics["time"]
+    usable = np.isfinite(statistics["N"]) & (statistics["D"] > 0)
+    displaced = 0
+    for centre in times:
+        first, last = np.searchsorted(
+            series_time, (centre - duration_days, centre + duration_days)
+        )
+        window = np.arange(first, last)[usable[first:last]]
+        depths = statistics["N"][window] / statistics["D"][window]
+        errors = 1.0 / np.sqrt(statistics["D"][window])
+        displaced += bool(
+            np.any(
+                (depths >= EVENT_DEPTH_REAL_RATIO * depth)
+                & (depths >= EVENT_DEPTH_MIN_SIGMA * errors)
+            )
+            and np.max(depths) <= EVENT_DEPTH_MAX_RATIO * depth
+        )
+    return 2 * displaced >= len(times)
+
+
 def _choose_trial(trials):
     """The highest-MES trial, or the shortest period among those tied with it."""
     best = max(trial[0] for trial in trials)
@@ -1370,9 +1416,9 @@ def _event_depth_trials(
     at least one such event observed on either side. The comparison needs no
     margin in MES and no limit on the period beyond ``min_events`` observed
     events: TOI-7471.01 was kept at a period with flat events because every
-    longer one is beyond half the observed time. A trial must also keep ``min_rest_mes`` without its
-    strongest event, and that event must be about as deep as the rest. Returns
-    a list of ``(max_mes, period, epoch, n_events)``.
+    longer one is beyond half the observed time. A trial must also keep
+    ``min_rest_mes`` without its strongest event, and that event must be about
+    as deep as the rest. Returns a list of ``(MES, period, epoch, n_events)``.
 
     Two planets near a resonance are not confused: the events one of them does
     not predict are the other's real transits, or drift off its flat stretches.
@@ -1408,7 +1454,8 @@ def _event_depth_trials(
                     continue
                 near = 0.5 * float(duration_days)
                 apart = np.abs(own_times[:, None] - times[None, :])
-                dropped = own_indices[apart.min(axis=1) > near]
+                skipped = apart.min(axis=1) > near
+                dropped = own_indices[skipped]
                 added = indices[apart.min(axis=0) > near]
                 shared = indices[apart.min(axis=0) <= near]
                 if shared.size == 0 or dropped.size + added.size == 0:
@@ -1421,6 +1468,8 @@ def _event_depth_trials(
                     if not (
                         flat <= EVENT_DEPTH_FLAT_RATIO * depth
                         and depth - flat >= sigma * np.hypot(error, flat_error)
+                    ) or _mostly_displaced(
+                        statistics, own_times[skipped], duration_days, depth
                     ):
                         continue
                 if added.size:
@@ -1430,11 +1479,17 @@ def _event_depth_trials(
                         <= dip
                         <= EVENT_DEPTH_MAX_RATIO * depth
                         and dip >= sigma * dip_error
+                    ) or _any_flat_event(statistics, added, depth):
+                        continue
+                    alike = max(dip / depth, depth / dip) <= EVENT_DEPTH_SAME_RATIO
+                    if not alike and abs(dip - depth) >= sigma * np.hypot(
+                        error, dip_error
                     ):
                         continue
                 if _carried_by_one_event(statistics, indices, min_rest_mes):
                     continue
-                score = float(trial["max_mes"])
+                # At the phase the events were checked at, not the best nearby.
+                score = float(trial["MES"])
                 if np.isfinite(score):
                     trials.append(
                         (score, trial_period, trial_epoch, int(indices.size))

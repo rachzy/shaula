@@ -118,6 +118,52 @@ def test_two_planets_near_a_resonance_both_keep_their_period(ratio):
     assert _best(statistics, outer[0], outer[1]) is None
 
 
+@pytest.mark.parametrize("secondary", [0.55, 0.7])
+def test_a_binary_is_not_halved_onto_a_shallower_secondary(secondary):
+    primary = (6.0, 1.5, 5 * DEPTH)
+    eclipse = (6.0, 4.5, 5 * DEPTH * secondary)
+    time = np.arange(0.0, 60.0, CADENCE)
+    statistics = _statistics(
+        time, _series([primary, eclipse], time), [primary, eclipse]
+    )
+    assert _best(statistics, 6.0, 1.5) is None
+
+
+def test_a_second_planet_near_two_to_one_does_not_halve_the_period():
+    """Its dips and the flat events between them average to half a transit."""
+    inner = (6.0, 1.5, DEPTH)
+    outer = (12.01, 4.5, 0.9 * DEPTH)
+    time = np.arange(0.0, 24.0, CADENCE)
+    flux = _series([inner, outer], time)
+    statistics = _statistics(time, flux, [inner])
+    assert _best(statistics, 6.0, 1.5) is None
+    period = _accepted_period(time, flux, statistics, 6.0, 1.5, TESS_PROFILE)
+    assert period == pytest.approx(6.0)
+
+
+def test_a_late_transit_is_not_a_missing_one():
+    """Timing variations: the middle of three transits is 0.75 T14 late."""
+    time = np.arange(0.0, 17.0, CADENCE)
+    for seed in range(10):
+        flux = _series([], time, seed=seed)
+        for centre in (1.5, 7.62, 13.5):
+            flux[np.abs(time - centre) < DURATION / 2.0] -= DEPTH
+        statistics = _statistics(time, flux, [(6.0, 1.5, DEPTH)])
+        assert _best(statistics, 6.0, 1.5) is None
+
+
+def test_trials_are_ranked_at_the_phase_their_events_were_checked_at():
+    planet = (6.0, 1.5, DEPTH)
+    time = np.arange(0.0, 60.0, CADENCE)
+    statistics = _statistics(time, _series([planet], time), [planet])
+    trials = _event_depth_trials(statistics, 4.0, 1.5, DURATION, 2)
+    assert trials
+    for mes, period, epoch, n_events in trials:
+        exact = fold_statistics(statistics, period, epoch, DURATION)
+        assert mes == pytest.approx(exact["MES"])
+        assert n_events == exact["event_indices"].size
+
+
 def test_a_right_period_is_left_alone():
     planet = (6.0, 1.5, DEPTH)
     time = np.arange(0.0, 60.0, CADENCE)
