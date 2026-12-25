@@ -108,6 +108,21 @@ difference-based fix such as `fix_short_transit_depth` is never applied twice.
 The scripts that read or write `data/extracted` stop with a hint when that tree
 is empty but a store exists: a batch run into it would redo every star.
 
+### Files replaced by a later batch
+
+`tess-short-periods-20261225` holds new runs of files that are still in an older
+batch, made after the fix for periods below 0.5 d. The older batches were left
+as they are, so both versions are in the store. Use only the new one: drop
+every `old_file` listed in
+[`superseded.csv`](../data/targets/tess_short_periods_20261225/superseded.csv)
+(paths under `data/extracted`) before training or counting, or the star is
+counted twice.
+
+```python
+old = pd.read_csv("data/targets/tess_short_periods_20261225/superseded.csv")["old_file"]
+rows = rows[~rows["source_file"].isin(old)]
+```
+
 ### Held-out stars
 
 The TOI and KOI builders exclude held-out aliases before sampling. An explicit

@@ -35,6 +35,9 @@ class SearchProfile:
     ``prefer_shared_events_to_more_transits`` reorders the queued peaks so a
     peak with at most three transits is tried after any passing peak that
     claims one of the same transits with more of them.
+    ``step_below_period_floor`` lets an accepted period step down to P/k below
+    the 0.5 d search floor when the dips it skips are real
+    (``extract_feats._skipped_dip_trials``).
     """
 
     min_transit_events: int = 3
@@ -43,6 +46,7 @@ class SearchProfile:
     min_mes_without_strongest_event: float | None = None
     keep_filled_duration: bool = False
     prefer_shared_events_to_more_transits: bool = False
+    step_below_period_floor: bool = False
 
     def __post_init__(self) -> None:
         if int(self.min_transit_events) < 2:
@@ -85,6 +89,9 @@ TESS_PROFILE = SearchProfile(
     # quick MES 10.4) was tried before 8.196 d (6 events, 10.1), and its mask
     # took the transits both real planets needed.
     prefer_shared_events_to_more_transits=True,
+    # Seven TESS planets of 0.24 to 0.49 d were reported only at 2 to 5 times
+    # their period. Off for Kepler, where it is unvalidated.
+    step_below_period_floor=True,
 )
 
 _MISSION_PROFILES = {"tess": TESS_PROFILE}

@@ -114,6 +114,22 @@ HARMONIC_TRIAL_FACTORS = (2.0, 3.0, 0.5, 1.0 / 3.0)
 # Comfortably inside the ~1.41 moat above, comfortably outside percent-level
 # wobble, so adoption cannot oscillate. The measured Kepler-90b case is 1.57.
 HARMONIC_ADOPT_MARGIN = 1.15
+# The search stops at MIN_SEARCH_PERIOD_DAYS, so it finds a shorter-period planet
+# at a multiple (TOI-6255.01, 0.238 d, at 3P, 4P and 5P) and every skipped dip is
+# there to be seen (``_skipped_dip_trials``). Lowering the floor of the grid
+# instead would cap the searched T14 at 0.9 x the floor for every star.
+SKIPPED_DIP_MIN_PERIOD_DAYS = 0.2
+SKIPPED_DIP_MAX_DIVISOR = 5
+# Significance the accepted dips, the skipped dips and any difference between
+# them each need.
+SKIPPED_DIP_MIN_SIGMA = 4.0
+# Range of the skipped depth over the accepted one; beyond it the skipped dips
+# are noise or another signal.
+SKIPPED_DIP_MIN_RATIO = 0.5
+SKIPPED_DIP_MAX_RATIO = 2.0
+# Where the noise allows a finer comparison, the two must agree to this factor:
+# a binary's shallower secondary is not another transit of the primary.
+SKIPPED_DIP_SAME_RATIO = 1.25
 # Ratios treated as the same signal by the dedup. Stops at 3 deliberately:
 # Kepler-90i/d sit 3.4% from 4:1 and would collide if 4 were included.
 HARMONIC_DEDUP_RATIOS = (2, 3)
@@ -1299,6 +1315,108 @@ def _harmonic_trials(
             yield best
 
 
+def _group_depth(statistics, indices):
+    """Inverse-variance box depth of a set of events, and its uncertainty."""
+    denominator = float(np.sum(statistics["D"][indices]))
+    if not (np.isfinite(denominator) and denominator > 0):
+        return np.nan, np.nan
+    return (
+        float(np.sum(statistics["N"][indices])) / denominator,
+        1.0 / np.sqrt(denominator),
+    )
+
+
+def _carried_by_one_event(statistics, indices, min_rest_mes):
+    """True when the strongest event does not belong with the others."""
+    if indices.size < 2:
+        return True
+    ses = statistics["N"][indices] / np.sqrt(statistics["D"][indices])
+    strongest = int(np.argmax(ses))
+    rest, rest_error = _group_depth(statistics, np.delete(indices, strongest))
+    if not np.isfinite(rest) or rest < min_rest_mes * rest_error:
+        return True
+    depth, error = _group_depth(statistics, indices[[strongest]])
+    limit = SKIPPED_DIP_MAX_RATIO * rest
+    spread = np.hypot(error, SKIPPED_DIP_MAX_RATIO * rest_error)
+    return depth - limit > SKIPPED_DIP_MIN_SIGMA * spread
+
+
+def _any_flat_event(statistics, indices, depth):
+    """True when an event measurably lacks a dip of ``depth``.
+
+    Judged one by one: a second planet's dips on half of a trial's events
+    would otherwise hide that the other half are flat.
+    """
+    depths = statistics["N"][indices] / statistics["D"][indices]
+    errors = 1.0 / np.sqrt(statistics["D"][indices])
+    return bool(
+        np.any(
+            (depths < SKIPPED_DIP_MIN_RATIO * depth)
+            & (depth - depths >= SKIPPED_DIP_MIN_SIGMA * errors)
+        )
+    )
+
+
+def _skipped_dip_trials(statistics, period, epoch, duration_days, min_rest_mes=0.0):
+    """Periods P/k below the search floor whose extra events are real dips.
+
+    The accepted period already explains some of a P/k train; the rest are the
+    dips it skips. A trial counts only when those are significant, as deep as
+    the accepted ones, and not flat at any single event. A trial must also keep
+    ``min_rest_mes`` without its strongest event. Returns a list of
+    ``(MES, period, epoch, n_events)``.
+    """
+    offset = fold_statistics(statistics, period, epoch, duration_days)[
+        "best_phase_offset"
+    ]
+    if not np.isfinite(offset):
+        return []
+    epoch = float(epoch) + float(offset)
+    own_times = fold_statistics(statistics, period, epoch, duration_days)[
+        "event_times"
+    ]
+    if own_times.size == 0:
+        return []
+    reference_time = float(statistics["time"][0])
+    sigma = SKIPPED_DIP_MIN_SIGMA
+    trials = []
+    for divisor in range(2, SKIPPED_DIP_MAX_DIVISOR + 1):
+        trial_period = float(period) / divisor
+        if not SKIPPED_DIP_MIN_PERIOD_DAYS <= trial_period < MIN_SEARCH_PERIOD_DAYS:
+            continue
+        # Every accepted transit is also one of the trial's, so the epoch holds.
+        trial_epoch = canonical_epoch(epoch, trial_period, reference_time)
+        trial = fold_statistics(statistics, trial_period, trial_epoch, duration_days)
+        times, indices = trial["event_times"], trial["event_indices"]
+        if indices.size == 0:
+            continue
+        apart = np.abs(own_times[:, None] - times[None, :]).min(axis=0)
+        skipped = indices[apart > 0.5 * float(duration_days)]
+        accepted = indices[apart <= 0.5 * float(duration_days)]
+        if skipped.size == 0 or accepted.size == 0:
+            continue
+        depth, error = _group_depth(statistics, accepted)
+        dip, dip_error = _group_depth(statistics, skipped)
+        if not (depth >= sigma * error and dip >= sigma * dip_error):
+            continue
+        ratio = dip / depth
+        if not SKIPPED_DIP_MIN_RATIO <= ratio <= SKIPPED_DIP_MAX_RATIO:
+            continue
+        if max(ratio, 1.0 / ratio) > SKIPPED_DIP_SAME_RATIO and abs(
+            dip - depth
+        ) >= sigma * np.hypot(error, dip_error):
+            continue
+        if _any_flat_event(statistics, skipped, depth):
+            continue
+        if _carried_by_one_event(statistics, indices, min_rest_mes):
+            continue
+        # At the phase the events were checked at, not the best one nearby.
+        score = float(trial["MES"])
+        if np.isfinite(score):
+            trials.append((score, trial_period, trial_epoch, int(indices.size)))
+    return trials
+
+
 def _reconcile_accepted_harmonic(
     time_values,
     flux_values,
@@ -1355,11 +1473,24 @@ def _reconcile_accepted_harmonic(
             statistics, period, epoch, duration_days, span_days, min_events
         )
     )
+    trials = [t for t in trials if t[0] >= HARMONIC_ADOPT_MARGIN * incumbent]
+    if search_profile.step_below_period_floor:
+        # The skipped dips outrank the MES margin where there are any.
+        trials = (
+            _skipped_dip_trials(
+                statistics,
+                period,
+                epoch,
+                duration_days,
+                search_profile.min_mes_without_strongest_event or 0.0,
+            )
+            or trials
+        )
     if not trials:
         return accepted, accepted_info, "kept"
 
     score, trial_period, trial_epoch, _events = max(trials, key=lambda t: t[0])
-    if score < HARMONIC_ADOPT_MARGIN * incumbent or score < MES_DETECTION_THRESHOLD:
+    if score < MES_DETECTION_THRESHOLD:
         return accepted, accepted_info, "kept"
 
     if _period_already_accepted({"period_days": trial_period}, accepted_rows):
