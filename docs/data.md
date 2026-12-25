@@ -34,8 +34,8 @@ train = pd.read_parquet("data/store/features/tess-train-20261110.parquet")
 
 The default commands include both catalogues. Run `uv run shaula-data unpack` after
 checkout and before using target lists, labelling or neighbour enrichment. The
-scripts use the same CSV paths as before. The shared `archive_planets.csv` and
-`tess_fp_subtypes.csv` stay in git. Each catalogue has its own sync record beside
+scripts use the same CSV paths as before. The shared `archive_planets.csv`,
+`tess_fp_subtypes.csv` and `toi_table_<date>.csv` (for `add_twin_check`) stay in git. Each catalogue has its own sync record beside
 its directory, and packing skips unchanged reference tables.
 
 Read either Parquet file directly. Each row contains the host key `star`, the

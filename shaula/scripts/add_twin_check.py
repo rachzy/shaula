@@ -11,8 +11,9 @@ never read or written: it would give away the label.
 Runs offline. Star positions come from the saved TIC cones
 (``data/neighbours/<STAR>-tic.csv``, written by ``add_neighbour_depth``); a
 star without one stays blank and is listed. The TOI table is a saved copy of
-the Exoplanet Archive ``toi`` table with its date in the file name
-(``..._20261222.csv``) or given as ``--table-date``.
+the Exoplanet Archive ``toi`` table with its date in the file name or given as
+``--table-date``; ``data/toi/toi_table_20261222.csv`` holds only the columns
+the check reads (``utils.twins.TOI_COLUMNS``), so no status.
 
 ``--as-of`` ignores TOIs created after that day, to replay what was known then
 (their periods and epochs are still the table's). Columns are appended, or
@@ -22,7 +23,7 @@ empty CSVs are not touched.
 Usage (from the repo root)::
 
     python -m shaula.scripts.add_twin_check data/extracted/tess-* \
-        --toi-table <toi_snapshot_20261222.csv> [--as-of 2025-06-30]
+        --toi-table data/toi/toi_table_20261222.csv [--as-of 2025-06-30]
 """
 
 from __future__ import annotations
@@ -48,7 +49,7 @@ ADDED_COLUMNS = (*TWIN_COLUMNS, *DATE_COLUMNS)
 
 
 def table_date_of(path: Path) -> date | None:
-    """The date in a table's file name: 2026-12-22 for ``toi_snapshot_20261222.csv``."""
+    """The date in a table's file name: 2026-12-22 for ``toi_table_20261222.csv``."""
     match = re.search(r"(?<!\d)(\d{8})(?!\d)", path.stem)
     return datetime.strptime(match[1], "%Y%m%d").date() if match else None
 

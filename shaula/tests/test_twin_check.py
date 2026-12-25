@@ -49,7 +49,7 @@ def _toi(tid=200, name="TOI-2.01", period=4.0, epoch=2459000.5, **extra):
 
 
 def _write_table(tmp_path, *tois):
-    path = tmp_path / "toi_snapshot_20261222.csv"
+    path = tmp_path / "toi_table_20261222.csv"
     pd.DataFrame(tois).to_csv(path, index=False)
     return path
 
