@@ -123,6 +123,20 @@ old = pd.read_csv("data/targets/tess_short_periods_20261225/superseded.csv")["ol
 rows = rows[~rows["source_file"].isin(old)]
 ```
 
+### Labels decided by hand
+
+[`decisions.csv`](../data/targets/duplicate_tic_20261225/decisions.csv) lists
+rows whose label comes from a decision, not from the star's own TOI: stars that
+the TIC lists under two IDs. `pack` stops when a row contradicts it, for
+example after unpacking an older copy or extracting one of these stars again.
+Apply the list, then pack:
+
+```bash
+uv run python -m shaula.scripts.relabel_duplicate_tics data/extracted/tess-*
+```
+
+The one row it removes is kept whole in `dropped/` beside the list.
+
 ### Held-out stars
 
 The TOI and KOI builders exclude held-out aliases before sampling. An explicit
