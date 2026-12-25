@@ -2,7 +2,7 @@
 
 Run `python -m shaula.scripts.audit_cross_ids` for an offline audit or add `--refresh` to query MAST and the NASA Exoplanet Archive first.
 
-The store contains 2626 identifiers including empty and inverted searches. The holdout list contains 654 entries. Of 3280 distinct input IDs, 3 are unresolved.
+The store contains 2626 identifiers including empty and inverted searches. The holdout list contains 804 entries. Of 3430 distinct input IDs, 3 are unresolved.
 
 ## Training and holdout overlap
 
@@ -37,6 +37,8 @@ The store contains 2626 identifiers including empty and inverted searches. The h
 | TIC123233041 | KIC6922244 | kepler |
 | TIC158561566 | KIC10264660 | kepler |
 | TIC424865156 | KIC10666592 | kepler |
+
+### tess-blind-20261225 (0 physical stars)
 
 ## Multiple training IDs (25 physical stars)
 
