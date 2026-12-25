@@ -232,7 +232,8 @@ def relabel_directory(directory: Path, targets: pd.DataFrame, out_dir: Path) -> 
         dropped = {d["toi"] for d in decisions.get(stem, []) if d["new_label"] == DROPPED}
         relabelled = relabel_unmatched_rows(rows, reference, inverted_best, dropped)
         relabelled.to_csv(out_dir / path.name, index=False)
-        changed = relabelled[relabelled["relabel_reason"] != ""]
+        earlier = rows.get("relabel_reason", pd.Series("", index=rows.index)).fillna("")
+        changed = relabelled[relabelled["relabel_reason"] != earlier]
         for row in changed.to_dict("records"):
             changes.append(
                 {
