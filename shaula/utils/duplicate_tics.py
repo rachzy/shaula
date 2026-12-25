@@ -6,9 +6,10 @@ is a duplicate, so its row is labelled ``FALSE-POSITIVE`` for a signal that is
 an open candidate or a planet under the other ID.
 
 ``DECISIONS_PATH`` lists what was decided for each such row, by star, TOI and
-period. ``scripts/relabel_duplicate_tics`` applies it, and ``data_store.pack``
-refuses a training store that contradicts it, so an older copy, a new
-extraction or another relabelling script cannot undo a decision unnoticed.
+period (the TOI's own, or the row's when the row sits off it).
+``scripts/relabel_duplicate_tics`` applies it, and ``data_store.pack`` refuses
+a training store that contradicts it, so an older copy, a new extraction or
+another relabelling script cannot undo a decision unnoticed.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ DECISIONS_PATH = (
 )
 DROPPED = "DROPPED"  # ``new_label`` of a row that leaves the data
 REASON = "duplicate_tic"  # ``relabel_reason`` of a changed row
-PERIOD_TOLERANCE = 0.002  # the row is the TOI's signal, as in ``utils.twins``
+PERIOD_TOLERANCE = 0.002  # row against the decision's period, as in ``utils.twins``
 
 
 def load_decisions(path: Path | None = None) -> dict[str, list[dict]]:
