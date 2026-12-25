@@ -8,8 +8,9 @@ safe negatives for training:
 - **alias**: the row is a catalogued signal of the same star found at a
   harmonic the period matcher does not pair (a simple ratio such as 2/3), or
   at a nearby period with a similar depth when that signal has no row of its
-  own. The row then follows the reference: a planet that no other row
-  recovered becomes ``CONFIRMED``, a false alarm becomes ``FALSE-POSITIVE``
+  own. An unrecovered planet can be claimed only if its epoch check passes.
+  Otherwise keep looking for another match, then test viability. A matching
+  planet becomes ``CONFIRMED``, a false alarm becomes ``FALSE-POSITIVE``
   with its catalogue ``fp_source``, and anything else (a duplicate of a planet
   already recovered, a plain false positive, an open candidate) becomes
   ``UNKNOWN``.
@@ -31,10 +32,12 @@ from __future__ import annotations
 import argparse
 import math
 from collections.abc import Collection
+from fractions import Fraction
 from pathlib import Path
 
 import pandas as pd
 
+from ..utils.compare_extracted_confirmed import _reference_mission, epoch_check
 from ..utils.duplicate_tics import DROPPED, load_decisions
 from ..utils.label_candidates import (
     CANDIDATE_LABEL_CONFIRMED,
@@ -81,7 +84,7 @@ def _num(value) -> float:
     return out
 
 
-def _alias_ratio(period: float, reference_period: float) -> tuple[str, float] | None:
+def _alias_ratio(period: float, reference_period: float) -> Fraction | None:
     """The simple ratio ``m/n`` with ``period ~ m/n x reference``, if any."""
     if not (period > 0 and reference_period > 0):
         return None
@@ -90,7 +93,7 @@ def _alias_ratio(period: float, reference_period: float) -> tuple[str, float] | 
             if m == n or math.gcd(m, n) != 1:
                 continue
             if abs(period / reference_period * n / m - 1.0) <= ALIAS_PERIOD_TOLERANCE:
-                return f"{m}/{n}", period / reference_period
+                return Fraction(m, n)
     return None
 
 
@@ -157,39 +160,51 @@ def relabel_unmatched_rows(
             continue
         period = _num(row.get("period_days"))
         depth = _num(row.get("depth_mean_per_transit"))
-        hit = None
         for _, ref in reference.iterrows():
             ref_period = _num(ref.get("period_days"))
-            alias = _alias_ratio(period, ref_period)
-            if alias is not None:
-                hit = (REASON_ALIAS, ref, alias[1])
-                break
+            target = str(ref.get("target"))
+            ratio = _alias_ratio(period, ref_period)
             ref_depth = _num(ref.get("depth_mean_per_transit"))
-            if (
-                str(ref.get("target")) not in matched
+            if ratio is not None:
+                reason = REASON_ALIAS
+            elif (
+                target not in matched
                 and ref_period > 0
                 and abs(period / ref_period - 1.0) <= NEARBY_PERIOD_TOLERANCE
                 and depth > 0
                 and ref_depth > 0
                 and max(depth / ref_depth, ref_depth / depth) <= NEARBY_DEPTH_FACTOR
             ):
-                hit = (REASON_NEARBY, ref, period / ref_period)
-                break
-        if hit is not None:
-            reason, ref, ratio = hit
-            target = str(ref.get("target"))
+                reason = REASON_NEARBY
+                ratio = Fraction(1)
+            else:
+                continue
+
             label, fp_source = _reference_outcome(ref, already_recovered=target in matched)
+            if label == CANDIDATE_LABEL_CONFIRMED:
+                _, consistent = epoch_check(
+                    _num(row.get("t0")),
+                    _num(row.get("duration_days")),
+                    _num(ref.get("t0")),
+                    ref_period,
+                    _num(ref.get("duration_days")),
+                    ratio,
+                    _reference_mission(ref),
+                )
+                if not consistent:
+                    continue
+                matched.add(target)
             out.at[index, "candidate_label"] = label
             out.at[index, "matched_target"] = target
-            out.at[index, "matched_period_ratio"] = ratio
+            out.at[index, "matched_period_ratio"] = period / ref_period
             out.at[index, "fp_source"] = fp_source or None
             out.at[index, "relabel_reason"] = reason
-            if label == CANDIDATE_LABEL_CONFIRMED:
-                matched.add(target)
-        elif is_planet_viable(row.to_dict(), inverted_best_mes):
-            out.at[index, "candidate_label"] = CANDIDATE_LABEL_UNKNOWN
-            out.at[index, "fp_source"] = None
-            out.at[index, "relabel_reason"] = REASON_VIABLE
+            break
+        else:
+            if is_planet_viable(row.to_dict(), inverted_best_mes):
+                out.at[index, "candidate_label"] = CANDIDATE_LABEL_UNKNOWN
+                out.at[index, "fp_source"] = None
+                out.at[index, "relabel_reason"] = REASON_VIABLE
     return out
 
 
