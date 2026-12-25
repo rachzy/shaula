@@ -1,5 +1,4 @@
 target,mission,group,name,reference,inverted
-TIC 100100827,TESS,confirmed_host,TOI-185.01,data/toi/TIC100100827-toi.csv,False
 TIC 112395568,TESS,toi_fp,TOI-1053.01,data/toi/TIC112395568-toi.csv,False
 TIC 120269103,TESS,toi_fp,TOI-886.01,data/toi/TIC120269103-toi.csv,False
 TIC 132320310,TESS,toi_fp,TOI-3436.01,data/toi/TIC132320310-toi.csv,False
@@ -57,7 +56,6 @@ TIC 161223358,TESS,toi_fp,TOI-2415.01,data/toi/TIC161223358-toi.csv,True
 TIC 167009792,TESS,toi_fp,TOI-1941.01,data/toi/TIC167009792-toi.csv,True
 TIC 169461816,TESS,confirmed_host,TOI-3563.01,data/toi/TIC169461816-toi.csv,True
 TIC 199289712,TESS,toi_fp,TOI-7086.01,data/toi/TIC199289712-toi.csv,True
-TIC 207077681,TESS,confirmed_host,TOI-1928.01,data/toi/TIC207077681-toi.csv,True
 TIC 224600500,TESS,toi_fp,TOI-1418.01,data/toi/TIC224600500-toi.csv,True
 TIC 237184773,TESS,toi_fp,TOI-1152.01,data/toi/TIC237184773-toi.csv,True
 TIC 237235093,TESS,toi_fp,TOI-4102.01,data/toi/TIC237235093-toi.csv,True
