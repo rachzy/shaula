@@ -87,7 +87,7 @@ writes only what changed.
 git pull
 uv run shaula-data unpack     # bring data/extracted up to date first
 # ... run extract_multiple_stars into a new or existing batch folder,
-#     refresh_features, add_neighbour_depth, ...
+#     refresh_features, add_neighbour_depth, add_twin_check, ...
 uv run shaula-data status     # what changed since the store
 uv run shaula-data pack       # data/extracted -> data/store (checks the round trip)
 git add data/store
