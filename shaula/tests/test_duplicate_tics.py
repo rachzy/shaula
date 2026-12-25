@@ -141,6 +141,7 @@ def test_a_later_relabel_keeps_the_record_and_the_dropped_planet_stays_dropped(f
     reference = pd.DataFrame(
         {
             "target": ["TOI-3.01"],
+            "t0": [2458000.0],
             "period_days": [4.0],
             "depth_mean_per_transit": [0.01],
             "disposition": ["CONFIRMED"],
@@ -149,6 +150,7 @@ def test_a_later_relabel_keeps_the_record_and_the_dropped_planet_stays_dropped(f
     left = pd.DataFrame(
         {
             "period_days": [3.93, 10.0],
+            "t0": [1000.0, 1001.0],
             "depth_mean_per_transit": [0.01, 0.01],
             "candidate_label": ["FALSE-POSITIVE", "UNKNOWN"],
             "matched_target": [None, "TOI-1.01"],
