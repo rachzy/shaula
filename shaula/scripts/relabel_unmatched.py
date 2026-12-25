@@ -30,10 +30,12 @@ from __future__ import annotations
 
 import argparse
 import math
+from collections.abc import Collection
 from pathlib import Path
 
 import pandas as pd
 
+from ..utils.duplicate_tics import DROPPED, load_decisions
 from ..utils.label_candidates import (
     CANDIDATE_LABEL_CONFIRMED,
     CANDIDATE_LABEL_UNKNOWN,
@@ -127,21 +129,28 @@ def relabel_unmatched_rows(
     rows: pd.DataFrame,
     reference: pd.DataFrame | None,
     inverted_best_mes: float = math.nan,
+    recovered: Collection[str] = (),
 ) -> pd.DataFrame:
     """Return ``rows`` with unmatched alias and viable rows relabelled.
 
     Adds ``candidate_label_original`` and ``relabel_reason`` (empty when the
-    row is unchanged). Rows with any other label or ``fp_source`` pass through.
+    row is unchanged). Rows with any other label or ``fp_source`` pass through,
+    and a row relabelled earlier keeps both cells. ``recovered`` names
+    reference signals that count as found although no row has them.
     """
     out = rows.copy()
     out["candidate_label_original"] = out.get("candidate_label", "")
     out["relabel_reason"] = ""
+    if "relabel_reason" in rows.columns:
+        earlier = rows["relabel_reason"].fillna("") != ""
+        for column in ("candidate_label_original", "relabel_reason"):
+            out[column] = rows[column].where(earlier, out[column])
     if out.empty or "fp_source" not in out.columns:
         return out
     for column in ("matched_target", "fp_source"):
         out[column] = out[column].astype(object)
 
-    matched = set(out["matched_target"].dropna().astype(str))
+    matched = set(out["matched_target"].dropna().astype(str)) | set(recovered)
     reference = reference if reference is not None else pd.DataFrame()
     for index, row in out.iterrows():
         if row.get("fp_source") != FP_SOURCE_UNMATCHED:
@@ -200,6 +209,7 @@ def _latest(directory: Path, stem: str) -> Path | None:
 def relabel_directory(directory: Path, targets: pd.DataFrame, out_dir: Path) -> pd.DataFrame:
     """Relabel every finished normal-pass CSV of ``targets``; return the changes."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    decisions = load_decisions()
     changes = []
     for target in targets.to_dict("records"):
         stem = str(target["target"]).replace(" ", "")
@@ -219,9 +229,11 @@ def relabel_directory(directory: Path, targets: pd.DataFrame, out_dir: Path) -> 
         if inverted_path is not None:
             inverted = _read_rows(inverted_path)
             inverted_best = 0.0 if inverted.empty else float(inverted["max_mes"].max())
-        relabelled = relabel_unmatched_rows(rows, reference, inverted_best)
+        dropped = {d["toi"] for d in decisions.get(stem, []) if d["new_label"] == DROPPED}
+        relabelled = relabel_unmatched_rows(rows, reference, inverted_best, dropped)
         relabelled.to_csv(out_dir / path.name, index=False)
-        changed = relabelled[relabelled["relabel_reason"] != ""]
+        earlier = rows.get("relabel_reason", pd.Series("", index=rows.index)).fillna("")
+        changed = relabelled[relabelled["relabel_reason"] != earlier]
         for row in changed.to_dict("records"):
             changes.append(
                 {

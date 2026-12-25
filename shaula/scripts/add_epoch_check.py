@@ -43,6 +43,7 @@ from ..utils.compare_extracted_confirmed import (
     epoch_check,
     parse_ratio_label,
 )
+from ..utils.duplicate_tics import REASON as DUPLICATE_TIC_REASON
 from ..utils.label_candidates import (
     CANDIDATE_LABEL_CONFIRMED,
     epoch_check_value,
@@ -52,6 +53,8 @@ from ..utils.label_candidates import (
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EPOCH_COLUMNS = ("epoch_residual_hours", "epoch_check")
 ARCHIVE_REASON = "archive_planet"  # add_archive_planets.REASON
+# Rows labelled from elsewhere than the star's reference table: left alone.
+KEPT_REASONS = (ARCHIVE_REASON, DUPLICATE_TIC_REASON)
 # Star-name prefix of a CSV -> (reference folder, mission of the row epochs).
 REFERENCE_SOURCES = {
     "TIC": ("toi", "TESS"),
@@ -105,10 +108,11 @@ def check_csv(path: Path, data_root: Path) -> Counter:
     )
     reason_at = header.index("relabel_reason") if "relabel_reason" in header else None
     for row in rows[1:]:
-        if reason_at is not None and reason_at < len(row) and row[reason_at] == ARCHIVE_REASON:
-            # Matched to an archive planet by add_archive_planets, not to the
-            # reference table: its epoch columns were written there.
-            tally["archive_planet"] += 1
+        if reason_at is not None and reason_at < len(row) and row[reason_at] in KEPT_REASONS:
+            # Matched to an archive planet (add_archive_planets) or decided by
+            # hand (relabel_duplicate_tics), not from the reference table: its
+            # epoch columns were written there.
+            tally[row[reason_at]] += 1
             continue
         row[at["epoch_residual_hours"]] = ""
         row[at["epoch_check"]] = ""

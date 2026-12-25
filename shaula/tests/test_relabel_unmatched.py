@@ -176,3 +176,15 @@ def test_relabel_directory_writes_copies_and_keeps_originals(tmp_path):
     written = pd.read_csv(out_dir / "TIC1_20261110.csv")
     assert list(written["candidate_label"]) == ["CONFIRMED", "FALSE-POSITIVE"]
     assert list(changes["relabel_reason"]) == [REASON_ALIAS]
+
+
+def test_the_change_list_leaves_out_rows_relabelled_earlier(tmp_path):
+    source = tmp_path / "in"
+    source.mkdir()
+    earlier = _row(9.0, candidate_label="UNKNOWN", fp_source=None, relabel_reason="duplicate_tic")
+    earlier["candidate_label_original"] = "FALSE-POSITIVE"
+    viable = _row(3.0, max_mes=20.0, max_ses=8.0)
+    pd.DataFrame([earlier, viable]).to_csv(source / "TIC1_20261222.csv", index=False)
+    targets = pd.DataFrame({"target": ["TIC 1"]})
+    changes = relabel_directory(source, targets, tmp_path / "out")
+    assert list(changes["relabel_reason"]) == [REASON_VIABLE]
