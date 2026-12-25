@@ -6,7 +6,7 @@
 
 ```bash
 uv sync                              # install (default groups include pyarrow for data/store)
-uv run pytest                        # tests: 546 passed
+uv run pytest                        # tests: 546 passed, 25 subtests
 uv run ruff check <paths>            # lint only the files you touch
 ```
 
