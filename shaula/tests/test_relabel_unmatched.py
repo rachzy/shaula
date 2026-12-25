@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pandas as pd
+import pytest
 
 from ..scripts.relabel_unmatched import (
     REASON_ALIAS,
@@ -17,6 +18,7 @@ from ..scripts.relabel_unmatched import (
 def _row(period, **extra):
     row = {
         "period_days": period,
+        "t0": 1000.0,
         "depth_mean_per_transit": 0.001,
         "max_mes": 8.0,
         "max_ses": 5.0,
@@ -40,6 +42,7 @@ def _reference(*rows):
             {
                 "target": target,
                 "period_days": period,
+                "t0": 2458000.0,
                 "depth_mean_per_transit": depth,
                 "disposition": disposition,
                 "fp_flags": flags,
@@ -62,12 +65,57 @@ def test_weak_unmatched_row_stays_false_positive():
 
 
 def test_alias_of_unrecovered_planet_becomes_confirmed():
-    out = _relabel([_row(4.0)], _reference(("TOI-1.01", 6.0, 0.001, "CONFIRMED", "")))
+    # At 2/3 of the period a shared transit is possible every 2 days in phase.
+    out = _relabel([_row(4.0, t0=1002.0)], _reference(("TOI-1.01", 6.0, 0.001, "CONFIRMED", "")))
     assert out.loc[0, "candidate_label"] == "CONFIRMED"
     assert out.loc[0, "matched_target"] == "TOI-1.01"
     assert abs(out.loc[0, "matched_period_ratio"] - 2 / 3) < 1e-9
     assert out.loc[0, "relabel_reason"] == REASON_ALIAS
     assert out.loc[0, "candidate_label_original"] == "FALSE-POSITIVE"
+
+
+@pytest.mark.parametrize("period", [4.0, 5.6])
+@pytest.mark.parametrize("epoch", [1000.5, None])
+def test_bad_or_missing_epoch_skips_planet_and_leaves_viability_in_charge(period, epoch):
+    reference = _reference(("TOI-1.01", 6.0, 0.001, "CONFIRMED", ""))
+    rows = [_row(period, t0=epoch), _row(period, t0=epoch, max_mes=14.0)]
+    out = _relabel(rows, reference)
+    assert list(out["candidate_label"]) == ["FALSE-POSITIVE", "UNKNOWN"]
+    assert list(out["relabel_reason"]) == ["", REASON_VIABLE]
+    assert out.loc[0, "fp_source"] == "unmatched"
+    assert out["matched_target"].isna().all()
+    assert out["matched_period_ratio"].isna().all()
+
+
+def test_skipped_planet_does_not_hide_a_later_nearby_match():
+    reference = _reference(
+        ("TOI-1.01", 6.0, 0.001, "CONFIRMED", ""),
+        ("TOI-1.02", 4.2, 0.001, "CONFIRMED", ""),
+    )
+    reference["t0"] = [None, 2458000.0]
+    reference["duration_days"] = 0.1
+    out = _relabel([_row(4.0, t0=1000.08)], reference)
+    assert out.loc[0, "candidate_label"] == "CONFIRMED"
+    assert out.loc[0, "matched_target"] == "TOI-1.02"
+    assert out.loc[0, "relabel_reason"] == REASON_NEARBY
+
+
+@pytest.mark.parametrize(
+    ("target", "period", "epoch", "ref_period", "ref_epoch", "duration"),
+    [
+        ("TOI-7166.01", 11.768717, 3538.800445, 12.922811, 2460537.646846, 0.066584),
+        ("TOI-5076.01", 21.886827, 3228.997253, 23.442891, 2460250.881084, 0.183),
+    ],
+)
+def test_nearby_tess_periods_with_wrong_transit_times(
+    target, period, epoch, ref_period, ref_epoch, duration
+):
+    reference = _reference((target, ref_period, 0.001, "CONFIRMED", ""))
+    reference["t0"] = ref_epoch
+    reference["duration_days"] = duration
+    out = _relabel([_row(period, t0=epoch)], reference)
+    assert out.loc[0, "candidate_label"] == "FALSE-POSITIVE"
+    assert pd.isna(out.loc[0, "matched_target"])
 
 
 def test_alias_of_recovered_planet_becomes_unknown():
