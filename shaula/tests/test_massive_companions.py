@@ -1,0 +1,96 @@
+"""The mass cut is per published companion and only affects training labels."""
+
+import csv
+
+import pandas as pd
+import pytest
+
+from shaula.holdout import HoldoutStarError
+from shaula.scripts.relabel_massive_companions import (
+    DECISIONS,
+    apply_decisions,
+    load_decisions,
+)
+
+HEADER = "period_days,matched_target,matched_period_ratio,epoch_check,candidate_label,fp_source"
+ROW = "5.00000,TOI-1.01,direct,pass,CONFIRMED,"
+DECISION = "star,toi,mass_mjup,source\nTIC1,TOI-1.01,14,paper\n"
+
+
+@pytest.fixture
+def batch(tmp_path):
+    path = tmp_path / "tess-example" / "TIC1_20261225.csv"
+    path.parent.mkdir()
+    path.write_text(f"{HEADER}\n{ROW}\n{ROW.replace('1.01', '1.02')}\n")
+    return path
+
+
+def test_only_the_reviewed_signal_changes_once(batch):
+    original = batch.read_bytes()
+    for name in ("TIC1_inverted_20261225.csv", "TIC2_20261225.csv"):
+        batch.with_name(name).write_bytes(original)
+    decisions = {("TIC1", "TOI-1.01")}
+    assert apply_decisions(batch.parents[1], decisions) == decisions
+    first = batch.read_bytes()
+    assert apply_decisions(batch.parents[1], decisions) == set()
+    assert batch.read_bytes() == first
+    for path in batch.parent.glob("*.csv"):
+        if path != batch:
+            assert path.read_bytes() == original
+    with batch.open() as f:
+        changed, sibling = csv.DictReader(f)
+    assert changed["candidate_label"] == "FALSE-POSITIVE"
+    assert changed["fp_source"] == "literature:mass"
+    assert changed["candidate_label_original"] == "CONFIRMED"
+    assert changed["relabel_reason"] == "companion_mass"
+    assert changed["period_days"] == "5.00000"
+    assert sibling["candidate_label"] == "CONFIRMED"
+    assert sibling["candidate_label_original"] == sibling["relabel_reason"] == ""
+
+
+@pytest.mark.parametrize("mass", ["13", "12.99", "NaN", "inf"])
+def test_mass_must_be_finite_and_strictly_above_cut(tmp_path, mass):
+    table = tmp_path / "decisions.csv"
+    table.write_text(DECISION.replace(",14,", f",{mass},"))
+    with pytest.raises(ValueError):
+        load_decisions(table)
+
+
+def test_blocked_alias_stops_before_reading_files(batch, monkeypatch):
+    from shaula.scripts import relabel_massive_companions as script
+
+    monkeypatch.setattr(script, "holdout_stars", lambda: {"TIC1"})
+    with pytest.raises(HoldoutStarError):
+        apply_decisions(batch.parents[1], {("TIC1", "TOI-1.01")})
+
+
+@pytest.mark.parametrize("old,new", [("direct", "2P"), ("pass", "fail"), ("CONFIRMED", "UNKNOWN")])
+def test_unreviewed_match_or_label_does_not_get_overwritten(batch, old, new):
+    batch.write_text(batch.read_text().replace(old, new))
+    before = batch.read_bytes()
+    assert not apply_decisions(batch.parents[1], {("TIC1", "TOI-1.01")})
+    assert batch.read_bytes() == before
+
+
+def test_preserves_earlier_original_label(batch):
+    batch.write_text(f"{HEADER},candidate_label_original,relabel_reason\n{ROW},UNKNOWN,earlier\n")
+    apply_decisions(batch.parents[1], {("TIC1", "TOI-1.01")})
+    assert batch.read_text().endswith("literature:mass,UNKNOWN,companion_mass\n")
+
+
+def test_training_store_keeps_the_reviewed_companions_negative():
+    from shaula.data_store import STORE_DIR
+    from shaula.holdout import holdout_stars
+
+    decisions = load_decisions(DECISIONS)
+    stars = {star for star, _ in decisions}
+    assert stars.isdisjoint(holdout_stars())
+    rows = pd.read_parquet(STORE_DIR / "features", filters=[("star", "in", list(stars))])
+    reviewed = rows[rows.relabel_reason == "companion_mass"]
+    assert set(zip(reviewed.star, reviewed.matched_target)) == decisions
+    assert (reviewed.candidate_label == "FALSE-POSITIVE").all()
+    assert (reviewed.fp_source == "literature:mass").all()
+    assert reviewed.candidate_label_original.notna().all()
+    assert not reviewed.inverted.any()
+    confirmed = rows[rows.candidate_label == "CONFIRMED"]
+    assert decisions.isdisjoint(zip(confirmed.star, confirmed.matched_target))
