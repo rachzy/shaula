@@ -160,8 +160,20 @@ def _extract_curve(
     )
 
     features = [dict(row) for row in rows]
+
+    def timing_progress(number, total):
+        # One candidate can take a minute or two; a silent job looks dead.
+        _emit(progress, "period_search", f"Timing candidate {number} of {total}")
+
     timing = (
-        timing_for_rows(lc.time.value, lc.flux.value, features, mission, bjd_offset)
+        timing_for_rows(
+            lc.time.value,
+            lc.flux.value,
+            features,
+            mission,
+            bjd_offset,
+            progress=timing_progress,
+        )
         if features
         else []
     )

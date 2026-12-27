@@ -223,6 +223,23 @@ def test_real_candidate_loop_emits_period_search_events():
     assert "1" in searching[0].message
 
 
+def test_each_timing_fit_is_announced_and_can_be_cancelled(stubbed):
+    seen = []
+    extract("Kepler-11", "Kepler", progress=seen.append)
+    assert [e.stage for e in seen][-2:] == ["period_search", "done"]
+    assert seen[-2].message == "Timing candidate 1 of 1"
+
+    class Cancelled(Exception):
+        pass
+
+    def cancel(event):
+        if event.message.startswith("Timing"):
+            raise Cancelled
+
+    with pytest.raises(Cancelled):
+        extract("Kepler-11", "Kepler", progress=cancel)
+
+
 def test_planet_letter_is_stripped_before_the_downloader(stubbed):
     extract("Kepler-186f", "Kepler")
     assert stubbed["download"]["target"] == "Kepler-186"

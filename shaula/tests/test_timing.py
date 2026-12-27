@@ -217,7 +217,7 @@ def test_two_strong_dips_far_apart_leave_the_orbit_count_open(orbits, seed):
     flux = 1.0 - 0.01 * dip + rng.normal(0, 1e-4, time.size)
     fit = fit_timing(time, flux, 500.0 / orbits, 1506.0, DURATION)
     assert fit.n_dips == 2
-    assert 0.5 < fit.alias_probability < 0.8
+    assert fit.alias_probability > 0.9
 
 
 @pytest.mark.parametrize("error", [MemoryError, IndexError, RuntimeError])
@@ -322,3 +322,82 @@ def test_a_dip_that_is_no_trapezoid_widens_the_errors(monkeypatch, rounded, low,
     assert abs(_pull(used)) < 3
     if rounded:
         assert used.period_err_days > 1.3 * ignored.period_err_days
+
+
+@pytest.mark.parametrize("scatter", [0.0, 1e-3, 3e-3])
+@pytest.mark.parametrize("seed", [45, 46, 47])
+def test_the_misfit_never_makes_an_error_smaller(monkeypatch, scatter, seed):
+    # Seed 45 with 3e-3 once lost its dip scatter to the misfit, and 71% of the
+    # error at one dip.
+    shifts = np.random.default_rng(seed).normal(0, scatter, 100)
+    time, flux = _curve(
+        np.random.default_rng(5), depth=0.01, noise=1e-4, shifts=shifts
+    )
+
+    def errors(misfit):
+        monkeypatch.setattr(timing_module, "_misfit", lambda *args: misfit)
+        fit = fit_timing(time, flux, PERIOD, EPOCH, DURATION)
+        orbits = np.arange(-1000, 1001) - round((fit.epoch - EPOCH) / PERIOD)
+        return fit, fit.error_at(orbits)
+
+    plain, floor = errors(1.0)
+    for misfit in (1.5, 5.0, 50.0):
+        fit, widened = errors(misfit)
+        assert fit.period_err_days >= plain.period_err_days * (1 - 1e-9)
+        assert fit.dip_scatter_days >= plain.dip_scatter_days * (1 - 1e-9)
+        assert np.all(widened >= floor * (1 - 1e-9))
+
+
+def test_every_filter_is_checked_before_it_is_built(monkeypatch):
+    # The shape search narrows the width, which makes the grid finer.
+    time, flux = _curve(np.random.default_rng(9), depth=0.01, noise=1e-4)
+    built, real = [], timing_module._Filter.finish
+
+    def finish(self):
+        built.append(sum(s["N"].size for s in self.segments))
+        return real(self)
+
+    monkeypatch.setattr(timing_module._Filter, "finish", finish)
+    monkeypatch.setattr(timing_module, "MAX_FILTER_NODES", 5000)
+    assert fit_timing(time, flux, PERIOD, EPOCH, 0.3).n_dips == 0
+    assert built and max(built) <= 5000
+    parts = _clean(time, flux, np.zeros(time.size, bool))
+    with pytest.raises(timing_module._TooLarge):
+        _Filter(parts, 0.1, 0.1, 0.25, PERIOD, CADENCE)
+
+
+@pytest.mark.parametrize("period", [30.0, 15.0, 10.0, 7.5])
+def test_two_dips_across_a_short_gap_leave_the_orbit_count_open(period):
+    # All four periods fit equally well, so the reported one has 1 chance in 4.
+    time = np.concatenate([np.arange(c - 6, c + 6, CADENCE) for c in (1506.0, 1536.0)])
+    away = np.minimum(np.abs(time - 1506.0), np.abs(time - 1536.0))
+    noise = np.random.default_rng(9).normal(0, 1e-4, time.size)
+    flux = 1.0 - 0.01 * np.clip((0.06 - away) / 0.015, 0, 1) + noise
+    fit = fit_timing(time, flux, period, 1506.0, DURATION)
+    assert fit.alias_probability == pytest.approx(0.75, abs=0.01)
+
+
+def test_well_covered_dips_have_no_other_orbit_count():
+    time, flux = _curve(np.random.default_rng(1), (1500.0, 1560.0))
+    fit = fit_timing(time, flux, PERIOD, EPOCH, DURATION)
+    assert fit.alias_probability < 1e-3
+
+
+def test_the_callback_runs_before_each_fit_and_can_cancel(monkeypatch):
+    time, flux = _curve(np.random.default_rng(7))
+    rows = [{"period_days": PERIOD, "t0": EPOCH, "duration_days": DURATION}] * 3
+    seen, real = [], timing_module.fit_timing
+
+    def fit(*args, **kwargs):
+        seen.append("fit")
+        return real(*args, **kwargs)
+
+    def progress(number, total):
+        seen.append((number, total))
+        if number == 2:
+            raise ValueError("cancelled")
+
+    monkeypatch.setattr(timing_module, "fit_timing", fit)
+    with pytest.raises(ValueError, match="cancelled"):
+        timing_for_rows(time, flux, rows, "TESS", progress=progress)
+    assert seen == [(1, 3), "fit", (2, 3)]
