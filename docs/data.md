@@ -137,6 +137,25 @@ uv run python -m shaula.scripts.relabel_duplicate_tics data/extracted/tess-*
 
 The one row it removes is kept whole in `dropped/` beside the list.
 
+After re-extracting TESS training rows, reapply the companion mass cut before
+packing with `uv run python -m shaula.scripts.relabel_massive_companions`.
+The [2026-12-26 review](../data/targets/massive_companions_20261226.csv)
+covers 14 companions above 13 Jupiter masses. Only direct, epoch-verified
+`CONFIRMED` matches become `FALSE-POSITIVE` with `fp_source=literature:mass`.
+
+TOI-6884.01 (TIC 156514476) is a separate reviewed case. The
+[paper](https://arxiv.org/abs/2606.29666) reports a mass of 26.32 Jupiter
+masses and corrects the 14.421770-day catalogue period to 4.808264 days.
+The 2.885189-day training detection matches the catalogue at `P/5` and
+does not match the corrected orbit directly. It becomes `UNKNOWN` with
+`relabel_reason=companion_mass_alias` and retains `CONFIRMED` in
+`candidate_label_original`.
+
+The command reports every reviewed TIC and TOI pair without a relabelled
+row, counting changes from previous runs. It exits with an error if any
+reviewed pair still has a `CONFIRMED` row, even when another row for that
+pair was successfully relabelled.
+
 ### Held-out stars
 
 The TOI and KOI builders exclude held-out aliases before sampling. An explicit
