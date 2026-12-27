@@ -38,6 +38,8 @@ class SearchProfile:
     ``step_below_period_floor`` lets an accepted period step down to P/k below
     the 0.5 d search floor when the dips it skips are real
     (``extract_feats._skipped_dip_trials``).
+    The optional final scan uses short-duration filters (``short_boxes``)
+    or duration-dependent period spacing (``coherent_grid``), or both.
     """
 
     min_transit_events: int = 3
@@ -47,6 +49,8 @@ class SearchProfile:
     keep_filled_duration: bool = False
     prefer_shared_events_to_more_transits: bool = False
     step_below_period_floor: bool = False
+    short_boxes: bool = False
+    coherent_grid: bool = False
 
     def __post_init__(self) -> None:
         if int(self.min_transit_events) < 2:

@@ -1,0 +1,58 @@
+"""Supplementary short-duration TESS search after the ordinary BLS queue."""
+
+import numpy as np
+from astropy.timeseries import BoxLeastSquares
+
+from .detrend_and_period import (
+    BLS_FINE_VARIABILITY_WINDOW_DAYS,
+    GLOBAL_BLS_DURATIONS,
+    MAX_GLOBAL_PERIODS,
+    TARGET_POINT_PERIOD_EVALUATIONS,
+    _bin_series,
+    _flatten_binned_median,
+    rank_independent_bls_candidates,
+    search_baseline_days,
+)
+
+# Coarse templates only. Final shape, epoch, duration and MES use the original data.
+BOX_DAYS = (1 / 24, 3 / 24)
+SAMPLES_PER_BOX = 4
+MAX_PER_CLASS = 3
+
+
+def trial_periods(time, profile, duration):
+    """Size the supplementary scan using the normal stage-one evaluation budget."""
+    upper = search_baseline_days(time, profile.period_baseline) / profile.min_transit_events
+    if upper <= 0.5:
+        return np.array([])
+    needed = np.ceil(np.log(upper / 0.5) * np.ptp(time) / 0.09)
+    budget = min(MAX_GLOBAL_PERIODS, round(TARGET_POINT_PERIOD_EVALUATIONS / len(time)))
+    count = max(2000, int(min(needed, budget * 200 / GLOBAL_BLS_DURATIONS)))
+    return np.geomspace(0.5, upper, count)
+
+
+def _proposal_series(time, flux, width, profile):
+    flat = _flatten_binned_median(time, flux, BLS_FINE_VARIABILITY_WINDOW_DAYS)
+    if flat is None:
+        return np.array([]), np.array([])
+    return _bin_series(time, flat, width)
+
+
+def short_box_candidates(time, flux, profile):
+    """Compete separately at each duration so long excursions cannot veto short dips."""
+    if len(time) < 20 or np.ptp(flux) == 0:
+        return []
+    peaks = []
+    for duration in BOX_DAYS:
+        width = duration / SAMPLES_PER_BOX
+        if np.median(np.diff(time)) > width:
+            continue
+        periods = trial_periods(time, profile, duration)
+        if not len(periods):
+            continue
+        t, y = _proposal_series(time, flux, width, profile)
+        if len(t) < 20 or not np.ptp(y):
+            continue
+        pg = BoxLeastSquares(t, y).power(periods, [duration], oversample=SAMPLES_PER_BOX)
+        peaks.extend(rank_independent_bls_candidates(pg, max_candidates=MAX_PER_CLASS))
+    return peaks
