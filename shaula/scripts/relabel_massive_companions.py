@@ -11,6 +11,8 @@ import csv
 import io
 import math
 import re
+import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 from ..data_store import EXTRACTED_DIR, REPO_ROOT, not_unpacked
@@ -44,6 +46,11 @@ def load_decisions(path: Path = DECISIONS) -> set[tuple[str, str]]:
     return decisions
 
 
+def _training_paths(root: Path, star: str) -> Iterator[Path]:
+    """Only real TESS searches, excluding inverted files."""
+    return root.glob(f"tess-*/{star}_[0-9]*.csv")
+
+
 def apply_decisions(root: Path, decisions: set[tuple[str, str]]) -> set[tuple[str, str]]:
     """Mark direct matches negative and the separately reviewed P/5 alias unknown."""
     stars = {star for star, _ in decisions}
@@ -51,7 +58,7 @@ def apply_decisions(root: Path, decisions: set[tuple[str, str]]) -> set[tuple[st
         raise HoldoutStarError("Mass decisions include a held-out star or alias")
     changed = set()
     for star in sorted(stars):
-        for path in root.glob(f"tess-*/{star}_[0-9]*.csv"):
+        for path in _training_paths(root, star):
             text = path.read_text(newline="")
             if not text.strip():
                 continue
@@ -99,8 +106,49 @@ def apply_decisions(root: Path, decisions: set[tuple[str, str]]) -> set[tuple[st
     return changed
 
 
-if __name__ == "__main__":
-    if hint := not_unpacked(EXTRACTED_DIR):
+def _reviewed_rows(
+    root: Path, decisions: set[tuple[str, str]]
+) -> Iterator[tuple[tuple[str, str], dict[str, str]]]:
+    for star in sorted({star for star, _ in decisions}):
+        for path in _training_paths(root, star):
+            with path.open(newline="") as f:
+                for row in csv.DictReader(f):
+                    key = (star, row.get("matched_target", ""))
+                    if key in decisions:
+                        yield key, row
+
+
+def main(root: Path = EXTRACTED_DIR, table: Path = DECISIONS) -> int:
+    if hint := not_unpacked(root):
         raise SystemExit(hint)
-    updated = apply_decisions(EXTRACTED_DIR, load_decisions() | {REVIEWED_ALIAS})
+    decisions = load_decisions(table) | {REVIEWED_ALIAS}
+    updated = apply_decisions(root, decisions)
     print(f"Updated {len(updated)} reviewed companions.")
+
+    # Check the final files, including earlier runs and any additional matched rows.
+    missing = decisions.copy()
+    confirmed = set()
+    for key, row in _reviewed_rows(root, decisions):
+        label = row.get("candidate_label")
+        reason = row.get("relabel_reason")
+        if label == CANDIDATE_LABEL_CONFIRMED:
+            confirmed.add(key)
+        elif key == REVIEWED_ALIAS:
+            if label == CANDIDATE_LABEL_UNKNOWN and reason == ALIAS_REASON:
+                missing.discard(key)
+        elif (
+            label == CANDIDATE_LABEL_FALSE_POSITIVE
+            and reason == REASON
+            and row.get("fp_source") == SOURCE
+        ):
+            missing.discard(key)
+
+    for star, target in sorted(missing):
+        print(f"No relabelled row for {star} {target}", file=sys.stderr)
+    for star, target in sorted(confirmed):
+        print(f"Still CONFIRMED: {star} {target}", file=sys.stderr)
+    return int(bool(confirmed))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

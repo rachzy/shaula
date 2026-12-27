@@ -151,6 +151,11 @@ does not match the corrected orbit directly. It becomes `UNKNOWN` with
 `relabel_reason=companion_mass_alias` and retains `CONFIRMED` in
 `candidate_label_original`.
 
+The command reports every reviewed TIC and TOI pair without a relabelled
+row, counting changes from previous runs. It exits with an error if any
+reviewed pair still has a `CONFIRMED` row, even when another row for that
+pair was successfully relabelled.
+
 ### Held-out stars
 
 The TOI and KOI builders exclude held-out aliases before sampling. An explicit
