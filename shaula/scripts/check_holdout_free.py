@@ -4,7 +4,8 @@
 
 Each CSV needs a ``star`` column (``TIC123``, ``KIC 123``, ...). Every star is
 looked up in ``data/targets/holdout_stars.csv`` under all its catalogue IDs
-(``data/stars/cross_ids.csv``). Only counts are printed; the exit code is 1
+(``data/stars/cross_ids.csv``). Only counts are printed, in the order the files
+were given, since a file name can hold a star too; the exit code is 1
 when a held-out star is found.
 """
 
@@ -40,11 +41,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         listed = len({star_key(row["star"]) for row in csv.DictReader(f)})
     print(f"{listed} held-out stars, {len(guard.blocked)} catalogue IDs")
     found = 0
-    for path in args.results:
+    for number, path in enumerate(args.results, 1):
         rows, stars, held, unknown = count(path, guard)
         found += held
         print(
-            f"{path.name}: {rows} rows, {stars} stars, {held} held out, "
+            f"file {number}: {rows} rows, {stars} stars, {held} held out, "
             f"{unknown} checked by exact ID only"
         )
     print("FAILED: held-out stars found" if found else "OK: no held-out star")

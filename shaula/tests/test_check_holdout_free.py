@@ -16,7 +16,7 @@ def test_a_held_out_star_is_found_under_any_id_and_never_named(tmp_path, capsys)
     with HOLDOUT_PATH.open(newline="") as f:
         listed = {row["star"].replace(" ", "").upper() for row in csv.DictReader(f)}
     alias = next(key for key in sorted(guard.blocked) if key not in listed)
-    assert main([_write(tmp_path / "bad.csv", [alias])]) == 1
+    assert main([_write(tmp_path / f"{alias}.csv", [alias])]) == 1
     out = capsys.readouterr().out
     assert "1 held out" in out
     assert alias[3:] not in out
