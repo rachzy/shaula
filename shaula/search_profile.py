@@ -96,6 +96,7 @@ TESS_PROFILE = SearchProfile(
     # Seven TESS planets of 0.24 to 0.49 d were reported only at 2 to 5 times
     # their period. Off for Kepler, where it is unvalidated.
     step_below_period_floor=True,
+    short_boxes=True,
 )
 
 _MISSION_PROFILES = {"tess": TESS_PROFILE}
