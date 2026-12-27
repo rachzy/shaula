@@ -199,3 +199,27 @@ def test_batch_accounts_for_empty_stars_and_checks_extraction_counts(tmp_path):
     (extracted / "TIC1.csv").write_text("\n")
     with pytest.raises(ValueError, match="TIC1"):
         run_batch(tmp_path, 1)
+
+
+@pytest.mark.parametrize("name", ["RRAB", "RRC", "DCEP", "DSCT|GDOR|SXPHE", "M", "SRD", "BCEP"])
+def test_pulsations_use_tight_period_only_out_to_two_arcmin(name):
+    ref = dict(kind="variable", variable_type=name, t0=1998.0, sep_arcsec=120.0)
+    match = check(**ref)
+    assert match.kind == "known" and match.gap_hours is None
+    assert check(ROW | dict(period_days=12.0059), **ref).kind == "known"
+    assert check(ROW | dict(period_days=12.0061), **ref).kind == "none"
+    assert check(**(ref | dict(sep_arcsec=120.01))).kind == "none"
+
+
+@pytest.mark.parametrize("name", ["ROT", "BY", "RS", "VAR", None])
+def test_other_periodic_variables_are_possible_even_with_an_epoch_match(name):
+    assert check(kind="variable", variable_type=name).kind == "possible"
+
+
+def test_vsx_type_survives_loading(tmp_path):
+    from shaula.scripts.match_known_signals import load_references
+
+    (tmp_path / "known-20261227.csv").write_text("tic_id,ra,dec,kind,source\n,2,3,variable,vsx\n")
+    (tmp_path / "vsx-field-20261227.csv").write_text("OID,Type,Period,Epoch\n88,RRAB,6,2459000\n")
+    refs = load_references(tmp_path)
+    assert refs.variable_type.tolist() == ["RRAB"]
