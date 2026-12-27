@@ -64,7 +64,9 @@ def test_blocked_alias_stops_before_reading_files(batch, monkeypatch):
         apply_decisions(batch.parents[1], {("TIC1", "TOI-1.01")})
 
 
-@pytest.mark.parametrize("old,new", [("direct", "2P"), ("pass", "fail"), ("CONFIRMED", "UNKNOWN")])
+@pytest.mark.parametrize(
+    "old,new", [("direct", "2P"), ("direct", "P/5"), ("pass", "fail"), ("CONFIRMED", "UNKNOWN")]
+)
 def test_unreviewed_match_or_label_does_not_get_overwritten(batch, old, new):
     batch.write_text(batch.read_text().replace(old, new))
     before = batch.read_bytes()
@@ -87,7 +89,10 @@ def test_training_store_keeps_the_reviewed_companions_negative():
     assert stars.isdisjoint(holdout_stars())
     rows = pd.read_parquet(STORE_DIR / "features", filters=[("star", "in", list(stars))])
     reviewed = rows[rows.relabel_reason == "companion_mass"]
+    assert len(reviewed) == len(decisions) == 14
     assert set(zip(reviewed.star, reviewed.matched_target)) == decisions
+    assert reviewed.matched_period_ratio.eq("direct").fillna(False).all()
+    assert reviewed.epoch_check.eq("pass").fillna(False).all()
     assert (reviewed.candidate_label == "FALSE-POSITIVE").all()
     assert (reviewed.fp_source == "literature:mass").all()
     assert reviewed.candidate_label_original.notna().all()
