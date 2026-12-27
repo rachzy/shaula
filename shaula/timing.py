@@ -799,7 +799,7 @@ def _fit(time, flux, gap, period, t0, duration):
             wide = 0.0 if apart == 1 else duration / cycles
             steps = int(2 * wide * reach / (duration / 10)) | 1
             offsets = np.linspace(-0.3, 0.3, 7) * duration
-            centres += numbers.size * (7.0 * steps + 5e3)
+            centres += numbers.size * 7.0 * steps
             if _too_large(parts, duration, period, centres):
                 return None
             trials = trial + np.linspace(-wide, wide, steps) if steps > 1 else (
@@ -813,6 +813,10 @@ def _fit(time, flux, gap, period, t0, duration):
             )
             if scan.max() < 0.7 * height - 15.0 * misfit:
                 continue
+            # Only a count that survives the scan costs a refinement.
+            centres += numbers.size * 1e4
+            if _too_large(parts, duration, period, centres):
+                return None
             row, column = np.unravel_index(np.argmax(scan), scan.shape)
             p, e = float(trials[row]), float(anchor + offsets[column])
             guess = middle_and_errors(filt, curvature, p, e, numbers)
