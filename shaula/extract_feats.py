@@ -22,7 +22,7 @@ from .sesmes import (
     mes_without_strongest_event,
     secondary_eclipse,
 )
-from .short_boxes import short_box_candidates
+from .short_boxes import refine_short_box, short_box_candidates
 from .utils import (
     compute_ingress_egress_asymmetry,
     compute_odd_even_depth_ratio,
@@ -1766,23 +1766,37 @@ def _short_box_recovery(time, flux, active, accepted, profile, **options):
         if quick["n_mes_events"] >= 3 and quick["max_mes"] >= MES_DETECTION_THRESHOLD:
             scored.append((quick["max_mes"], hint))
 
-    for _, hint in sorted(scored, key=lambda item: -item[0])[:2]:
-        row, info, _ = _extract_single_candidate_from_arrays(
-            time, flux, candidate_hint=hint, gap_mask=gapped, search_profile=profile,
-            dealias=False, **options
-        )
-        if not _candidate_passes_mes(row, info, min_events=3):
-            continue
-        row, info, verdict = _reconcile_accepted_harmonic(
-            time, flux, row, info, gapped, accepted, search_profile=profile, **options
-        )
-        if verdict == "duplicate" or _period_already_accepted(row, accepted):
-            continue
-        if (
+    def measure(proposal):
+        return _extract_single_candidate_from_arrays(
+            time, flux, candidate_hint=proposal, gap_mask=gapped, search_profile=profile,
+            dealias=False, fixed_ephemeris=True, **options
+        )[:2]
+
+    def passes(row, info):
+        return (
             _candidate_passes_mes(row, info, min_events=3)
             and info.get("mes_without_strongest_event", np.nan) >= MES_DETECTION_THRESHOLD
-        ):
-            return row
+            and not _period_already_accepted(row, accepted)
+        )
+
+    for score, hint in sorted(scored, key=lambda item: -item[0])[:2]:
+        # Both measurements use the unfiltered data. The ordinary BLS zoom
+        # and harmonic remeasurement can jump outside this proposal's cell.
+        original, original_info = measure(hint)
+        mask = _periodic_mask(time, hint["period"], hint["t0"], hint["duration"])
+        trial, edge = refine_short_box(time, flux, gapped, hint, mask)
+        if not edge and trial != hint:
+            quick = _quick_candidate_diagnostics(time, flux, trial, gap_mask=gapped)
+            if quick["max_mes"] >= score:
+                row, info = measure(trial)
+                if (
+                    passes(row, info)
+                    and row["max_mes"] >= original["max_mes"]
+                    and row["MES"] >= original["MES"]
+                ):
+                    return row
+        if passes(original, original_info):
+            return original
     return None
 
 
