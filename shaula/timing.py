@@ -19,12 +19,16 @@ That is the quantity a timing error comes from, so correlated noise widens the
 errors. When single dips scatter more than their errors allow (transit timing
 variations, spots), the excess is fitted as slowly changing clock noise and
 the errors grow with it.
+
+A solution whose likelihood peak was not fully resolved is never reported, and
+a light curve that would need too much memory or time is not fitted: both give
+an empty result.
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from scipy.ndimage import map_coordinates, spline_filter1d
@@ -73,7 +77,13 @@ SCATTER_MIN_GAIN = 3.0
 SCATTER_MIN_DIPS = 5
 SCATTER_MIN_DIP_SNR = 4.0
 SCATTER_CORRELATION_DAYS = 100.0
-MAX_COARSE_PERIODS = 20_000
+# Solutions refined and weighed against each other, at most.
+MAX_SOLUTIONS = 20
+# Ceilings for one candidate: grid nodes of one filter (about 80 bytes each)
+# and estimated seconds on one core. The estimate counts operations, so the
+# same light curve always gets the same answer.
+MAX_FILTER_NODES = 5_000_000
+MAX_FIT_SECONDS = 600.0
 
 
 @dataclass(frozen=True)
@@ -154,6 +164,26 @@ def _trapezoid(x, duration, ingress_fraction, cadence):
     return np.clip((half - np.abs(x[None, :] + smear)) / ingress, 0, 1).mean(axis=0)
 
 
+def _cost(parts, duration, period, centres=0.0):
+    """Grid nodes of one filter and estimated seconds of the whole fit.
+
+    ``centres`` is the number of dip centres the fit will score.
+    """
+    step = duration / GRID_PER_DURATION
+    reach = min((0.5 + FLANK_DURATIONS) * duration, 0.47 * period)
+    margin = 2 * max(reach / step, 4) + 6
+    nodes = sum((t[-1] - t[0]) / step + margin for t, _, _ in parts)
+    # Measured 2026-12-26: about 100 filters are built per fit.
+    seconds = 100 * (1.5e-7 * nodes + 2e-4 * len(parts))
+    seconds += centres * (3e-8 + 1e-9 * len(parts))
+    return nodes, seconds
+
+
+def _too_large(*args):
+    nodes, seconds = _cost(*args)
+    return nodes > MAX_FILTER_NODES or seconds > MAX_FIT_SECONDS
+
+
 class _Filter:
     """``N`` and ``D`` of one dip shape at every centre time, per segment."""
 
@@ -231,9 +261,18 @@ class _Filter:
         typical = np.nanmedian(factors) if np.any(np.isfinite(factors)) else 1.0
         factors = np.maximum(np.where(np.isfinite(factors), factors, typical), 1.0)
         for s, factor in zip(self.segments, factors):
-            for key in ("N", "D"):
-                s[key] = s[key] / factor
-            s["full"] /= factor
+            self._divide(s, factor)
+        self.finish()
+
+    @staticmethod
+    def _divide(segment, factor):
+        for key in ("N", "D", "full"):
+            segment[key] = segment[key] / factor
+
+    def widen(self, factor):
+        """Divide all the information by ``factor``."""
+        for s in self.segments:
+            self._divide(s, factor)
         self.finish()
 
     def at(self, centres, order=3):
@@ -321,17 +360,45 @@ def _best_cluster(filt, orbits, period, epoch):
     return round(middle), float(np.ptp(orbits[best]))
 
 
+def _climb(filt, orbits, period, middle_time, step_p, step_e):
+    """Walk from a scan node to the top of its peak: gain, period, time."""
+    x = np.linspace(-1.5, 1.5, 7)
+    small = step_p / 100
+    for _ in range(30):
+        gain, _ = _score(filt, orbits, period + step_p * x, middle_time + step_e * x)
+        i, j = np.unravel_index(np.argmax(gain), gain.shape)
+        period, middle_time = period + step_p * x[i], middle_time + step_e * x[j]
+        if 0 < i < x.size - 1 and 0 < j < x.size - 1:
+            step_p, step_e = 0.4 * step_p, 0.4 * step_e
+            if step_p < small:
+                break
+    return float(gain.max()), float(period), float(middle_time)
+
+
 def _local_posterior(filt, orbits, period, middle_time, sigma_p, sigma_e):
     """Mean and covariance of the likelihood around one solution.
 
     ``orbits`` are counted from the information-weighted middle of the dips
     (not a whole number), where period and time are nearly independent.
+    ``None`` when the grid never settled on the peak: its spread would then
+    describe the grid, not the likelihood.
     """
     x = np.linspace(-5, 5, 41)
-    for _ in range(15):
+    for _ in range(40):
         gain, depth = _score(
             filt, orbits, period + sigma_p * x, middle_time + sigma_e * x
         )
+        peak = np.unravel_index(np.argmax(gain), gain.shape)
+        edge = [i < 2 or i > x.size - 3 for i in peak]
+        if any(edge):
+            # The peak is outside: follow it, and never narrow the grid here.
+            period = period + sigma_p * x[peak[0]]
+            middle_time = middle_time + sigma_e * x[peak[1]]
+            sigma_p, sigma_e = (
+                sigma * (1.5 if out else 1.0)
+                for sigma, out in zip((sigma_p, sigma_e), edge)
+            )
+            continue
         weight = np.exp(gain - gain.max())
         total = weight.sum()
         mp, me = (weight.sum(1) @ x) / total, (weight.sum(0) @ x) / total
@@ -345,17 +412,15 @@ def _local_posterior(filt, orbits, period, middle_time, sigma_p, sigma_e):
                 [cov * sigma_p * sigma_e, ve * sigma_e**2],
             ]
         )
-        peak = np.unravel_index(np.argmax(gain), gain.shape)
-        used = sigma_p, sigma_e
         # One grid step is 0.25; a narrower peak is not resolved yet.
         ratio_p = min(max(math.sqrt(vp), 0.25), 2.0)
         ratio_e = min(max(math.sqrt(ve), 0.25), 2.0)
-        sigma_p, sigma_e = sigma_p * ratio_p, sigma_e * ratio_e
         settled = all(0.6 < ratio < 1.6 for ratio in (ratio_p, ratio_e))
         if settled and abs(mp) < 0.5 and abs(me) < 0.5:
-            break
-    log_mass = float(gain.max() + math.log(total) + math.log(used[0] * used[1]))
-    return period, middle_time, covariance, float(depth[peak]), log_mass
+            log_mass = gain.max() + math.log(total) + math.log(sigma_p * sigma_e)
+            return period, middle_time, covariance, float(depth[peak]), float(log_mass)
+        sigma_p, sigma_e = sigma_p * ratio_p, sigma_e * ratio_e
+    return None
 
 
 def _shift_origin(covariance, orbits):
@@ -384,6 +449,58 @@ def _dip_times(filt, orbits, period, epoch, depth, duration):
     error = last * spread
     kept = (error < 0.2 * duration) & (error > 0) & (np.abs(shift) < 0.6 * duration)
     return orbits[kept], shift[kept], error[kept]
+
+
+def _misfit(parts, timed, orbits, period, epoch, depth, shape):
+    """How much worse the dip shape fits inside the dips than beside them.
+
+    The ratio of mean squared residuals, never below 1, with each point inside
+    weighted by its share of the timing information. On very clean data the
+    points show that no trapezoid is exactly right (limb darkening, long
+    exposures, spots), and white noise alone would give errors far too small.
+    Each clear dip is centred on its own time, so timing variations are not
+    taken for a wrong shape.
+    """
+    duration, width, ingress, cadence = shape
+    step = duration / GRID_PER_DURATION
+    reach = (0.5 + FLANK_DURATIONS) * duration
+    if reach > 0.47 * period:
+        reach = 0.47 * period
+    k = max(round(reach / step), 4)
+    nodes = np.arange(-k, k + 1) * step
+    model = _trapezoid(nodes, width, ingress, cadence)
+    slope = np.gradient(model, step)
+    shifts = dict(zip(timed[0].tolist(), timed[1].tolist()))
+    if orbits.size > 400:
+        orbits = orbits[np.linspace(0, orbits.size - 1, 400).astype(int)]
+    squares, freedom = np.zeros(2), np.zeros(2)
+    for t, f, w in parts:
+        for orbit in orbits:
+            shift = shifts.get(float(orbit))
+            centre = epoch + orbit * period + (shift or 0.0)
+            a, b = np.searchsorted(t, [centre - reach, centre + reach])
+            if b - a < 6:
+                continue
+            x = t[a:b] - centre
+            steep = np.interp(x, nodes, slope) * step
+            columns = [np.ones_like(x), x / reach]
+            if shift is not None:
+                columns.append(steep)
+            basis = np.linalg.svd(np.column_stack(columns), full_matrices=False)
+            basis = basis[0][:, basis[1] > 1e-6 * basis[1][0]]
+            y = f[a:b] + depth * np.interp(x, nodes, model)
+            left = w[a:b] * (y - basis @ (basis.T @ y)) ** 2
+            free = 1.0 - np.sum(basis**2, axis=1)
+            inside = np.abs(x) < 0.5 * (width + cadence)
+            # A point counts by what it says about the dip's time, so the steep
+            # edges count most: that is where a wrong shape shifts the time.
+            for i, share in enumerate((inside * steep**2, ~inside * 1.0)):
+                squares[i] += share @ left
+                freedom[i] += share @ free
+    if not np.all(freedom > 0):
+        return 1.0
+    inner, outer = squares / freedom
+    return max(1.0, float(inner / max(outer, 1.0)))
 
 
 def _clock_scatter(orbits, shift, error, period):
@@ -448,7 +565,7 @@ def fit_timing(
     time, flux, gap = time[valid][order], flux[valid][order], gap[valid][order]
     cadence = float(np.median(np.diff(time)))
     parts = _clean(time, flux, gap)
-    if not parts:
+    if not parts or _too_large(parts, duration, period):
         return nothing
 
     def build(width, ingress, at_period, at_epoch):
@@ -477,9 +594,36 @@ def fit_timing(
     slack = np.max(np.abs(orbits - middle)) * limit + duration
     orbits = filt.orbits(period, epoch, slack)
     far = max(float(np.max(np.abs(orbits))), 1.0)
-    count = int(np.clip(2 * limit * far / (duration / 10), 41, MAX_COARSE_PERIODS)) | 1
+    count = int(max(2 * limit * far / (duration / 10), 41)) | 1
+    # Two scans, then the refinement of the separate solutions.
+    if _too_large(parts, duration, period, orbits.size * (62.0 * count + 2e5)):
+        return nothing
     periods = period + np.linspace(-limit, limit, count)
     epochs = epoch + np.linspace(-0.75, 0.75, 31) * duration
+    def middle_and_errors(filt, curvature, p, e):
+        n, d = filt.at(e + orbits * p)
+        depth = max(n.sum() / max(d.sum(), 1e-300), 1e-12)
+        info = depth**2 * curvature * d
+        total = info.sum()
+        if not total > 0:
+            return None
+        centre = info @ orbits / total
+        spread = max(info @ (orbits - centre) ** 2, 1e-3 * total)
+        return centre, min(spread**-0.5, 0.2 * duration), min(
+            total**-0.5, 0.2 * duration
+        )
+
+    step_p, step_e = periods[1] - periods[0], epochs[1] - epochs[0]
+
+    def climb(filt, curvature, p, e):
+        """Top of the peak at a scan node: gain, period, epoch."""
+        start = middle_and_errors(filt, curvature, p, e)
+        if start is None:
+            return None
+        centre = start[0]
+        top, p, e = _climb(filt, orbits - centre, p, e + centre * p, step_p, step_e)
+        return top, p, e - centre * p
+
     width, ingress = duration, 0.4
     for attempt in range(2):
         gain = np.concatenate(
@@ -491,7 +635,10 @@ def fit_timing(
         if not gain.max() > 0:
             return nothing
         row, column = np.unravel_index(np.argmax(gain), gain.shape)
-        best_period, best_epoch = float(periods[row]), float(epochs[column])
+        best = climb(filt, curvature, float(periods[row]), float(epochs[column]))
+        if best is None:
+            return nothing
+        _, best_period, best_epoch = best
         scanned = width
         # Fit the dip's shape there, then rebuild the filter around its width.
         for scales in (SHAPE_SCALES, SHAPE_FINE_SCALES):
@@ -509,43 +656,61 @@ def fit_timing(
                     shapes.append((float(values.max()), scale * width, trial, shift))
             _, width, ingress, best_epoch = max(shapes)
         duration = width
+        if _too_large(parts, duration, period, orbits.size * (62.0 * count + 2e5)):
+            return nothing
         filt, curvature = build(width, ingress, best_period, best_epoch)
         # A scan with a badly wrong width can settle on the wrong period.
         if attempt or 0.75 < width / scanned < 1.33:
             break
 
-    def middle_and_errors(filt, curvature, p, e):
-        n, d = filt.at(e + orbits * p)
-        depth = max(n.sum() / max(d.sum(), 1e-300), 1e-12)
-        info = depth**2 * curvature * d
-        total = info.sum()
-        if not total > 0:
-            return None
-        centre = info @ orbits / total
-        spread = max(info @ (orbits - centre) ** 2, 1e-3 * total)
-        return centre, min(spread**-0.5, 0.2 * duration), min(
-            total**-0.5, 0.2 * duration
-        )
+    # The data's own verdict on the shape, applied to every shape tried below.
+    n, d = filt.at(best_epoch + orbits * best_period)
+    depth = n.sum() / max(d.sum(), 1e-300)
+    if not depth > 0:
+        return nothing
+    timed = _dip_times(filt, orbits, best_period, best_epoch, depth, duration)
+    shape = (duration, width, ingress, cadence)
+    misfit = _misfit(parts, timed, orbits, best_period, best_epoch, depth, shape)
+    filt.widen(misfit)
 
-    # Refine every separate solution that could still be the right one.
+    # Every separate solution that could still be the right one. The scan's
+    # nodes can miss a sharp peak's top by a good part of its height, so each is
+    # climbed before they are compared.
     ridge = gain.max(axis=1)
     peaks = [
         i
         for i in range(count)
         if ridge[i] == ridge[max(0, i - 4) : i + 5].max()
-        and ridge[i] > ridge.max() - max(15.0, 0.15 * ridge.max())
+        and ridge[i] > ridge.max() - max(15.0, 0.3 * ridge.max())
     ]
-    peaks = sorted(peaks, key=lambda i: -ridge[i])[:12]
-    solutions = []
-    for index in peaks:
+    climbed = []
+    for index in sorted(peaks, key=lambda i: -ridge[i])[: 5 * MAX_SOLUTIONS]:
         p, e = float(periods[index]), float(epochs[int(np.argmax(gain[index]))])
+        found = climb(filt, curvature, p, e)
+        if found is not None:
+            climbed.append(found)
+    climbed.sort(reverse=True)
+    separate = []
+    for found in climbed:
+        if found[0] < climbed[0][0] - 15.0 or len(separate) == MAX_SOLUTIONS:
+            break
+        if all(abs(found[1] - kept[1]) * far > 0.25 * duration for kept in separate):
+            separate.append(found)
+    solutions = []
+    for height, p, e in separate:
         start = middle_and_errors(filt, curvature, p, e)
         if start is None:
             continue
         centre, sigma_p, sigma_e = start
-        p, e, covariance, depth, log_mass = _local_posterior(
+        fit = _local_posterior(
             filt, orbits - centre, p, e + centre * p, sigma_p, sigma_e
         )
+        if fit is None:
+            # Leaving a likely solution out would make the others look certain.
+            if height > separate[0][0] - 10.0:
+                return nothing
+            continue
+        p, e, covariance, depth, log_mass = fit
         if abs(p - period) <= 1.2 * limit and depth > 0:
             # Back to a whole dip: time(m) = e + (m - centre) p.
             whole = round(centre)
@@ -584,23 +749,27 @@ def fit_timing(
     fits = [(log_mass, best_period, best_epoch + centre * best_period, covariance)]
     fits[0] = (*fits[0][:3], _shift_origin(covariance, centre - whole))
     for value, shape_width, shape_ingress, _ in likely[:MAX_SHAPES]:
-        if value < top - SHAPE_MAX_LOSS:
+        if value < top - SHAPE_MAX_LOSS * misfit:
             break
         other_filt, other_curvature = build(
             shape_width, shape_ingress, best_period, best_epoch
         )
+        other_filt.widen(misfit)
         start = middle_and_errors(
             other_filt, other_curvature, best_period, best_epoch
         )
         if start is None:
             continue
-        p, e, cov, _, mass = _local_posterior(
+        fit = _local_posterior(
             other_filt,
             orbits - centre,
             best_period,
             best_epoch + centre * best_period,
             *start[1:],
         )
+        if fit is None:
+            continue
+        p, e, cov, _, mass = fit
         if abs(p - best_period) * far < 0.5 * duration:
             fits.append((mass, p, e, cov))
     share = np.exp(np.array([f[0] for f in fits]) - max(f[0] for f in fits))
@@ -663,25 +832,52 @@ def fit_timing(
     )
 
 
-def timing_for_rows(time, flux, rows, mission="") -> list[CandidateTiming]:
+def timing_for_rows(
+    time, flux, rows, mission="", bjd_offset=None
+) -> list[CandidateTiming]:
     """One :class:`CandidateTiming` per candidate row, in the same order.
 
     The rows are only read. Other reported candidates' dips are left out.
+    Without ``bjd_offset`` the times are in the mission's own system, as in
+    every archive download. A given offset must be one of ``TIME_SYSTEMS``;
+    any other (NaN for unknown) gives empty results, since a dip time with an
+    unknown zero point is no use. Never raises: the rows are finished by now,
+    and a failed extra must not lose them.
     """
-    from .extract_feats import _float_or_nan, sibling_gap_masks
+    if bjd_offset is None:
+        system, offset = TIME_SYSTEMS.get(mission, ("", math.nan))
+    else:
+        known = {value: name for name, value in TIME_SYSTEMS.values()}
+        if bjd_offset not in known:
+            return [CandidateTiming() for _ in rows]
+        system, offset = known[bjd_offset], float(bjd_offset)
+    nothing = CandidateTiming(time_system=system, bjd_offset=offset)
+    try:
+        from .extract_feats import _float_or_nan, sibling_gap_masks
 
-    if not rows:
-        return []
+        time, flux = np.asarray(time, dtype=float), np.asarray(flux, dtype=float)
+        valid = np.isfinite(time) & np.isfinite(flux)
+        if valid.any():
+            nothing = replace(
+                nothing,
+                data_start=float(time[valid].min()),
+                data_end=float(time[valid].max()),
+            )
+        gaps = sibling_gap_masks(time, rows)
+    except Exception as error:
+        print(f"Timing fits failed: {error!r}")
+        return [nothing for _ in rows]
     fits = []
-    for row, gap in zip(rows, sibling_gap_masks(time, rows)):
-        ephemeris = [
-            _float_or_nan(row.get(key)) for key in ("period_days", "t0", "duration_days")
-        ]
+    for row, gap in zip(rows, gaps, strict=True):
         try:
-            fit = fit_timing(time, flux, *ephemeris, gap_mask=gap, mission=mission)
-        except (ValueError, ArithmeticError, np.linalg.LinAlgError) as error:
-            # The rows are finished by now; a failed extra must not lose them.
-            print(f"Timing fit failed for P={ephemeris[0]:.6f} d: {error}")
-            fit = fit_timing(time, flux, np.nan, np.nan, np.nan, mission=mission)
+            ephemeris = [
+                _float_or_nan(row.get(key))
+                for key in ("period_days", "t0", "duration_days")
+            ]
+            fit = fit_timing(time, flux, *ephemeris, gap_mask=gap)
+            fit = replace(fit, time_system=system, bjd_offset=offset)
+        except Exception as error:
+            print(f"Timing fit failed for one candidate: {error!r}")
+            fit = nothing
         fits.append(fit)
     return fits
