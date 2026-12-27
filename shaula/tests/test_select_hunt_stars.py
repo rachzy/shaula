@@ -205,3 +205,17 @@ def test_fresh_cone_accepts_mast_string_identifier(monkeypatch, tmp_path):
     fresh = prefetch_cone(42, tmp_path)
     saved = prefetch_cone(42, tmp_path)
     assert fresh.ID.tolist() == saved.ID.tolist() == [42, 93]
+
+
+def test_pilot_is_reserved_with_cross_mission_aliases():
+    from shaula.holdout import HOLDOUT_PATH, HoldoutGuard, star_key
+    from shaula.scripts.select_hunt_stars import ROOT
+
+    targets = pd.read_csv(HOLDOUT_PATH.parents[1] / "hunt" / ROOT.name / "targets.csv")
+    guard = HoldoutGuard(HOLDOUT_PATH)
+    keys = set(targets.target.map(star_key))
+    assert len(keys) == 300
+    assert keys <= guard.groups.keys()
+    assert all((key, ROOT.name) in guard.blocked[key] for key in keys)
+    assert ("TIC123317643", ROOT.name) in guard.blocked["KIC8006792"]
+    assert ("TIC386883908", ROOT.name) in guard.blocked["EPIC251384914"]
