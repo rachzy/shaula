@@ -14,12 +14,12 @@ measured with them.
 | `epoch` | days, in `time_system` | Middle of one dip near the middle of the data. Not the row's `t0`. |
 | `epoch_err_days` | days | Its 1-sigma error. |
 | `period_epoch_cov_days2` | days^2 | How the two errors are linked. Small by the choice of `epoch`. |
-| `n_dips` | count | Dips with data that were used. 0 means no fit; the numbers are then NaN. |
+| `n_dips` | count | Dips with data that were used. 0 means no fit; the fitted numbers are then NaN (see "When there is no timing"). |
 | `data_start`, `data_end` | days, in `time_system` | First and last point of the light curve. |
 | `alias_probability` | 0 to 1 | Chance that the orbits were miscounted across a gap, so another period is the true one. Not part of `period_err_days`. Does not cover multiples of the period (2P, P/2). |
 | `dip_scatter_days` | days | Extra scatter of single dips off a steady clock. 0 when a steady clock fits. |
-| `time_system` | text | `BTJD` (TESS) or `BKJD` (Kepler, K2). |
-| `bjd_offset` | days | Add it to `epoch`, `data_start` or `data_end` for BJD (TDB): 2457000 or 2454833. |
+| `time_system` | text | `BTJD` or `BKJD`. For downloads: `BTJD` for TESS, `BKJD` for Kepler and K2. For an uploaded file: what the file says, which may differ from its mission's usual one. Empty when the file does not say. |
+| `bjd_offset` | days | Add it to `epoch`, `data_start` or `data_end` for BJD (TDB): 2457000 (`BTJD`) or 2454833 (`BKJD`). NaN when `time_system` is empty. |
 
 The dip `n` orbits from `epoch` is at `epoch + n * period_days`, with 1-sigma
 error `error_at(n)`:
@@ -29,7 +29,32 @@ error `error_at(n)`:
 
 Use the fitted period and epoch together with these errors. The row's
 `period_days` with the same errors is too confident: in simulations of strong
-one-sector signals it was within 1 sigma 47% of the time, the fit 70%.
+one-sector signals it was within 1 sigma 45% of the time, the fit 72%.
+
+### When there is no timing
+
+`n_dips` is 0 and the fitted numbers are NaN. The candidate rows are unaffected
+and the list keeps one entry per row. This happens when:
+
+- the row's ephemeris is unusable, or fewer than two dips have data;
+- the fit did not settle on one clear peak, so its errors would mean nothing;
+- the light curve would need too much memory or time (more than 5 million grid
+  steps, or an estimated 10 minutes for one candidate). The estimate is made
+  before the work starts and counts operations, so the answer never depends on
+  how busy the computer is;
+- anything else goes wrong in the fit of that candidate;
+- an uploaded file does not clearly state its time zero. Then `time_system` is
+  empty and `bjd_offset`, `data_start` and `data_end` are NaN too.
+
+An uploaded file's zero is read from the unit of its TIME column
+(`BJD - 2457000`) and from `BJDREFI` + `BJDREFF`. Only the two offsets above are
+accepted. It counts as unclear when neither is given, when they disagree, when
+the times are not barycentric TDB, or when the dates fall outside 2000-2050
+(full BJD in a file that claims an offset). Plain `d` with no reference is
+unclear, whatever the mission.
+
+On 420 training stars, 198 of 199 confirmed planets among the accepted rows got a
+fit. Of all 950 accepted rows 127 did not, nearly all of them false positives.
 
 ### For Lesath
 
@@ -54,6 +79,15 @@ gap (TOI-545, TOI-624). Noise comes from the light curve away from the dips.
 Two constants set on simulated dips widen the errors: 1.2 for all, and
 `sqrt(1 + 20 sqrt(dips) / SNR^2)` for faint signals.
 
+On very clean data a trapezoid is visibly not the real, rounded dip. The errors
+are then widened by how much worse the shape fits inside the dips than beside
+them. This is measured on each light curve, not a set constant.
+
+Every separate solution is refined to the top of its peak before they are
+compared, so two dips far apart that fit 49, 50 or 51 orbits equally well give
+an `alias_probability` of 0.67, not 0. Only orbit counts near the row's own are
+weighed, so with two lone dips the true doubt can be larger still.
+
 ## Validation (2026-12-26)
 
 **Simulated dips** in real TESS light curves of training stars, found by
@@ -61,36 +95,59 @@ Shaula's own single-candidate search, then fitted. Weak means MES up to 15. The
 last column is the dip time carried back to a random date in 2014-2020.
 
 A first test of 610 cases missed the target for weak signals over many sectors
-(58% and 86%), so the errors for faint signals were widened. This is a fresh set
-of 323 cases, made after that change and scored once:
+(58% and 86%), so the errors for faint signals were widened, and a second set of
+323 cases then passed. An independent review found that very strong signals
+could still get errors far too small. After those fixes the method was frozen
+and scored once on this fresh set of 603 cases, which now includes very strong
+signals (MES above 150). "Strong" is MES 15 to 150.
 
 | Signals | Cases | Period within 1 / 2 sigma | Dip time within 1 / 2 sigma | Median period error, row -> fit |
 |---|---|---|---|---|
-| Strong, many sectors | 51 | 71% / 94% | 73% / 98% | 2.2 -> 1.2 ppm |
-| Strong, one sector | 135 | 69% / 90% | 69% / 90% | 85 -> 46 ppm |
-| Weak, many sectors | 48 | 81% / 98% | 81% / 98% | 6.8 -> 4.9 ppm |
-| Weak, one sector | 89 | 79% / 93% | 79% / 93% | 187 -> 199 ppm |
+| Very strong, many sectors | 55 | 89% / 96% | 91% / 98% | 0.85 -> 0.11 ppm |
+| Very strong, one sector | 157 | 85% / 97% | 85% / 97% | 53 -> 9.3 ppm |
+| Strong, many sectors | 80 | 86% / 100% | 80% / 99% | 1.4 -> 0.9 ppm |
+| Strong, one sector | 189 | 72% / 96% | 71% / 96% | 85 -> 47 ppm |
+| Weak, many sectors | 36 | 78% / 97% | 81% / 97% | 8.1 -> 5.3 ppm |
+| Weak, one sector | 86 | 77% / 93% | 77% / 92% | 204 -> 211 ppm |
 
-The target was 60-76% within 1 sigma and at least 90% within 2. Both weak groups
-are above the 1-sigma band: their errors are somewhat too large, the safe side.
-With the 610 earlier cases refitted by the final method, the four groups give
-70-73% and 92-98%, but those cases helped set the constants.
-5 of the 323 are off by more than 3 sigma, all one-sector signals. Kepler and K2
-light curves get the same fit but were not part of this test.
+The target was 60-76% within 1 sigma and at least 90% within 2. No group is too
+confident. All but "strong, one sector" are above the 1-sigma band: their errors
+are too large, the safe side. Two weak one-sector cases got no fit and count as
+misses. Eight periods are off by more than 3 sigma, six of them from one sector;
+the worst by 6.7.
+
+**For weak one-sector signals the fitted period is no better than the row's: a
+tie** (204 and 211 ppm). The fit is still reported, because the errors belong to
+it.
+
+**Known limit.** Extremely clean dips (100 sigma per point) in 30-minute data can
+still be off by more than the errors say when the period is close to a whole
+number of samples: the samples then creep across the dip's edge and a slightly
+wrong shape looks like a slightly wrong period. In one such made-up setting the
+errors were about 1.7 times too small. With other periods and dip lengths 95%
+were within 2 sigma. Kepler and K2 get the same fit but were not part of the
+main test; 24 made-up, very clean Kepler-like light curves were all within 1
+sigma.
 
 **Published TOI periods** known to better than 3 ppm (183 training rows whose
 light curves were on disk; blind stars excluded under every ID): the median
-difference falls from 2.4 to 1.7 ppm, within 5 ppm rises from 72% to 78% and
-within 20 ppm from 89% to 92%. The fit agrees within 1 sigma for 54% and 2 sigma
-for 83%, using both errors. Published errors are often too small for bright
-hot Jupiters, so this proves little. For the 12 weak rows the median goes from
-12.6 to 15.3 ppm, with 7 of 12 closer: no clear gain for weak signals.
+difference falls from 2.4 to 1.7 ppm, within 5 ppm rises from 72% to 79% and
+within 20 ppm from 89% to 92%. The fit agrees within 1 sigma for 58% and 2 sigma
+for 83%, using both errors, which is below the simulated rates. Published errors
+are often too small for bright hot Jupiters, so this neither proves nor rules
+out errors that are too small. For the 12 weak rows the median goes from 12.6 to
+17.0 ppm, with 7 of 12 closer: a tie at best, not an improvement.
+
+**Blind stars:** none of the stars above is held out under any ID. Repeat with
+`python -m shaula.scripts.check_holdout_free RESULTS.csv...`, which prints counts
+and never a name.
 
 **Rows unchanged:** every candidate row was byte-identical between `origin/main`
 and this code on five TESS and four Kepler stars.
 
-**Time:** median 3.9 s per star, 25 s at the 90th percentile and 142 s at most,
-with several jobs running at once. Extraction takes minutes.
+**Time:** median 2 s per star, 13 s at the 90th percentile and 71 s at most, with
+several jobs running at once. The largest estimate for one real candidate was a
+tenth of the ceiling. Extraction takes minutes.
 
 ## Why some periods were far off
 
