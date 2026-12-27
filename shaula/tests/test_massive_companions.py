@@ -8,6 +8,7 @@ import pytest
 from shaula.holdout import HoldoutStarError
 from shaula.scripts.relabel_massive_companions import (
     DECISIONS,
+    REVIEWED_ALIAS,
     apply_decisions,
     load_decisions,
 )
@@ -99,3 +100,39 @@ def test_training_store_keeps_the_reviewed_companions_negative():
     assert not reviewed.inverted.any()
     confirmed = rows[rows.candidate_label == "CONFIRMED"]
     assert decisions.isdisjoint(zip(confirmed.star, confirmed.matched_target))
+
+
+def test_only_the_reviewed_alias_becomes_unknown(batch):
+    path = batch.with_name("TIC156514476_20261225.csv")
+    alias = "2.885189,TOI-6884.01,P/5,pass,CONFIRMED,"
+    path.write_text(
+        f"{HEADER}\n{alias}\n{alias.replace('P/5', 'direct')}\n"
+        f"{alias.replace('2.885189', '3.0')}\n"
+    )
+    assert apply_decisions(batch.parents[1], {REVIEWED_ALIAS}) == {REVIEWED_ALIAS}
+    with path.open() as f:
+        changed, direct, other = csv.DictReader(f)
+    assert changed["candidate_label"] == "UNKNOWN"
+    assert changed["fp_source"] == ""
+    assert changed["candidate_label_original"] == "CONFIRMED"
+    assert changed["relabel_reason"] == "companion_mass_alias"
+    assert direct["candidate_label"] == other["candidate_label"] == "CONFIRMED"
+
+
+def test_training_store_keeps_toi_6884_alias_unknown():
+    from shaula.data_store import STORE_DIR
+    from shaula.holdout import holdout_stars
+
+    assert "TIC156514476" not in holdout_stars()
+    rows = pd.read_parquet(
+        STORE_DIR / "features",
+        filters=[("star", "=", "TIC156514476"), ("matched_target", "=", "TOI-6884.01")],
+    )
+    (alias,) = rows.itertuples()
+    assert not alias.inverted
+    assert alias.matched_period_ratio == "P/5"
+    assert alias.period_days == pytest.approx(2.885189, abs=5e-7)
+    assert alias.candidate_label == "UNKNOWN"
+    assert alias.candidate_label_original == "CONFIRMED"
+    assert alias.relabel_reason == "companion_mass_alias"
+    assert pd.isna(alias.fp_source)

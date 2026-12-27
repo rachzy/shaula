@@ -142,9 +142,14 @@ packing with `uv run python -m shaula.scripts.relabel_massive_companions`.
 The [2026-12-26 review](../data/targets/massive_companions_20261226.csv)
 covers 14 companions above 13 Jupiter masses. Only direct, epoch-verified
 `CONFIRMED` matches become `FALSE-POSITIVE` with `fp_source=literature:mass`.
-TOI-6884.01 stays unchanged. Its training row is a 2.885189-day `P/5` match
-to the catalogue period of 14.421770 days. The
-[published period](https://arxiv.org/abs/2606.29666) is 4.808264 days.
+
+TOI-6884.01 (TIC 156514476) is a separate reviewed case. The
+[paper](https://arxiv.org/abs/2606.29666) reports a mass of 26.32 Jupiter
+masses and corrects the 14.421770-day catalogue period to 4.808264 days.
+The 2.885189-day training detection matches the catalogue at `P/5` and
+does not match the corrected orbit directly. It becomes `UNKNOWN` with
+`relabel_reason=companion_mass_alias` and retains `CONFIRMED` in
+`candidate_label_original`.
 
 ### Held-out stars
 
