@@ -78,6 +78,7 @@ DEFAULT_PROFILE = SearchProfile()
 # and outlier fractions all depend on the cadence, and 2-minute data would
 # otherwise put every TESS row outside what a Kepler-trained model has seen.
 TESS_PROFILE = SearchProfile(
+    coherent_grid=True,
     min_transit_events=2,
     period_baseline=PERIOD_BASELINE_OBSERVED,
     feature_cadence_days=KEPLER_LONG_CADENCE_DAYS,

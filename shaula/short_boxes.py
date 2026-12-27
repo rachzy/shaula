@@ -22,10 +22,15 @@ MAX_PER_CLASS = 3
 
 
 def trial_periods(time, profile, duration):
-    """Size the supplementary scan using the normal stage-one evaluation budget."""
+    """Use the observed baseline for the range and elapsed span for phase drift."""
     upper = search_baseline_days(time, profile.period_baseline) / profile.min_transit_events
     if upper <= 0.5:
         return np.array([])
+    if profile.coherent_grid:
+        # One box of endpoint drift per log step, at most half a box to
+        # the nearest trial. Long boxes can afford wider spacing.
+        steps = int(np.ceil(np.log(upper / 0.5) * np.ptp(time) / duration))
+        return np.geomspace(0.5, upper, steps + 1)
     needed = np.ceil(np.log(upper / 0.5) * np.ptp(time) / 0.09)
     budget = min(MAX_GLOBAL_PERIODS, round(TARGET_POINT_PERIOD_EVALUATIONS / len(time)))
     count = max(2000, int(min(needed, budget * 200 / GLOBAL_BLS_DURATIONS)))
