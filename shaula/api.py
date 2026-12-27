@@ -147,7 +147,9 @@ def extract(
     return _extract_curve(lc, target, mission, use_tls, mask_eclipses, progress)
 
 
-def _extract_curve(lc, target, mission, use_tls, mask_eclipses, progress):
+def _extract_curve(
+    lc, target, mission, use_tls, mask_eclipses, progress, bjd_offset=None
+):
     _emit(progress, "detrending", "Detrending and searching for periods")
     rows = extract_features_from_lightcurve(
         lc,
@@ -159,7 +161,7 @@ def _extract_curve(lc, target, mission, use_tls, mask_eclipses, progress):
 
     features = [dict(row) for row in rows]
     timing = (
-        timing_for_rows(lc.time.value, lc.flux.value, features, mission)
+        timing_for_rows(lc.time.value, lc.flux.value, features, mission, bjd_offset)
         if features
         else []
     )
@@ -409,4 +411,13 @@ def extract_from_fits(path: Path | str, *, progress: ProgressCallback | None = N
 
     _emit(progress, "reading", "Reading uploaded light curve")
     info, lc = read_curve(path)
-    return _extract_curve(lc, info.target.designation, info.mission, False, False, progress)
+    # The file's own time reference, not the mission's usual one.
+    return _extract_curve(
+        lc,
+        info.target.designation,
+        info.mission,
+        False,
+        False,
+        progress,
+        bjd_offset=lc.meta["BJD_OFFSET"],
+    )

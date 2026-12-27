@@ -135,3 +135,46 @@ def test_callback_stops_validation(tmp_path):
 
     with pytest.raises(RuntimeError, match="stopped"):
         validate_fits(curve(tmp_path), progress=cancel)
+
+
+@pytest.mark.parametrize(
+    ("mission", "unit", "keys", "shift", "system"),
+    [
+        ("TESS", "BJD - 2457000, days", {}, 1500, "BTJD"),
+        ("TESS", "BJD - 2454833, days", {}, 3700, "BKJD"),
+        ("Kepler", "BJD - 2457000, days", {}, 1500, "BTJD"),
+        ("Kepler", "d", {"BJDREFI": 2454833, "BJDREFF": 0.0}, 500, "BKJD"),
+        ("Kepler", "d", {"BJDREFI": 2457000}, 1500, "BTJD"),
+        # Unclear: nothing stated, full BJD, another zero, or a contradiction.
+        ("TESS", "d", {}, 1500, ""),
+        ("TESS", "d", {}, 2459000, ""),
+        ("TESS", "BJD - 2457000, days", {}, 2459000, ""),
+        ("TESS", "d", {"BJDREFI": 0}, 2459000, ""),
+        ("TESS", "d", {"BJDREFI": 2457000, "BJDREFF": 0.5}, 1500, ""),
+        ("TESS", "BJD - 2457000, days", {"BJDREFI": 2454833}, 1500, ""),
+        ("TESS", "BJD - 2457000, days", {"TIMESYS": "UTC"}, 1500, ""),
+        ("TESS", "BJD - 2457000, days", {"TIMEREF": "LOCAL"}, 1500, ""),
+        ("TESS", "BJD - 2457000, days", {"BJDREFI": "soon"}, 1500, ""),
+    ],
+)
+def test_the_timing_uses_the_files_own_time_zero(
+    tmp_path, mission, unit, keys, shift, system
+):
+    path = curve(tmp_path, mission)
+    with fits.open(path, mode="update") as hdus:
+        hdus[1].header["TUNIT1"] = unit
+        hdus[1].header.update(keys)
+        hdus[1].data["TIME"][:] += shift
+    row = {"period_days": 1.0, "t0": shift + 0.5, "duration_days": 0.1}
+    with patch("shaula.api.extract_features_from_lightcurve", return_value=[row]):
+        result = extract_from_fits(path)
+    assert result.features == [row]
+    (timing,) = result.timing
+    assert timing.time_system == system
+    if system:
+        expected = {"BKJD": 2454833.0, "BTJD": 2457000.0}[system]
+        assert timing.bjd_offset == expected
+        assert timing.data_start == pytest.approx(shift, abs=0.2)
+    else:
+        assert np.isnan(timing.bjd_offset) and np.isnan(timing.data_start)
+        assert timing.n_dips == 0
