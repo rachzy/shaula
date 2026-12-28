@@ -16,7 +16,7 @@ measured with them.
 | `period_epoch_cov_days2` | days^2 | How the two errors are linked. Small by the choice of `epoch`. |
 | `n_dips` | count | Dips with data that were used. 0 means no fit; the fitted numbers are then NaN (see "When there is no timing"). |
 | `data_start`, `data_end` | days, in `time_system` | First and last point of the light curve. |
-| `alias_probability` | 0 to 1 | Chance that the orbits were miscounted across a gap, so another period is the true one. Not part of `period_err_days`. Does not cover multiples of the period (2P, P/2). |
+| `alias_probability` | 0 to 1 | Chance that the orbits were miscounted across a gap, so another period is the true one. Not part of `period_err_days`. Includes P/2, P/3 and 2P only where the data have a gap that hides the difference; it is no general test for multiples. |
 | `dip_scatter_days` | days | Extra scatter of single dips off a steady clock. 0 when a steady clock fits. |
 | `time_system` | text | `BTJD` or `BKJD`. For downloads: `BTJD` for TESS, `BKJD` for Kepler and K2. For an uploaded file: what the file says, which may differ from its mission's usual one. Empty when the file does not say. |
 | `bjd_offset` | days | Add it to `epoch`, `data_start` or `data_end` for BJD (TDB): 2457000 (`BTJD`) or 2454833 (`BKJD`). NaN when `time_system` is empty. |
@@ -39,12 +39,15 @@ and the list keeps one entry per row. This happens when:
 - the row's ephemeris is unusable, or fewer than two dips have data;
 - the fit did not settle on one clear peak, so its errors would mean nothing;
 - the light curve would need too much memory or time (more than 5 million grid
-  steps, or an estimated 10 minutes for one candidate). The estimate is made
-  before the work starts and counts operations, so the answer never depends on
-  how busy the computer is;
+  steps, or an estimated 2 minutes for one candidate). The estimate counts
+  operations before the work is done, so the answer never depends on how busy
+  the computer is;
 - anything else goes wrong in the fit of that candidate;
 - an uploaded file does not clearly state its time zero. Then `time_system` is
   empty and `bjd_offset`, `data_start` and `data_end` are NaN too.
+
+`extract()` sends a `period_search` progress event before each candidate's fit
+("Timing candidate 2 of 5"), so a caller that stops silent jobs sees it working.
 
 An uploaded file's zero is read from the unit of its TIME column
 (`BJD - 2457000`) and from `BJDREFI` + `BJDREFF`. Only the two offsets above are
@@ -53,8 +56,8 @@ the times are not barycentric TDB, or when the dates fall outside 2000-2050
 (full BJD in a file that claims an offset). Plain `d` with no reference is
 unclear, whatever the mission.
 
-On 420 training stars, 198 of 199 confirmed planets among the accepted rows got a
-fit. Of all 950 accepted rows 127 did not, nearly all of them false positives.
+On 420 training stars, 194 of 195 confirmed planets among the accepted rows got a
+fit. Of all 950 accepted rows 122 did not, nearly all of them false positives.
 
 ### For Lesath
 
@@ -81,12 +84,15 @@ Two constants set on simulated dips widen the errors: 1.2 for all, and
 
 On very clean data a trapezoid is visibly not the real, rounded dip. The errors
 are then widened by how much worse the shape fits inside the dips than beside
-them. This is measured on each light curve, not a set constant.
+them. This is measured on each light curve, not a set constant, and it can only
+widen: the scatter of single dips is judged before it is applied.
 
 Every separate solution is refined to the top of its peak before they are
-compared, so two dips far apart that fit 49, 50 or 51 orbits equally well give
-an `alias_probability` of 0.67, not 0. Only orbit counts near the row's own are
-weighed, so with two lone dips the true doubt can be larger still.
+compared. Then every other whole number of orbits between two neighbouring dips
+is tried, down to a period of 0.5 days, and weighed the same way. Two dips 30
+days apart in 12-day windows fit 30, 15, 10 and 7.5 days equally well, so each
+of those gets an `alias_probability` of 0.75. For two lone dips 500 days apart
+it is above 0.9; the count stops there.
 
 ## Validation (2026-12-26)
 
@@ -115,6 +121,24 @@ confident. All but "strong, one sector" are above the 1-sigma band: their errors
 are too large, the safe side. Two weak one-sector cases got no fit and count as
 misses. Eight periods are off by more than 3 sigma, six of them from one sector;
 the worst by 6.7.
+
+**Changed since this table was scored.** A second review then led to three more
+fixes: the misfit can no longer hide the scatter of single dips, all orbit counts
+between neighbouring dips are weighed, and the limits are checked earlier. The
+603 cases were scored before those fixes. No new set was made; refitting the
+same cases with the final code barely changes them:
+
+| Signals | Cases | Period within 1 / 2 sigma | Dip time within 1 / 2 sigma | Median period error |
+|---|---|---|---|---|
+| Very strong, many sectors | 55 | 91% / 96% | 91% / 98% | 0.10 ppm |
+| Very strong, one sector | 157 | 83% / 97% | 84% / 97% | 9.7 ppm |
+| Strong, many sectors | 80 | 89% / 100% | 81% / 98% | 0.9 ppm |
+| Strong, one sector | 189 | 72% / 96% | 71% / 96% | 46 ppm |
+| Weak, many sectors | 36 | 78% / 97% | 81% / 97% | 5.4 ppm |
+| Weak, one sector | 86 | 76% / 93% | 76% / 92% | 211 ppm |
+
+What did change is `alias_probability`: 22 of the 603, each with two to four
+dips, are now above 0.05, where none was before.
 
 **For weak one-sector signals the fitted period is no better than the row's: a
 tie** (204 and 211 ppm). The fit is still reported, because the errors belong to
@@ -145,9 +169,9 @@ and never a name.
 **Rows unchanged:** every candidate row was byte-identical between `origin/main`
 and this code on five TESS and four Kepler stars.
 
-**Time:** median 2 s per star, 13 s at the 90th percentile and 71 s at most, with
-several jobs running at once. The largest estimate for one real candidate was a
-tenth of the ceiling. Extraction takes minutes.
+**Time:** median 2 s per star, 16 s at the 90th percentile and 80 s at most, with
+several jobs running at once. The largest estimate for one real candidate was
+79 s, two thirds of the ceiling. Extraction takes minutes.
 
 ## Why some periods were far off
 

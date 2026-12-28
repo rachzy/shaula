@@ -105,7 +105,8 @@ class CandidateTiming:
     ``n_dips`` counts the dips with data that were used. ``alias_probability``
     is the chance that the orbits were miscounted across a gap, so that
     another, separate period is the true one; ``period_err_days`` does not
-    include it. It does not cover simple multiples of the period.
+    include it. It weighs P/2, P/3 and 2P only where a gap in the data hides the
+    difference, so it is no general test for multiples.
     ``dip_scatter_days`` is the extra dip-time scatter that was needed (0 when
     a steady clock fits). Everything is NaN, and ``n_dips`` 0, when the fit was
     not possible.
