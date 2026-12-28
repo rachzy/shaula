@@ -38,6 +38,8 @@ class SearchProfile:
     ``step_below_period_floor`` lets an accepted period step down to P/k below
     the 0.5 d search floor when the dips it skips are real
     (``extract_feats._skipped_dip_trials``).
+    The optional final scan uses short-duration filters (``short_boxes``)
+    or duration-dependent period spacing (``coherent_grid``), or both.
     """
 
     min_transit_events: int = 3
@@ -47,6 +49,8 @@ class SearchProfile:
     keep_filled_duration: bool = False
     prefer_shared_events_to_more_transits: bool = False
     step_below_period_floor: bool = False
+    short_boxes: bool = False
+    coherent_grid: bool = False
 
     def __post_init__(self) -> None:
         if int(self.min_transit_events) < 2:
@@ -74,6 +78,7 @@ DEFAULT_PROFILE = SearchProfile()
 # and outlier fractions all depend on the cadence, and 2-minute data would
 # otherwise put every TESS row outside what a Kepler-trained model has seen.
 TESS_PROFILE = SearchProfile(
+    coherent_grid=True,
     min_transit_events=2,
     period_baseline=PERIOD_BASELINE_OBSERVED,
     feature_cadence_days=KEPLER_LONG_CADENCE_DAYS,
@@ -92,6 +97,7 @@ TESS_PROFILE = SearchProfile(
     # Seven TESS planets of 0.24 to 0.49 d were reported only at 2 to 5 times
     # their period. Off for Kepler, where it is unvalidated.
     step_below_period_floor=True,
+    short_boxes=True,
 )
 
 _MISSION_PROFILES = {"tess": TESS_PROFILE}
