@@ -6,6 +6,7 @@ import contextlib
 import importlib.util
 import io
 import math
+from types import SimpleNamespace
 from typing import ClassVar
 from unittest.mock import patch
 
@@ -21,6 +22,8 @@ class _FakeLightCurve:
     """Stands in for a lightkurve LightCurve; extract() only passes it through."""
 
     meta: ClassVar[dict] = {}
+    time = SimpleNamespace(value=np.arange(10.0))
+    flux = SimpleNamespace(value=np.ones(10))
 
 
 @pytest.fixture
@@ -59,6 +62,16 @@ def test_returns_features_and_version(stubbed):
     assert result.target == "Kepler-11"
     assert result.mission == "Kepler"
     assert result.shaula_version
+
+
+def test_returns_one_timing_per_row_beside_the_rows(stubbed):
+    result = extract("Kepler-11", "Kepler")
+    assert len(result.timing) == len(result.features) == 1
+    # The stub's row has no dip time or duration, so nothing could be fitted.
+    assert result.timing[0].n_dips == 0
+    assert math.isnan(result.timing[0].period_err_days)
+    assert result.timing[0].time_system == "BKJD"
+    assert result.timing[0].bjd_offset == 2454833.0
 
 
 def test_returns_the_star_once_from_the_header(stubbed, monkeypatch):
@@ -208,6 +221,23 @@ def test_real_candidate_loop_emits_period_search_events():
     searching = [e for e in seen if e.stage == "period_search"]
     assert searching, "no period_search event from the real candidate loop"
     assert "1" in searching[0].message
+
+
+def test_each_timing_fit_is_announced_and_can_be_cancelled(stubbed):
+    seen = []
+    extract("Kepler-11", "Kepler", progress=seen.append)
+    assert [e.stage for e in seen][-2:] == ["period_search", "done"]
+    assert seen[-2].message == "Timing candidate 1 of 1"
+
+    class Cancelled(Exception):
+        pass
+
+    def cancel(event):
+        if event.message.startswith("Timing"):
+            raise Cancelled
+
+    with pytest.raises(Cancelled):
+        extract("Kepler-11", "Kepler", progress=cancel)
 
 
 def test_planet_letter_is_stripped_before_the_downloader(stubbed):

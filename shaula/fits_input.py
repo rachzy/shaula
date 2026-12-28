@@ -58,6 +58,33 @@ def _table(hdus, size):
     raise FitsError(2, "table")
 
 
+def _time_offset(unit, header):
+    """BJD (TDB) minus the file's times, or NaN when the file does not say.
+
+    Read from the TIME unit (``BJD - 2457000``) and ``BJDREFI + BJDREFF``. A
+    file that names neither, contradicts itself, or gives dates outside
+    2000-2050 is unclear. The mission is not evidence: Kepler and TESS files
+    are often re-written in each other's system or in full BJD.
+    """
+    try:
+        found = []
+        text = unit.strip().lower().removesuffix(", days")
+        if text.startswith("bjd - "):
+            found.append(float(text.removeprefix("bjd - ")))
+        if "BJDREFI" in header:
+            found.append(float(header["BJDREFI"]) + float(header.get("BJDREFF", 0.0)))
+        clear = (
+            len(set(found)) == 1
+            and str(header.get("TIMESYS", "TDB")).strip().upper() == "TDB"
+            and str(header.get("TIMEREF", "SOLARSYSTEM")).strip().upper()
+            in ("SOLARSYSTEM", "BARYCENTER")
+            and float(header.get("TIMEZERO", 0.0)) == 0.0
+        )
+    except (TypeError, ValueError):
+        return np.nan
+    return found[0] if clear else np.nan
+
+
 def _curve(hdu, header, mission):
     names = hdu.columns.names
 
@@ -112,13 +139,18 @@ def _curve(hdu, header, mission):
     if not keep.any() or np.median(values[keep]) <= 0:
         # The columns were readable. Report that check before rejecting the coverage.
         return None
+    offset = _time_offset(unit, header)
+    # 2000-01-01 to 2050-01-01.
+    if not np.all((time[keep] + offset > 2451544) & (time[keep] + offset < 2469808)):
+        offset = np.nan
     lc = lk.LightCurve(
         time=time[keep],
         flux=values[keep],
         meta={
             key: header.get(key)
             for key in ("TEFF", "RADIUS", "LOGG", "CROWDSAP", "MISSION", "TELESCOP")
-        },
+        }
+        | {"BJD_OFFSET": offset},
     )
     for i, name in enumerate(("centroid_col", "centroid_row"), 1):
         if f"MOM_CENTR{i}" in names:

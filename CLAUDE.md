@@ -6,7 +6,7 @@
 
 ```bash
 uv sync                              # install (default groups include pyarrow for data/store)
-uv run pytest                        # tests: 616 passed, 25 subtests
+uv run pytest                        # tests: 808 passed, 25 subtests
 uv run ruff check <paths>            # lint only the files you touch
 ```
 
@@ -33,13 +33,14 @@ uv run ruff check <paths>            # lint only the files you touch
 
 ## Public surface: `shaula/api.py`
 
-The only module an external consumer imports (the `apps/shaula` gRPC service in Antares): `extract()`, `resolve()`, `ProgressEvent`, `ExtractionResult`, `StellarParameters`, `ResolvedTarget`, `TargetNotFound`, `STAGES`. Changing their signatures is a breaking change for that service.
+The only module an external consumer imports (the `apps/shaula` gRPC service in Antares): `extract()`, `resolve()`, `ProgressEvent`, `ExtractionResult`, `StellarParameters`, `CandidateTiming`, `ResolvedTarget`, `TargetNotFound`, `STAGES`. Changing their signatures is a breaking change for that service.
 
 - `STAGES` has exactly four entries: `downloading`, `detrending`, `period_search`, `done`. Every declared stage must actually be emitted; a stage that never fires is a broken contract, and a test pins it. `period_search` is emitted from inside `extract_features_from_arrays`, once per search iteration.
 - The `progress` callback may raise to cancel. `extract()` deliberately does not catch it. Never wrap a callback invocation in `try`/`except`.
 - `resolve()` returns an exact catalogue identifier (`KIC`/`EPIC`/`TIC`). The caller uses `catalog_id` as a cache key, so `resolve()` raises `TargetNotFound` for an unusable identifier or non-finite coordinates instead of returning a plausible-looking value.
 - `resolve()` takes either a `query` or both `ra_deg` and `dec_deg` (never both, never one coordinate); a blank query counts as none. A position resolves to the nearest star with light curves within `POSITION_MATCH_RADIUS_ARCSEC` (4 arcseconds) and sets `display_name` to the designation. `0.0` is a valid coordinate, so test with `is None`, never truthiness.
 - `ExtractionResult.star` is a `StellarParameters` (`teff_k`, `logg`, `radius_rsun`, `mass_msun`, `density_gcc`, `source`) built once per target in `api.py` by `utils/stellar_properties.stellar_parameters` from `lc.meta` (`TEFF`, `LOGG`, `RADIUS` in the KIC/EPIC/TIC file header; mass = 10^(logg - 4.438) x R^2; `density_gcc` = `utils/stellar_density.catalogue_stellar_density` = 3 g / (4 pi G R) in g/cm^3; NaN when missing). Star values stay out of the per-candidate rows and the CSVs by design (Henrique, 2026-10-25): they would repeat on every row. Per-planet values derived from them (the orbit columns) do go on the rows.
+- `ExtractionResult.timing` is one `CandidateTiming` per row of `features`, in the same order (`shaula/timing.py`, field meanings and validation in `docs/timing.md`): a sharper period, a dip time near the middle of the data, their 1-sigma errors and covariance, `n_dips`, the data's first and last time, `alias_probability` and `dip_scatter_days`. Times are in the light curve's own system (`time_system` `BTJD` or `BKJD`); add `bjd_offset` for BJD (TDB). It runs after the rows are finished and only reads them: `period_days` and `t0` on the row stay the values every feature was measured with, and these fields never go into the rows or CSVs (Fang rejects unknown columns). A fit that is impossible, does not settle on its peak, or would pass the memory/time ceiling (`MAX_FILTER_NODES`, `MAX_FIT_SECONDS`) gives NaN and `n_dips` 0, never an exception. An uploaded file's time zero comes from the file (`fits_input._time_offset`), not its mission; an unclear one gives no timing. `python -m shaula.scripts.check_holdout_free <results.csv>...` proves that result files hold no held-out star, printing counts only.
 - `extract()` returns accepted detections plus up to two `provisional` sub-threshold rows; it never asks for false candidates or labels (those are CLI/script options).
 
 ## Pipeline workflow

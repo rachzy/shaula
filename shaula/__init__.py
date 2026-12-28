@@ -6,7 +6,7 @@ from importlib.metadata import version as _metadata_version
 
 __version__ = _metadata_version("shaula")
 
-from .api import (  # noqa: E402  (version must be defined before api imports it)
+from .api import (
     STAGES,
     ExtractionResult,
     ProgressCallback,
@@ -20,9 +20,11 @@ from .api import (  # noqa: E402  (version must be defined before api imports it
     validate_fits,
 )
 from .fits_input import FitsError, FitsInfo
+from .timing import CandidateTiming
 
 __all__ = [
     "STAGES",
+    "CandidateTiming",
     "ExtractionResult",
     "FitsError",
     "FitsInfo",

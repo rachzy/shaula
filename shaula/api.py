@@ -15,6 +15,7 @@ from . import __version__, download_and_clean
 from .download_and_clean import download_and_clean_lightcurve
 from .extract_feats import extract_features_from_lightcurve
 from .search_profile import profile_for_mission
+from .timing import CandidateTiming, timing_for_rows
 from .utils.stellar_density import catalogue_stellar_density
 from .utils.stellar_properties import stellar_parameters
 from .utils.target_names import host_star_name
@@ -61,7 +62,9 @@ class ExtractionResult:
     """Candidate feature rows for one target, with the version that made them.
 
     ``star`` holds the host star's parameters once; ``features`` has one row
-    per candidate.
+    per candidate. ``timing`` has one :class:`~shaula.timing.CandidateTiming`
+    per row, in the same order: a sharper period and dip time with their
+    errors. The rows keep the ephemeris their features were measured with.
     """
 
     target: str
@@ -69,6 +72,7 @@ class ExtractionResult:
     features: list[dict[str, Any]] = field(default_factory=list)
     shaula_version: str = __version__
     star: StellarParameters = field(default_factory=StellarParameters)
+    timing: list[CandidateTiming] = field(default_factory=list)
 
 
 def _emit(
@@ -143,7 +147,9 @@ def extract(
     return _extract_curve(lc, target, mission, use_tls, mask_eclipses, progress)
 
 
-def _extract_curve(lc, target, mission, use_tls, mask_eclipses, progress):
+def _extract_curve(
+    lc, target, mission, use_tls, mask_eclipses, progress, bjd_offset=None
+):
     _emit(progress, "detrending", "Detrending and searching for periods")
     rows = extract_features_from_lightcurve(
         lc,
@@ -154,6 +160,23 @@ def _extract_curve(lc, target, mission, use_tls, mask_eclipses, progress):
     )
 
     features = [dict(row) for row in rows]
+
+    def timing_progress(number, total):
+        # One candidate can take a minute or two; a silent job looks dead.
+        _emit(progress, "period_search", f"Timing candidate {number} of {total}")
+
+    timing = (
+        timing_for_rows(
+            lc.time.value,
+            lc.flux.value,
+            features,
+            mission,
+            bjd_offset,
+            progress=timing_progress,
+        )
+        if features
+        else []
+    )
     _emit(progress, "done", f"Extracted {len(features)} candidate(s)")
     return ExtractionResult(
         target=target,
@@ -161,6 +184,7 @@ def _extract_curve(lc, target, mission, use_tls, mask_eclipses, progress):
         features=features,
         shaula_version=__version__,
         star=_star_from_meta(lc.meta, mission),
+        timing=timing,
     )
 
 
@@ -399,4 +423,13 @@ def extract_from_fits(path: Path | str, *, progress: ProgressCallback | None = N
 
     _emit(progress, "reading", "Reading uploaded light curve")
     info, lc = read_curve(path)
-    return _extract_curve(lc, info.target.designation, info.mission, False, False, progress)
+    # The file's own time reference, not the mission's usual one.
+    return _extract_curve(
+        lc,
+        info.target.designation,
+        info.mission,
+        False,
+        False,
+        progress,
+        bjd_offset=lc.meta["BJD_OFFSET"],
+    )
