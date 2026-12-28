@@ -42,6 +42,53 @@ def number(value, fallback=math.nan):
     return float(value)
 
 
+# VSX pulsation classes. Do not interpret a maximum of light as a transit epoch.
+PULSATION_TYPES = {
+    "RR",
+    "RRAB",
+    "RRC",
+    "RRD",
+    "RRL",
+    "CEP",
+    "CEP(B)",
+    "DCEP",
+    "DCEPS",
+    "CWA",
+    "CWB",
+    "CW",
+    "ACEP",
+    "BLHER",
+    "WVIR",
+    "DSCT",
+    "DSCTC",
+    "GDOR",
+    "SXPHE",
+    "HADS",
+    "BCEP",
+    "BCEPS",
+    "SPB",
+    "ROAP",
+    "PULS",
+    "M",
+    "SR",
+    "SRA",
+    "SRB",
+    "SRC",
+    "SRD",
+    "SRS",
+    "RV",
+    "RVA",
+    "RVB",
+    "ZZ",
+    "ZZA",
+    "ZZB",
+    "ZZO",
+    "PVSG",
+    "ACYG",
+}
+VARIABLE_PERIOD_TOLERANCE = 0.0005
+
+
 def match_row(row: Mapping, references: pd.DataFrame) -> Match:
     """Prefer definite matches, then the closest eclipse, without consuming references."""
     period = number(row["period_days"])
@@ -50,18 +97,28 @@ def match_row(row: Mapping, references: pd.DataFrame) -> Match:
     matches = []
     for ref in references.itertuples(index=False):
         binary = ref.kind == "binary"
+        variable = ref.kind == "variable"
+        tolerance = VARIABLE_PERIOD_TOLERANCE if variable else PERIOD_MATCH_TOLERANCE
         p = number(ref.period_days)
-        if not 0 < p < math.inf or ref.sep_arcsec > (120 if binary else 42):
+        if not 0 < p < math.inf or ref.sep_arcsec > (120 if binary or variable else 42):
             continue
         ratio = next(
-            (
-                r
-                for r in RATIOS
-                if abs(period - p * float(r)) / (p * float(r)) <= PERIOD_MATCH_TOLERANCE
-            ),
+            (r for r in RATIOS if abs(period - p * float(r)) / (p * float(r)) <= tolerance),
             None,
         )
         if ratio is None:
+            continue
+        if variable:
+            classes = re.split(r"[|+/ ]", str(getattr(ref, "variable_type", "")).upper())
+            pulsates = any(c.rstrip(":") in PULSATION_TYPES for c in classes)
+            matches.append(
+                Match(
+                    "known" if pulsates else "possible",
+                    ref.reference,
+                    str(ratio),
+                    sep_arcsec=ref.sep_arcsec,
+                )
+            )
             continue
         t0 = mission_time(number(ref.t0), "TESS")
         t14 = number(getattr(ref, "duration_hours", None), 0)
@@ -145,7 +202,7 @@ def catalogue_rows(source, f):
         return make(f.tic_id, f.period, f.bjd0, f.period_uncert, f.bjd0_uncert)
     if source == "vsx":
         # HJD at the precision of the one-hour timing floor.
-        return make(f.OID, f.Period, f.Epoch - 2457000)
+        return make(f.OID, f.Period, f.Epoch - 2457000, variable_type=f.Type)
     if source == "gaia":
         # DR3 vari_eclipsing_binary reference_time is JD(TCB) - 2455197.5.
         base = Time(f.TimeRef.to_numpy(), 2455197.5, format="jd", scale="tcb").tdb.jd - 2457000
@@ -261,7 +318,7 @@ def load_references(cat):
             raise ValueError(f"{source} catalogue changed since selection")
         data = catalogue_rows(source, raw)
         tables.append(pd.concat([positions.reset_index(drop=True), data], axis=1))
-    return pd.concat(tables, ignore_index=True).query("kind != 'variable'")
+    return pd.concat(tables, ignore_index=True)
 
 
 def run_batch(root, number):

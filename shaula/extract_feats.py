@@ -1,17 +1,19 @@
 import os
 import time
-import numpy as np
 from collections import OrderedDict
-from scipy.stats import skew, kurtosis
 
+import numpy as np
+from scipy.stats import kurtosis, skew
+
+from .cdpp import calculate_cdpp
 from .detrend_and_period import (
     detrend_with_bls_mask,
     max_physical_duration,
     search_baseline_days,
 )
-from .search_profile import DEFAULT_PROFILE
 from .folded_binned_metrics import folded_binned_metrics, median_cadence_hours
-from .cdpp import calculate_cdpp
+from .per_trans_stat import per_transit_stats_simple
+from .search_profile import DEFAULT_PROFILE
 from .sesmes import (
     EB_CHECK_COLUMNS,
     compute_SES_MES,
@@ -20,8 +22,18 @@ from .sesmes import (
     mes_without_strongest_event,
     secondary_eclipse,
 )
-from .utils.ephemeris import canonical_epoch
+from .short_boxes import refine_short_box, short_box_candidates
+from .utils import (
+    compute_ingress_egress_asymmetry,
+    compute_odd_even_depth_ratio,
+    compute_vshape,
+    interp_cdpp,
+    label_candidate_rows,
+    scaling_and_metrics,
+    summarize_labels,
+)
 from .utils.centroid import CENTROID_COLUMNS, centroid_features
+from .utils.ephemeris import canonical_epoch
 from .utils.phase_curve import PHASE_CURVE_COLUMNS, phase_curve_rows
 from .utils.stellar_density import STELLAR_DENSITY_COLUMNS, stellar_density_features
 from .utils.stellar_properties import (
@@ -29,17 +41,6 @@ from .utils.stellar_properties import (
     orbital_properties,
     stellar_parameters,
 )
-from .utils import (
-    scaling_and_metrics,
-    interp_cdpp,
-    compute_odd_even_depth_ratio,
-    compute_ingress_egress_asymmetry,
-    compute_vshape,
-    label_candidate_rows,
-    summarize_labels,
-)
-from .per_trans_stat import per_transit_stats_simple
-
 
 MES_DETECTION_THRESHOLD = 7.1
 PROVISIONAL_MES_THRESHOLD = 4.0
@@ -252,7 +253,7 @@ def _extract_single_candidate_from_arrays(
     print(f"Time range: {time_arr.min():.2f} to {time_arr.max():.2f} days")
     print(f"Flux range: {flux_arr.min():.6f} to {flux_arr.max():.6f}")
 
-    flux_detr_full, trend_full, mask_transit, bls_info = detrend_with_bls_mask(
+    flux_detr_full, _trend_full, mask_transit, bls_info = detrend_with_bls_mask(
         time_arr,
         flux_arr,
         refine_duration=refine_duration,
@@ -1747,6 +1748,58 @@ def _quick_candidate_diagnostics(time, flux, hint, gap_mask=None):
     }
 
 
+def _short_box_recovery(time, flux, active, accepted, profile, **options):
+    """Try a strong repeated signal missed by both ordinary periodograms.
+
+    Never mask an extra period during the ordinary search. Only proposals use
+    filtered bins. Score and measure on the original cadences, with all prior
+    masks in force. Require enough signal to pass even without the deepest dip.
+    """
+    t = time[active]
+    peaks = short_box_candidates(t, flux[active], profile)
+    gapped = ~active
+    scored = []
+    for hint in peaks:
+        if _period_already_accepted(hint, accepted):
+            continue
+        quick = _quick_candidate_diagnostics(time, flux, hint, gap_mask=gapped)
+        if quick["n_mes_events"] >= 3 and quick["max_mes"] >= MES_DETECTION_THRESHOLD:
+            scored.append((quick["max_mes"], hint))
+
+    def measure(proposal):
+        return _extract_single_candidate_from_arrays(
+            time, flux, candidate_hint=proposal, gap_mask=gapped, search_profile=profile,
+            dealias=False, fixed_ephemeris=True, **options
+        )[:2]
+
+    def passes(row, info):
+        return (
+            _candidate_passes_mes(row, info, min_events=3)
+            and info.get("mes_without_strongest_event", np.nan) >= MES_DETECTION_THRESHOLD
+            and not _period_already_accepted(row, accepted)
+        )
+
+    for score, hint in sorted(scored, key=lambda item: -item[0])[:2]:
+        # Both measurements use the unfiltered data. The ordinary BLS zoom
+        # and harmonic remeasurement can jump outside this proposal's cell.
+        original, original_info = measure(hint)
+        mask = _periodic_mask(time, hint["period"], hint["t0"], hint["duration"])
+        trial, edge = refine_short_box(time, flux, gapped, hint, mask)
+        if not edge and trial != hint:
+            quick = _quick_candidate_diagnostics(time, flux, trial, gap_mask=gapped)
+            if quick["max_mes"] >= score:
+                row, info = measure(trial)
+                if (
+                    passes(row, info)
+                    and row["max_mes"] >= original["max_mes"]
+                    and row["MES"] >= original["MES"]
+                ):
+                    return row
+        if passes(original, original_info):
+            return original
+    return None
+
+
 def extract_features_from_arrays(
     tTime,
     flux,
@@ -2077,6 +2130,20 @@ def extract_features_from_arrays(
                 f"Stopping after masking {masked_fraction:.1%} of valid cadences"
             )
             break
+
+    if (
+        (search_profile.short_boxes or search_profile.coherent_grid)
+        and len(accepted_rows) < MAX_TRANSIT_CANDIDATES
+        and np.sum(active) >= MIN_SEARCH_POINTS
+        and np.mean(~active) < MAX_CUMULATIVE_MASK_FRACTION
+    ):
+        extra = _short_box_recovery(
+            time_values, flux_values, active, accepted_rows, search_profile,
+            verbose=verbose, refine_duration=refine_duration, use_tls=use_tls,
+            mask_eclipses=mask_eclipses,
+        )
+        if extra is not None:
+            accepted_rows.append(extra)
 
     # Deliberately outside the loop: recovery above runs only where the search
     # stopped for want of signal, but the budget exits (candidate cap, mask
