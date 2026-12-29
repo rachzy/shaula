@@ -137,6 +137,17 @@ uv run python -m shaula.scripts.relabel_duplicate_tics data/extracted/tess-*
 
 The one row it removes is kept whole in `dropped/` beside the list.
 
+[`archive_planet_labels_20261229.csv`](../data/targets/archive_planet_labels_20261229.csv)
+does the same for eight rows on planets the NASA Exoplanet Archive lists as
+confirmed but whose TOI entry is stale; `pack` checks it too. Seven become
+`CONFIRMED`, and the disputed TOI-1836.02 becomes `UNKNOWN`. For rows with
+`relabel_reason=archive_decision`, `epoch_residual_hours` and `epoch_check`
+refer to the archive ephemeris in that list, not to the TOI table's:
+
+```bash
+uv run python -m shaula.scripts.relabel_archive_decisions data/extracted/tess-*
+```
+
 After re-extracting TESS training rows, reapply the companion mass cut before
 packing with `uv run python -m shaula.scripts.relabel_massive_companions`.
 The [2026-12-26 review](../data/targets/massive_companions_20261226.csv)

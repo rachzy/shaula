@@ -51,7 +51,7 @@ import pandas as pd
 
 from . import reference_store
 from .holdout import HOLDOUT_PATH, HoldoutGuard, HoldoutStarError, star_key
-from .utils.duplicate_tics import load_decisions, undone_decisions
+from .utils import archive_decisions, duplicate_tics
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXTRACTED_DIR = REPO_ROOT / "data" / "extracted"
@@ -337,7 +337,7 @@ def pack(
     star. ``holdout`` defaults to ``data/targets/holdout_stars.csv`` for the
     training store ``data/store`` and to none for any other store, such as a
     blind set's own. The training store is also refused (``ValueError``) when a
-    row undoes a decided label (``utils/duplicate_tics``).
+    row undoes a decided label (``utils/duplicate_tics``, ``utils/archive_decisions``).
     """
     files = _scan(extracted)
     if not files:
@@ -361,20 +361,24 @@ def pack(
             example = min(paths[s] for s in paths.keys() & holdout)
             raise HoldoutStarError(f"{exc}. Example file: {example}") from exc
     if training:
-        decisions = load_decisions()
-        undone = [
-            problem
-            for parsed in files
-            if parsed.frame is not None and "_inverted_" not in parsed.path
-            for problem in undone_decisions(
-                FEATURE_CSV.match(Path(parsed.path).name)["star"], parsed.frame, decisions
-            )
-        ]
-        if undone:
-            raise ValueError(
-                f"{'; '.join(undone)}. Run `python -m shaula.scripts.relabel_duplicate_tics"
-                " data/extracted/tess-*` first."
-            )
+        for module, script in (
+            (duplicate_tics, "relabel_duplicate_tics"),
+            (archive_decisions, "relabel_archive_decisions"),
+        ):
+            decisions = module.load_decisions()
+            undone = [
+                problem
+                for parsed in files
+                if parsed.frame is not None and "_inverted_" not in parsed.path
+                for problem in duplicate_tics.undone_decisions(
+                    FEATURE_CSV.match(Path(parsed.path).name)["star"], parsed.frame, decisions
+                )
+            ]
+            if undone:
+                raise ValueError(
+                    f"{'; '.join(undone)}. Run `python -m shaula.scripts.{script}"
+                    " data/extracted/tess-*` first."
+                )
     features, manifest = _store_frames(files)
     originals = {f.path: (f.raw if f.raw is not None else _write_csv(f.frame)) for f in files}
 
