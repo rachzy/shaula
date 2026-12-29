@@ -38,6 +38,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from ..utils.archive_decisions import REASON as ARCHIVE_DECISION_REASON
 from ..utils.compare_extracted_confirmed import (
     _reference_mission,
     epoch_check,
@@ -54,7 +55,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 EPOCH_COLUMNS = ("epoch_residual_hours", "epoch_check")
 ARCHIVE_REASON = "archive_planet"  # add_archive_planets.REASON
 # Rows labelled from elsewhere than the star's reference table: left alone.
-KEPT_REASONS = (ARCHIVE_REASON, DUPLICATE_TIC_REASON)
+KEPT_REASONS = (ARCHIVE_REASON, DUPLICATE_TIC_REASON, ARCHIVE_DECISION_REASON)
 # Star-name prefix of a CSV -> (reference folder, mission of the row epochs).
 REFERENCE_SOURCES = {
     "TIC": ("toi", "TESS"),
@@ -110,8 +111,8 @@ def check_csv(path: Path, data_root: Path) -> Counter:
     for row in rows[1:]:
         if reason_at is not None and reason_at < len(row) and row[reason_at] in KEPT_REASONS:
             # Matched to an archive planet (add_archive_planets) or decided by
-            # hand (relabel_duplicate_tics), not from the reference table: its
-            # epoch columns were written there.
+            # hand (relabel_duplicate_tics, relabel_archive_decisions), not from
+            # the reference table: its epoch columns were written there.
             tally[row[reason_at]] += 1
             continue
         row[at["epoch_residual_hours"]] = ""
