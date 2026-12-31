@@ -122,9 +122,13 @@ def test_later_label_scripts_keep_the_decided_rows(folder, tmp_path):
     planets = pd.DataFrame(
         {
             "pl_name": ["Planet b", "Planet c"],
+            "pl_controv_flag": [0, 0],
             "pl_orbper": [10.0, 4.0],
+            "pl_orbpererr1": [1e-5, 1e-5],
             "pl_tranmid": [2458000.0, 2458000.0],
+            "pl_tranmiderr1": [1e-3, 1e-3],
             "pl_trandur": [2.0, 2.0],
+            "pl_bmassj": [None, None],
         }
     )
     (tmp_path / "toi").mkdir()
