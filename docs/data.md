@@ -35,6 +35,7 @@ train = pd.read_parquet("data/store/features/tess-train-20261110.parquet")
 The default commands include both catalogues. Run `uv run shaula-data unpack` after
 checkout and before using target lists, labelling or neighbour enrichment. The
 scripts use the same CSV paths as before. The shared `archive_planets.csv`,
+`archive_host_false_tois.csv`,
 `tess_fp_subtypes.csv` and `toi_table_<date>.csv` (for `add_twin_check`) stay in git. Each catalogue has its own sync record beside
 its directory, and packing skips unchanged reference tables.
 
@@ -122,6 +123,25 @@ counted twice.
 old = pd.read_csv("data/targets/tess_short_periods_20261225/superseded.csv")["old_file"]
 rows = rows[~rows["source_file"].isin(old)]
 ```
+
+### Known planets with a stale TOI entry
+
+The labels come from the TOI table, which can hold an old ephemeris or an old
+disposition. After extracting a TESS batch and running `add_epoch_check`, check
+it against the published ephemerides in the NASA Exoplanet Archive:
+
+```bash
+uv run python -m shaula.scripts.add_archive_planets data/extracted/tess-* --fetch --review review.csv
+```
+
+A row is confirmed only when the period and the transit time agree with a paper
+precise enough to decide, and no paper disagrees. These rows carry
+`relabel_reason=archive_planet`, and their `epoch_residual_hours` and
+`epoch_check` refer to the archive ephemeris. Conflicts (a controversial planet,
+a TOI the TESS team rejects, a mass above 13 Jupiter masses, papers that
+disagree), rows that cannot be decided and `CONFIRMED` rows that no paper agrees
+with are only listed. `--fetch` downloads the current tables; leave it out to
+use the ones in git. Labels decided by hand (below) always win, in any order.
 
 ### Labels decided by hand
 
